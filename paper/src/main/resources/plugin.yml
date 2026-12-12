@@ -15,14 +15,14 @@ commands:
   revive:
     description: Revive a dead player and return them from Limbo
     usage: /revive <player>
-    permission: ssoggysouls.revive
-    permission-message: "&cYou don't have permission to revive players."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   setlimbospawn:
     description: Set the Limbo spawn location to your current position
     usage: /setlimbospawn
-    permission: ssoggysouls.admin
-    permission-message: "&cYou don't have permission to use this command."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   pstatus:
     description: Check a player's hardcore status (lives, death state)
@@ -33,15 +33,15 @@ commands:
   psetlives:
     description: Set a player's life count
     usage: /psetlives <player> <lives>
-    permission: ssoggysouls.admin
-    permission-message: "&cYou don't have permission to use this command."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   psadmin:
     description: SSoggySouls admin commands
     usage: /psadmin <subcommand> [args]  (lives|grace|kill|revive|reset|info|reload|debug|confirm|version)
     aliases: [psa]
-    permission: ssoggysouls.admin
-    permission-message: "&cYou don't have permission to use this command."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   adminlog:
     description: View the admin action log in-game

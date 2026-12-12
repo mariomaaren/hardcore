@@ -101,6 +101,9 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command,
                                        String alias, String[] args) {
+        if (!sender.hasPermission("ssoggysouls.revive")) {
+            return List.of();
+        }
         if (args.length == 1) {
             // Dead players are usually in spectator mode — suggest them first so the
             // most likely revive targets show up at the top of the tab list.

@@ -205,6 +205,7 @@ class ReviveCommandTest {
 
     @Test
     void testTabComplete() {
+        when(sender.hasPermission("ssoggysouls.revive")).thenReturn(true);
         // Dead (spectator) players should be suggested first, then everyone else
         org.bukkit.entity.Player dead = mock(org.bukkit.entity.Player.class);
         when(dead.getName()).thenReturn("DeadUser");

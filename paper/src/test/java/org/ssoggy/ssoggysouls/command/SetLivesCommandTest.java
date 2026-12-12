@@ -278,6 +278,7 @@ class SetLivesCommandTest {
 
     @Test
     void testOnTabComplete() {
+        when(sender.hasPermission("ssoggysouls.admin")).thenReturn(true);
         tabCompleteUtilMock.when(() -> TabCompleteUtil.getOnlinePlayerNames("Tar"))
                 .thenReturn(Collections.singletonList("TargetUser"));
         tabCompleteUtilMock.when(() -> TabCompleteUtil.filterStartsWith(any(), eq("")))

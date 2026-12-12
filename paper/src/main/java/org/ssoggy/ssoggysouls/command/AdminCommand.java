@@ -684,6 +684,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command,
                                        String alias, String[] args) {
+        // Permission is checked in onCommand (configurable message); keep it out of
+        // tab suggestions for unauthorized senders as well.
+        if (!sender.hasPermission("ssoggysouls.admin")) {
+            return List.of();
+        }
         if (args.length == 1) {
             return filterStartsWith(SUB_COMMANDS, args[0]);
         }
