@@ -24,6 +24,7 @@ A hardcore lives system mod/plugin for Minecraft 26.X (Supports Spigot, Paper, P
 - **Single Server Mode** - works standalone with SQLite, no proxy or Limbo server needed
 - **Auto Transfer** - dead players go to Limbo, revived players come back to Main
 - **Limbo Visiting** - living players can visit Limbo to hang with dead teammates
+- **In-Game Feedback** - big center-screen titles on death/revive and a periodic action-bar reminder while waiting in Limbo (all customizable in the messages config)
 
 ## How It Works
 
