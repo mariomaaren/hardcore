@@ -224,7 +224,7 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(sender).sendMessage(contains("(Empty)"));
+        verify(sender).sendMessage(eq(MessageUtil.get("adminlog-empty-log")));
     }
 
     @Test
