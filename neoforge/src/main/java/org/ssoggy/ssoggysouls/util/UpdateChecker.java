@@ -120,7 +120,11 @@ public class UpdateChecker {
         String latest = pendingUpdateVersion;
         if (latest == null || !player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return;
         player.sendSystemMessage(MessageUtil.get("update-available", "version", latest, "current", currentVersion));
-        player.sendSystemMessage(MessageUtil.get("update-download"));
+        player.sendSystemMessage(MessageUtil.getNoPrefix("update-download")
+                .copy()
+                .withStyle(style -> style
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.OpenUrl(java.net.URI.create("https://modrinth.com/project/Pb03qu6T")))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.getNoPrefix("update-download-hint")))));
     }
 
     private void showUpdateNotification(String latestVersion) {
