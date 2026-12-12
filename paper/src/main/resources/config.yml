@@ -627,10 +627,10 @@ messages:
   death-sent-to-limbo: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. Entering Limbo..."
 
   # Sent in SPECTATOR mode when all lives lost - player stays as spectator
-  death-now-spectator: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. You are now a spectator.\n&7Wait for teammates to revive you."
+  death-now-spectator: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. You are now a spectator.\n&7Wait for teammates to revive you: &erevival ritual&7, &eRevive Skull&7 item, or &e/revive <name>&7."
 
   # Sent in HYBRID mode - player has limited time before Limbo
-  death-hybrid-warning: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. Spectating for &e%timeout%&c.\n&7Your team must revive you before Limbo!"
+  death-hybrid-warning: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. Spectating for &e%timeout%&c.\n&7Revive before Limbo: &erevival ritual&7, &eRevive Skull&7 item, or &e/revive <name>&7."
 
   # Action-bar countdown shown every 5s while the hybrid revive window is open
   hybrid-countdown: "&c&l☠ &cRevive window: &e%time% &cleft — then Limbo"
