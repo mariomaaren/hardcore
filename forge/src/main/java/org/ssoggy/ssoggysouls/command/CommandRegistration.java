@@ -490,6 +490,12 @@ public class CommandRegistration {
                 return 1;
             }));
 
+        admin.then(Commands.literal("help")
+            .executes(context -> {
+                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin"));
+                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin-debug"));
+                return 1;
+            }));
         admin.then(Commands.literal("version")
             .executes(context -> {
                 var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();

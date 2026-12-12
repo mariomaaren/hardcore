@@ -174,7 +174,7 @@ public class ConfigManager {
             messages.put("usage-revive", "§cUsage: /revive <player>");
             messages.put("usage-psetlives", "§cUsage: /psetlives <player> <lives>");
             messages.put("usage-psetlives-player", "§cUsage: /psetlives %player% <lives>");
-            messages.put("usage-psadmin", "§cUsage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | reset <player> | info <player> | reload | version | debug <on|off>");
+            messages.put("usage-psadmin", "§cUsage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | reset <player> | info <player> | reload | version | help | debug <on|off>");
             messages.put("usage-psadmin-debug", "§cUsage: /psadmin debug <on|off>");
             messages.put("admin-version", "§6SSoggySouls §ev%version% §7- mode: §e%mode% §7- database: §e%db% §7- debug: §e%debug%");
             messages.put("click-to-autofill", "§7Click to autofill");
