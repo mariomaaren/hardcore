@@ -723,6 +723,11 @@ messages:
   deathlist-header: "Here is a list of all currently visible deaths (public, trusted, or your own)"
   deathlist-header-target: "Deaths of %player%"
   deathlist-empty: "There are no public deaths currently."
+  # Ghost-mode feedback (MiniMessage templates)
+  ghost-death-message: "<red>--- <bold>You have died!</bold> ---</red>\\n<gray>Reclaim your loot at</gray> <click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'><gold><bold>X%x% Y%y% Z%z%</bold></gold></hover></click> <gray>inside</gray> %namespace%:<gold><bold>%world%</bold></gold>"
+  spectate-started: "Started spectating %player%"
+  ghost-leash-warning: "<gray>You may not travel that far away from your death location</gray>"
+  head-carried-by: "%player% is currently carrying your playerhead..."
   deathlist-entry: "\\n<click:suggest_command:'/pstatus %player%'><hover:show_text:'<gray>Click to check player status</gray>'><gold><bold>%player%</bold></gold></hover></click><gray> has died at </gray><click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'><gold><bold>X%x% Y%y% Z%z%</bold></gold></hover></click><gray> in the </gray><gold><bold>%world%</bold></gold>"
   death-location: "<gray><italic>You died at <click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'>%coords%</hover></click> in %world%</italic></gray>"
   adminlog-no-permission: "&cYou don't have permission to view the admin log."

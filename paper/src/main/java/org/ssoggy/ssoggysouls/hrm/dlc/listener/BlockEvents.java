@@ -81,9 +81,10 @@ public class BlockEvents implements Listener {
                     destroyed.setSpectatorTarget(destroyer);
                     RPCommandOutput message = new RPCommandOutput();
                     message.success = COMMANDOUTPUTENUM.INFO;
-                    message.message = "Started spectating " + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(destroyer.getName());
+                    message.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("spectate-started", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(destroyer.getName()));
                     destroyed.sendRichMessage(message.toString());
-                    destroyed.sendActionBar(Component.text(destroyer.getName() + " is currently carrying your playerhead..."));
+                    destroyed.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                        .deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-carried-by", "player", destroyer.getName())));
                 }
             }
         }

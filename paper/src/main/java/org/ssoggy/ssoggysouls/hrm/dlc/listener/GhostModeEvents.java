@@ -81,7 +81,7 @@ public class GhostModeEvents implements Listener {
             player.setSpectatorTarget(target);
             RPCommandOutput message = new RPCommandOutput();
             message.success = COMMANDOUTPUTENUM.INFO;
-            message.message = "Started spectating " + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(target.getName());
+            message.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("spectate-started", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(target.getName()));
             player.sendRichMessage(message.toString());
             event.setCancelled(true);
         }
@@ -130,7 +130,7 @@ public class GhostModeEvents implements Listener {
             player.playSound(player, Sound.ITEM_CHORUS_FRUIT_TELEPORT, 1, 0);
             RPCommandOutput message = new RPCommandOutput();
             message.success = COMMANDOUTPUTENUM.FALSE;
-            message.message = "<gray>You may not travel that far away from your death location</gray>";
+            message.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ghost-leash-warning");
             player.sendRichMessage(message.toString());
             event.setCancelled(true);
         }
