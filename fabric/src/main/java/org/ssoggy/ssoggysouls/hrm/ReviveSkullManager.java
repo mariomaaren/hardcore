@@ -129,7 +129,7 @@ public class ReviveSkullManager {
 
                         ItemStack realHead = new ItemStack(Items.PLAYER_HEAD);
                         realHead.set(DataComponents.PROFILE, profile);
-                        realHead.set(DataComponents.CUSTOM_NAME, Component.literal(name + "'s Head").withStyle(net.minecraft.ChatFormatting.YELLOW));
+                        realHead.set(DataComponents.CUSTOM_NAME, MessageUtil.getNoPrefix("head-item-name", "player", name));
                         realHead.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
                                 org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-fallen"),
                                 org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-place"))));
@@ -189,8 +189,7 @@ public class ReviveSkullManager {
 
     public static ItemStack createReviveSkullItem() {
         ItemStack item = new ItemStack(Items.PLAYER_HEAD);
-        item.set(DataComponents.CUSTOM_NAME, Component.literal("Revive Skull")
-                .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE, net.minecraft.ChatFormatting.BOLD));
+        item.set(DataComponents.CUSTOM_NAME, MessageUtil.getNoPrefix("skull-item-name"));
         item.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
                 org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-item-lore-desc"),
                 Component.empty(),

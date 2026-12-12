@@ -122,7 +122,7 @@ public class ExtraLifeManager {
     public static ItemStack createExtraLifeItem() {
         ItemStack item = new ItemStack(Items.NETHER_STAR);
         item.set(DataComponents.CUSTOM_NAME,
-                Component.literal("Extra Life").withStyle(net.minecraft.ChatFormatting.GREEN, net.minecraft.ChatFormatting.BOLD));
+                MessageUtil.getNoPrefix("extralife-name"));
         item.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
                 org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("extralife-lore-use"),
                 org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("extralife-lore-consumed"))));

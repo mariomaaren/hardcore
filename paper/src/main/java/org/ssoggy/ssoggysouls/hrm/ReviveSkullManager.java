@@ -27,7 +27,6 @@ import org.bukkit.persistence.PersistentDataType;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 
 import org.ssoggy.ssoggysouls.SSoggySouls;
 import org.ssoggy.ssoggysouls.model.PlayerData;
@@ -84,7 +83,7 @@ public class ReviveSkullManager implements Listener {
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Component.text("Revive Skull", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD));
+            meta.displayName(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-item-name")));
             meta.lore(List.of(
                     net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-item-lore-desc")),
                     Component.empty(),
@@ -213,7 +212,7 @@ public class ReviveSkullManager implements Listener {
         SkullMeta headMeta = (SkullMeta) headItem.getItemMeta();
         if (headMeta != null) {
             headMeta.setOwningPlayer(owner);
-            headMeta.displayName(Component.text(owner.getName() + "'s Head", NamedTextColor.YELLOW));
+            headMeta.displayName(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-item-name", "player", owner.getName())));
             headMeta.lore(List.of(
                     net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-fallen")),
                     net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-place"))));

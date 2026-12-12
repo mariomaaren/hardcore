@@ -117,8 +117,9 @@ class MessageKeyParityTest {
                 "admin-grace-disabled", "admin-grace-expired", "admin-version",
                 "deathlist-header", "deathlist-header-target", "deathlist-empty",
                 "head-lore-fallen", "head-lore-place", "head-lore-revive",
-                "skull-item-lore-desc", "skull-item-lore-use", "extralife-lore-use",
-                "extralife-lore-consumed", "skull-menu-title", "skull-menu-status",
+                "skull-item-name", "head-item-name",
+                "skull-item-lore-desc", "skull-item-lore-use", "extralife-name",
+                "extralife-lore-use", "extralife-lore-consumed", "skull-menu-title", "skull-menu-status",
                 "skull-menu-died", "skull-menu-click",
                 "trust-usage", "trust-self", "ghostmode-updated", "head-placed-down",
                 "update-available", "update-download"};
