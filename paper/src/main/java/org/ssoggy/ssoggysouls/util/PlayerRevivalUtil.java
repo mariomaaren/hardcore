@@ -31,24 +31,26 @@ public final class PlayerRevivalUtil {
     }
 
     private static void clearDlcDeathState(SSoggySouls plugin, java.util.UUID uuid, String username) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            try {
-                if (RPStatic.DEAD_LOCATIONS != null) {
-                    RPStatic.DEAD_LOCATIONS.remove(uuid);
-                }
-                if (RPStatic.DEAD_HOLDERS != null) {
-                    RPStatic.DEAD_HOLDERS.remove(uuid);
-                }
-                if (RPStatic.DEAD_STORAGE != null) {
-                    RPStatic.DEAD_STORAGE.removeValue(uuid.toString(), "deathpos");
-                    RPStatic.DEAD_STORAGE.removeValue(uuid.toString(), "deathtime");
-                    RPStatic.DEAD_STORAGE.removeValue(uuid.toString(), "deathholder");
+        if (RPStatic.DEAD_LOCATIONS != null) {
+            RPStatic.DEAD_LOCATIONS.remove(uuid);
+        }
+        if (RPStatic.DEAD_HOLDERS != null) {
+            RPStatic.DEAD_HOLDERS.remove(uuid);
+        }
+        if (RPStatic.DEAD_STORAGE != null) {
+            // YAML persistence: keep it off the main thread
+            String uuidStr = uuid.toString();
+            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+                try {
+                    RPStatic.DEAD_STORAGE.removeValue(uuidStr, "deathpos");
+                    RPStatic.DEAD_STORAGE.removeValue(uuidStr, "deathtime");
+                    RPStatic.DEAD_STORAGE.removeValue(uuidStr, "deathholder");
                     RPStatic.DEAD_STORAGE.saveConfig();
+                } catch (Exception e) {
+                    plugin.getLogger().warning("Failed to clear DLC death state for " + username);
                 }
-            } catch (Exception e) {
-                plugin.getLogger().warning("Failed to clear DLC death state for " + username);
-            }
-        });
+            });
+        }
     }
 
     private static boolean shouldRestore(Player target) {

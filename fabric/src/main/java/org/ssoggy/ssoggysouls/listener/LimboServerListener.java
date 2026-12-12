@@ -232,13 +232,11 @@ public class LimboServerListener {
 
     public static boolean shouldBlockCommand(ServerPlayer player, String command) {
         if (db == null) return false;
-        
+
         String fullCmd = "/" + command;
-        if (isCachedDead(player.getUUID()) && !isWhitelistedCommand(fullCmd)) {
-            player.sendSystemMessage(MessageUtil.get(LIMBO_CANNOT_LEAVE_MESSAGE));
-            return true;
-        }
-        return false;
+        // No message here: the caller (CommandsMixin) sends the configured limbo-cannot-leave
+        // message exactly once, so a blocked command doesn't double-print.
+        return isCachedDead(player.getUUID()) && !isWhitelistedCommand(fullCmd);
     }
 
     public static boolean shouldBlockPortal(ServerPlayer player, ServerLevel destination) {
