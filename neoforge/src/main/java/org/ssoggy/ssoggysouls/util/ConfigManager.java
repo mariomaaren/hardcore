@@ -239,6 +239,7 @@ public class ConfigManager {
             messages.put("spectate-started", "Started spectating %player%");
             messages.put("ghost-leash-warning", "You may not travel that far away from your death location");
             messages.put("head-carried-by", "%player% is currently carrying your playerhead...");
+            messages.put("head-placed-down", "Your head has been placed down.");
             messages.put("skull-menu-title", "§5§lRevive - Select Player");
             messages.put("skull-menu-status", "§7Status: §4Dead");
             messages.put("skull-menu-died", "§7Died: §8%time%");

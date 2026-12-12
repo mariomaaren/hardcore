@@ -171,7 +171,7 @@ public class GhostBlockEvents {
                         ServerLifecycleListener.setGhostModeAttributes(ghost, true);
 
                         ghost.teleportTo((ServerLevel) world, targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5, java.util.Set.of(), ghost.getYRot(), ghost.getXRot(), true);
-                        ghost.sendSystemMessage(Component.literal("Your head has been placed down.").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                        ghost.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-placed-down").copy().withStyle(net.minecraft.ChatFormatting.GRAY), true);
                     }
                 });
             }
