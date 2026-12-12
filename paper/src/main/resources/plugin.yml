@@ -4,6 +4,7 @@ main: org.ssoggy.ssoggysouls.SSoggySouls
 api-version: '26.1'
 author: Mario
 description: Hardcore lives system with cross-server Limbo exile and revival mechanics
+website: https://modrinth.com/project/Pb03qu6T
 
 # Proxy note:
 # - Install SSoggySouls only on backend Spigot/Paper/Purpur servers (Main and Limbo).
