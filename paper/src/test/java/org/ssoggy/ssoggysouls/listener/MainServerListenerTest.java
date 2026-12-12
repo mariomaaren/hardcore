@@ -177,6 +177,35 @@ class MainServerListenerTest {
     }
 
     @Test
+    void cancelHybridTransferAlsoHidesBossBar() throws Exception {
+        org.bukkit.scheduler.BukkitTask task = mock(org.bukkit.scheduler.BukkitTask.class);
+        listener.registerHybridTransfer(uuid, task);
+
+        org.bukkit.boss.BossBar bar = mock(org.bukkit.boss.BossBar.class);
+        org.bukkit.scheduler.BukkitTask barTask = mock(org.bukkit.scheduler.BukkitTask.class);
+
+        java.lang.reflect.Field bars = MainServerListener.class.getDeclaredField("hybridBossBars");
+        bars.setAccessible(true);
+        java.lang.reflect.Field barTasks = MainServerListener.class.getDeclaredField("hybridBossBarTasks");
+        barTasks.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.Map<UUID, org.bukkit.boss.BossBar> barMap =
+                (java.util.Map<UUID, org.bukkit.boss.BossBar>) bars.get(listener);
+        @SuppressWarnings("unchecked")
+        java.util.Map<UUID, org.bukkit.scheduler.BukkitTask> barTaskMap =
+                (java.util.Map<UUID, org.bukkit.scheduler.BukkitTask>) barTasks.get(listener);
+        barMap.put(uuid, bar);
+        barTaskMap.put(uuid, barTask);
+
+        listener.cancelHybridTransfer(uuid);
+
+        verify(bar).removeAll();
+        verify(barTask).cancel();
+        assertTrue(barMap.isEmpty());
+        assertTrue(barTaskMap.isEmpty());
+    }
+
+    @Test
     void firstJoinSendsWelcomeWithStartingLives() throws java.sql.SQLException {
         DatabaseManager db = plugin.getDatabaseManager();
         when(db.getPlayerStrict(uuid)).thenReturn(null); // first join: no record yet
