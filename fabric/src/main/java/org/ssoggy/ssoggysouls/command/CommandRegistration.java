@@ -302,6 +302,7 @@ public class CommandRegistration {
                 long gracePeriodMillis = org.ssoggy.ssoggysouls.util.TimeUtil.parseTimeToMillis(
                         org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getGracePeriod());
                 String remaining = data.getGraceTimeRemaining(gracePeriodMillis);
+                PENDING_GRACE_CONFIRMATIONS.entrySet().removeIf(e -> now - e.getValue().createdAt() > 5 * 60 * 1000L); // evict stale entries
                 PENDING_GRACE_CONFIRMATIONS.put(source.getTextName(),
                         new PendingGrace(data.getUuid(), data.getUsername(), millis, data.getGraceUntil(), now));
                 source.getServer().execute(() -> {
