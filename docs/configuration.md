@@ -785,9 +785,14 @@ messages:
   death-life-lost: "&cYou lost a life! &7Remaining: &e%lives%"
   death-last-life: "&c&l⚠ FINAL WARNING! &cYou are on your last life. Be careful!"
   revive-success: "&a&l✦ REVIVED! &aReturning to the world of the living..."
+  extralife-name: \"&a&lExtra Life\"        # Extra Life item name
+  skull-item-name: \"&d&lRevive Skull\"      # Revive Skull item name
+  head-item-name: \"&e%player%'s Head\"      # Dropped player head name
   # ... many more messages
 
 ```
+
+> **Tip:** Every player-facing string is a message key on all platforms — including item names and lore, menu titles, command output, and click hints. On Paper they live in `config.yml` under `messages:`; on Fabric/Forge/NeoForge they live in the mod config file under the `messages` map. Run `/psadmin reload` (or `/revivalconfig reload`) to apply edits without a restart.
 
 ### Color Codes
 
@@ -829,11 +834,27 @@ messages:
 
 - `%player%` - Player name
 
-- `%timeout%` - Timeout duration (hybrid mode)
+- `%timeout%` / `%time%` / `%duration%` - Durations and countdowns (hybrid mode, grace, revive window)
 
 - `%time_remaining%` - Grace period remaining
 
 - `%max%` - Maximum lives
+
+- `%coords%`, `%x%`, `%y%`, `%z%`, `%world%`, `%namespace%` - Death/head locations
+
+- `%uuid%` - Player UUID (click-to-copy in `/psadmin info`)
+
+- `%input%` - Invalid user input (e.g. a bad time format)
+
+- `%total%` - Stacked grace total remaining
+
+- `%state%` / `%status%` - On/off/debug state values
+
+- `%version%`, `%mode%`, `%db%` - Plugin version, server mode (main/limbo), database type (`/psadmin version`)
+
+- `%usage%`, `%desc%` - Admin help line parts
+
+- `%key%`, `%value%`, `%label%`, `%list%`, `%action%`, `%block%`, `%current%`, `%parts%`, `%relation%`, `%debug%`, `%age%` - DLC command output parts (`/revivalconfig`, `/deathlist`, `/trust`)
 
 ### Example: Custom Messages
 
