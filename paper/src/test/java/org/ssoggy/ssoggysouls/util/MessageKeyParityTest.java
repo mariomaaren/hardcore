@@ -99,6 +99,40 @@ class MessageKeyParityTest {
     }
 
     @Test
+    void noDuplicateMessageKeys() throws Exception {
+        // Paper: scan config.yml's messages section for duplicate keys (YAML silently keeps the last one)
+        Path paper = moduleDir("paper");
+        java.util.List<String> lines = Files.readAllLines(paper.resolve("src/main/resources/config.yml"));
+        boolean inMessages = false;
+        java.util.Set<String> seen = new HashSet<>();
+        java.util.Set<String> dupes = new TreeSet<>();
+        for (String line : lines) {
+            if (!line.startsWith(" ") && line.contains(":")) {
+                inMessages = line.startsWith("messages:");
+                continue;
+            }
+            if (inMessages && line.startsWith("  ") && !line.startsWith("   ") && line.contains(":")) {
+                String key = line.substring(2, line.indexOf(':')).trim();
+                if (!seen.add(key)) dupes.add(key);
+            }
+        }
+        assertTrue(dupes.isEmpty(), "paper config.yml has duplicate message keys: " + dupes);
+
+        // Loaders: ConfigManager defaults must not put the same key twice
+        for (String loader : new String[]{"fabric", "forge", "neoforge"}) {
+            String configManager = Files.readString(moduleDir(loader)
+                    .resolve("src/main/java/org/ssoggy/ssoggysouls/util/ConfigManager.java"));
+            java.util.Set<String> seenL = new HashSet<>();
+            java.util.Set<String> dupesL = new TreeSet<>();
+            Matcher m = LOADER_DEFAULT.matcher(configManager);
+            while (m.find()) {
+                if (!seenL.add(m.group(1))) dupesL.add(m.group(1));
+            }
+            assertTrue(dupesL.isEmpty(), loader + " ConfigManager has duplicate message keys: " + dupesL);
+        }
+    }
+
+    @Test
     void sharedUxKeysExistOnAllPlatforms() throws Exception {
         String[] sharedKeys = {"limbo-reminder", "title-life-lost", "title-last-life",
                 "title-final-death", "title-revived", "revival-structure-incomplete",
