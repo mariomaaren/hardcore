@@ -589,7 +589,7 @@ Variables you can use:
 ```bash
 # Check a player's status
 /pstatus YourUsername
-# Output: You have 2 lives remaining.
+# Output: You have 2 lives remaining (3 deaths).
 
 # Revive a dead player
 /revive YourUsername

@@ -46,9 +46,9 @@ Check your or another player's lives, death status (including when they died), a
 
 ```text
 
-/pstatus            -> You have 2 lives remaining.
+/pstatus            -> You have 2 lives remaining (3 deaths).
 /pstatus Steve      -> Steve is dead (died Dec 12, 18:30). (/revive Steve)
-/pstatus NewPlayer  -> NewPlayer has 2 lives. Grace period: 23h 45m remaining.
+/pstatus NewPlayer  -> NewPlayer has 2 lives (3 deaths). Grace period: 23h 45m remaining.
 
 ```
 
@@ -314,7 +314,7 @@ View detailed player information including UUID, lives, death state, timestamps,
 ══ Player Info ══
 Player: YourUsername
 UUID: a1b2c3d4-e5f6-7890-abcd-ef1234.6.2390   (click to copy)
-Lives: 2 / 5
+Lives: 2 / 5 (3 deaths)
 Status: Alive
 Online: SURVIVAL
 Grace: 18h 45m remaining
@@ -547,7 +547,7 @@ ______________________________________________________________________
 # Check your own status
 
 /pstatus
-Output: You have 2 lives remaining.
+Output: You have 2 lives remaining (3 deaths).
 
 # Check another player
 
@@ -557,7 +557,7 @@ Output: Steve is dead (died Dec 12, 18:30). (/revive Steve)
 # A new player with grace period
 
 /pstatus NewPlayer
-Output: NewPlayer has 2 lives. Grace period: 23h 45m remaining.
+Output: NewPlayer has 2 lives (3 deaths). Grace period: 23h 45m remaining.
 
 ```
 
