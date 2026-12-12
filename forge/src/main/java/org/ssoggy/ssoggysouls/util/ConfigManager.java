@@ -197,6 +197,7 @@ public class ConfigManager {
             messages.put("admin-info-status", "§7Status: %status%");
             messages.put("admin-info-player", "§7Player: §f%player%");
             messages.put("admin-info-uuid", "§7UUID: §f%uuid%");
+            messages.put("admin-info-uuid-copy-hint", "§7Click to copy UUID");
             messages.put("admin-info-lives", "§7Lives: §e%lives%");
             messages.put("admin-info-dead", "§4Dead");
             messages.put("admin-info-alive", "§aAlive");

@@ -340,7 +340,13 @@ public class CommandRegistration {
             source.getServer().execute(() -> {
                 source.sendSystemMessage(MessageUtil.get("admin-info-header"));
                 source.sendSystemMessage(MessageUtil.get("admin-info-player", "player", data.getUsername()));
-                source.sendSystemMessage(MessageUtil.get("admin-info-uuid", "uuid", data.getUuid().toString()));
+                String uuidStr = data.getUuid().toString();
+                source.sendSystemMessage(net.minecraft.network.chat.Component.empty()
+                        .append(MessageUtil.get("admin-info-uuid", "uuid", uuidStr))
+                        .withStyle(style -> style
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.CopyToClipboard(uuidStr))
+                                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
+                                        MessageUtil.getNoPrefix("admin-info-uuid-copy-hint")))));
                 source.sendSystemMessage(MessageUtil.get("admin-info-lives", "lives", data.getLives()));
                 source.sendSystemMessage(MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
                 net.minecraft.server.level.ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());

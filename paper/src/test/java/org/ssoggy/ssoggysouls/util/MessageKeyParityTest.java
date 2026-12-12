@@ -104,6 +104,7 @@ class MessageKeyParityTest {
                 "title-final-death", "title-revived", "revival-structure-incomplete",
                 "revival-structure-missing", "first-join-welcome",
                 "admin-info-online", "admin-info-offline", "admin-info-gamemode",
+                "admin-info-uuid-copy-hint",
                 "admin-info-grace", "admin-info-first-join", "admin-grace-remaining",
                 "admin-grace-invalid-time",
                 "status-self", "status-self-dead", "status-self-grace",
