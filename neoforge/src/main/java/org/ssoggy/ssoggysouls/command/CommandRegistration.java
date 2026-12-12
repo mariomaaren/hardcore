@@ -37,6 +37,11 @@ public class CommandRegistration {
     private static final String LIVES = "lives";
     private static DatabaseManager db;
 
+    /** Pending /psadmin grace confirmations per sender, mirroring Paper's AdminCommand (issue #21). */
+    private static final java.util.Map<String, PendingGrace> PENDING_GRACE_CONFIRMATIONS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private record PendingGrace(java.util.UUID targetUuid, String targetName, long requestedMillis, long existingGraceUntil, long createdAt) {}
+
     public static void setDatabase(DatabaseManager database) {
         db = database;
     }
@@ -475,6 +480,11 @@ public class CommandRegistration {
                 .then(Commands.argument(PLAYER, StringArgumentType.word())
                     .executes(context -> adminGrace(context, false)))));
 
+        admin.then(Commands.literal("confirm")
+            .then(Commands.argument("option", StringArgumentType.word())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggest(java.util.List.of("overwrite", "stack", "cancel"), builder))
+                .executes(context -> adminConfirm(context))));
+
         admin.then(Commands.literal("reset")
             .then(Commands.argument(PLAYER, StringArgumentType.word())
                 .executes(context -> adminReset(context))));
@@ -631,7 +641,12 @@ public class CommandRegistration {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
                 return;
             }
+            long now = System.currentTimeMillis();
             if (!set) {
+                if (data.getGraceUntil() <= 0 || data.getGraceUntil() <= now) {
+                    source.getServer().execute(() -> source.sendFailure(MessageUtil.get("admin-grace-none", PLAYER, data.getUsername())));
+                    return;
+                }
                 db.setGraceUntil(data.getUuid(), 0L);
                 AdminLogger.log(source.getTextName(), "Removed grace period for " + data.getUsername());
                 source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-removed", "player", data.getUsername()), true));
@@ -642,11 +657,101 @@ public class CommandRegistration {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("admin-grace-invalid-time", "input", timeStr)));
                 return;
             }
-            db.setGraceUntil(data.getUuid(), System.currentTimeMillis() + millis);
-            AdminLogger.log(source.getTextName(), "Set grace period for " + data.getUsername() + " (" + timeStr + ")");
-            source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-set-duration", "player", data.getUsername(), "duration", timeStr), true));
+            // Paper parity (issue #21): an active grace period is never overwritten
+            // silently — ask the admin to overwrite, stack, or cancel first.
+            if (data.getGraceUntil() > now) {
+                long gracePeriodMillis = org.ssoggy.ssoggysouls.util.TimeUtil.parseTimeToMillis(
+                        org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getGracePeriod());
+                String remaining = data.getGraceTimeRemaining(gracePeriodMillis);
+                PENDING_GRACE_CONFIRMATIONS.put(source.getTextName(),
+                        new PendingGrace(data.getUuid(), data.getUsername(), millis, data.getGraceUntil(), now));
+                source.getServer().execute(() -> {
+                    source.sendFailure(MessageUtil.get("admin-grace-active", PLAYER, data.getUsername(), "time_remaining", remaining));
+                    source.sendSystemMessage(MessageUtil.get("admin-confirm-choose"));
+                    sendGraceConfirmOptions(source);
+                });
+                return;
+            }
+            db.setGraceUntil(data.getUuid(), now + millis);
+            String formattedTime = org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(millis);
+            AdminLogger.log(source.getTextName(), "Set grace period for " + data.getUsername() + " (" + formattedTime + ")");
+            source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-set-duration", "player", data.getUsername(), "duration", formattedTime), true));
         });
         return 1;
+    }
+
+    private static int adminConfirm(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
+            PermissionUtil.sendSecurityBlockMessage(source);
+            return 0;
+        }
+        String choice = StringArgumentType.getString(context, "option").toLowerCase();
+        PendingGrace pending = PENDING_GRACE_CONFIRMATIONS.remove(source.getTextName());
+        if (pending == null) {
+            source.sendFailure(MessageUtil.get("admin-confirm-none-pending"));
+            return 0;
+        }
+        if (System.currentTimeMillis() - pending.createdAt() > 2 * 60 * 1000L) {
+            source.sendFailure(MessageUtil.get("admin-confirm-expired"));
+            return 0;
+        }
+        CompletableFuture.runAsync(() -> {
+            long now = System.currentTimeMillis();
+            switch (choice) {
+                case "overwrite" -> {
+                    db.setGraceUntil(pending.targetUuid(), now + pending.requestedMillis());
+                    String formattedTime = org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(pending.requestedMillis());
+                    AdminLogger.log(source.getTextName(), "Overwrote grace period for " + pending.targetName() + " (" + formattedTime + ")");
+                    source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-overwritten", PLAYER, pending.targetName(), "duration", formattedTime), true));
+                }
+                case "stack" -> {
+                    long baseTime = Math.max(pending.existingGraceUntil(), now);
+                    long graceUntil = baseTime + pending.requestedMillis();
+                    db.setGraceUntil(pending.targetUuid(), graceUntil);
+                    String totalRemaining = org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(graceUntil - now);
+                    AdminLogger.log(source.getTextName(), "Stacked grace period for " + pending.targetName() + " (total: " + totalRemaining + ")");
+                    source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-stacked", PLAYER, pending.targetName(), "total", totalRemaining), true));
+                }
+                case "cancel" -> source.getServer().execute(() -> source.sendSystemMessage(MessageUtil.get("admin-grace-cancelled")));
+                default -> {
+                    // Invalid choice: re-add the pending confirmation with a fresh timestamp
+                    PENDING_GRACE_CONFIRMATIONS.put(source.getTextName(), new PendingGrace(
+                            pending.targetUuid(), pending.targetName(), pending.requestedMillis(), pending.existingGraceUntil(), System.currentTimeMillis()));
+                    source.getServer().execute(() -> source.sendFailure(MessageUtil.get("admin-confirm-invalid-option")));
+                }
+            }
+        });
+        return 1;
+    }
+
+    private static void sendGraceConfirmOptions(CommandSourceStack source) {
+        net.minecraft.server.level.ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            // Console fallback: plain text instructions
+            source.sendFailure(MessageUtil.get("admin-confirm-overwrite"));
+            source.sendFailure(MessageUtil.get("admin-confirm-stack"));
+            source.sendFailure(MessageUtil.get("admin-confirm-cancel"));
+            return;
+        }
+        net.minecraft.network.chat.Component message = net.minecraft.network.chat.Component.literal("  ")
+                .append(bracketOption(net.minecraft.ChatFormatting.GREEN, "confirm-overwrite-label", "confirm-overwrite-hint", "/psadmin confirm overwrite"))
+                .append(net.minecraft.network.chat.Component.literal(" "))
+                .append(bracketOption(net.minecraft.ChatFormatting.YELLOW, "confirm-stack-label", "confirm-stack-hint", "/psadmin confirm stack"))
+                .append(net.minecraft.network.chat.Component.literal(" "))
+                .append(bracketOption(net.minecraft.ChatFormatting.RED, "confirm-cancel-label", "confirm-cancel-hint", "/psadmin confirm cancel"));
+        player.sendSystemMessage(message);
+    }
+
+    private static net.minecraft.network.chat.Component bracketOption(net.minecraft.ChatFormatting color, String labelKey, String hintKey, String command) {
+        return net.minecraft.network.chat.Component.literal("[").withStyle(color)
+                .append(net.minecraft.network.chat.Component.literal(MessageUtil.getRawString(labelKey))
+                        .withStyle(style -> style.withColor(color).withBold(true)))
+                .append(net.minecraft.network.chat.Component.literal("]").withStyle(color))
+                .withStyle(style -> style
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand(command))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
+                                net.minecraft.network.chat.Component.literal(MessageUtil.getRawString(hintKey)).withStyle(net.minecraft.ChatFormatting.GRAY))));
     }
 
     private static int adminReset(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
@@ -701,6 +806,7 @@ public class CommandRegistration {
         sendAdminHelpLine(src, "/psadmin lives set|give|take <player> <n>", "admin-help-lives-set");
         sendAdminHelpLine(src, "/psadmin grace set <player> <time>", "admin-help-grace-set");
         sendAdminHelpLine(src, "/psadmin grace remove <player>", "admin-help-grace-remove");
+        sendAdminHelpLine(src, "/psadmin confirm <overwrite|stack|cancel>", "admin-help-confirm");
         sendAdminHelpLine(src, "/psadmin kill <player>", "admin-help-kill");
         sendAdminHelpLine(src, "/psadmin revive <player> [lives]", "admin-help-revive");
         sendAdminHelpLine(src, "/psadmin reset <player>", "admin-help-reset");
