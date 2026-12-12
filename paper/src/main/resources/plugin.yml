@@ -2,7 +2,7 @@ name: SSoggySouls
 version: ${project.version}
 main: org.ssoggy.ssoggysouls.SSoggySouls
 api-version: '26.1'
-author: Mario
+author: SSoggyTacoMan
 description: Hardcore lives system with cross-server Limbo exile and revival mechanics
 website: https://modrinth.com/project/Pb03qu6T
 
@@ -121,3 +121,7 @@ permissions:
   ssoggysouls.bypass-limbo-op-security:
     description: Bypass the Limbo OP security check for admin commands
     default: false
+
+  revivalplus.commands:
+    description: Access to RevivalPlus (HRM DLC) admin commands (/revivalconfig, /ghostmode)
+    default: op
