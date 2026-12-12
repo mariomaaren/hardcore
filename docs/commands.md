@@ -325,7 +325,7 @@ ______________________________________________________________________
 
 ### `/psadmin help`
 
-Show the admin command list (Paper: full interactive help panel; loaders: usage lines).
+Show the admin command list — a full help panel with one line per subcommand on all platforms (clickable on Paper).
 
 **Permission:** `ssoggysouls.admin`\
 
