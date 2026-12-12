@@ -131,7 +131,7 @@ class MainServerListenerTest {
         when(join.getPlayer()).thenReturn(player);
         listener.onPlayerJoin(join);
 
-        verify(player).sendMessage(MessageUtil.get("status-alive", "player", "Tester", "lives", 3));
+        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3));
     }
 
     @Test

@@ -697,14 +697,15 @@ messages:
   player-not-found: "<red>Could not find player '%player%'."
 
   # --- Status Messages ---
-  # Status command output for alive player
-  status-alive: "&a%player% &7- Lives: &e%lives% &7- Status: &aAlive"
+  # /pstatus with no argument (your own status) — matches the loader wording
+  status-self: "&aYou &7have &e%lives% &7lives remaining."
+  status-self-dead: "&cYou are currently dead &8(died %time%)&7. Ask an admin to &e/revive &7you."
+  status-self-grace: "&7You have &e%lives% &7lives. &bGrace period: &e%time_remaining% &bremaining."
 
-  # Status command output for dead player
-  status-dead: "&c%player% &7- Lives: &c0 &7- Status: &4Dead (Limbo) &8— &7/revive %player% &8(&7died %time%&8)"
-
-  # Status command output for player with grace period
-  status-grace: "&a%player% &7- Lives: &e%lives% &7- &bGrace period: %time_remaining%"
+  # /pstatus <player> (another player's status)
+  status-other-alive: "&e%player% &7has &e%lives% &7lives."
+  status-other-dead: "&e%player% &cis dead &8(died %time%)&7. &8(/revive %player%)"
+  status-other-grace: "&e%player% &7has &e%lives% &7lives. &bGrace period: &e%time_remaining% &bremaining."
 
   # --- Admin Command Messages ---
   limbo-spawn-set: "&aLimbo spawn set to your current location."

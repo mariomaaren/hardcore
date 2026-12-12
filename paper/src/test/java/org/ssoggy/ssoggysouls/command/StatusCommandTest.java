@@ -127,7 +127,7 @@ class StatusCommandTest {
 
         boolean result = cmd.onCommand(player, command, "pstatus", new String[0]);
         assertTrue(result);
-        verify(player).sendMessage(MessageUtil.get("status-alive", "player", "SelfPlayer", "lives", 3));
+        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3));
     }
 
     @Test
@@ -152,7 +152,7 @@ class StatusCommandTest {
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[]{"DeadPlayer"});
         assertTrue(result);
         String time = new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(1_700_000_000_000L));
-        verify(sender).sendMessage(MessageUtil.get("status-dead", "player", "DeadPlayer", "time", time));
+        verify(sender).sendMessage(MessageUtil.get("status-other-dead", "player", "DeadPlayer", "time", time));
     }
 
     @Test
@@ -168,7 +168,7 @@ class StatusCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[]{"GracePlayer"});
         assertTrue(result);
-        verify(sender).sendMessage(MessageUtil.get("status-grace", "player", "GracePlayer", "lives", 1, "time_remaining", "45s"));
+        verify(sender).sendMessage(MessageUtil.get("status-other-grace", "player", "GracePlayer", "lives", 1, "time_remaining", "45s"));
     }
 
     @Test
@@ -183,7 +183,7 @@ class StatusCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[]{"AlivePlayer"});
         assertTrue(result);
-        verify(sender).sendMessage(MessageUtil.get("status-alive", "player", "AlivePlayer", "lives", 5));
+        verify(sender).sendMessage(MessageUtil.get("status-other-alive", "player", "AlivePlayer", "lives", 5));
     }
 
     @Test

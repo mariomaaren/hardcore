@@ -46,6 +46,9 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
         }
 
         final String name = targetName;
+        // Self-queries get first-person wording, matching the loader implementations
+        final boolean self = sender instanceof org.bukkit.entity.Player p
+                && p.getName().equalsIgnoreCase(name);
 
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             PlayerData data = db.getPlayerByName(name);
@@ -53,22 +56,25 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
             final String message;
             if (data == null) {
                 message = MessageUtil.get("revive-player-not-found", KEY_PLAYER, name);
-            } else if (data.isDead()) {
-                message = MessageUtil.get("status-dead",
-                        KEY_PLAYER, data.getUsername(),
-                        "time", data.getLastDeath() > 0
-                                ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
-                                : MessageUtil.getRaw("admin-info-never"));
-            } else if (data.isInGracePeriod(plugin.getGracePeriodMillis())) {
-                message = MessageUtil.get("status-grace",
-                        KEY_PLAYER, data.getUsername(),
-                        "lives", data.getLives(),
-                        "time_remaining", data.getGraceTimeRemaining(
-                                plugin.getGracePeriodMillis()));
             } else {
-                message = MessageUtil.get("status-alive",
-                        KEY_PLAYER, data.getUsername(),
-                        "lives", data.getLives());
+                String deathTime = data.getLastDeath() > 0
+                        ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
+                        : MessageUtil.getRaw("admin-info-never");
+                String graceRemaining = data.getGraceTimeRemaining(plugin.getGracePeriodMillis());
+                if (data.isDead()) {
+                    message = self
+                            ? MessageUtil.get("status-self-dead", "time", deathTime)
+                            : MessageUtil.get("status-other-dead", KEY_PLAYER, data.getUsername(), "time", deathTime);
+                } else if (data.isInGracePeriod(plugin.getGracePeriodMillis())) {
+                    message = self
+                            ? MessageUtil.get("status-self-grace", "lives", data.getLives(), "time_remaining", graceRemaining)
+                            : MessageUtil.get("status-other-grace", KEY_PLAYER, data.getUsername(),
+                                    "lives", data.getLives(), "time_remaining", graceRemaining);
+                } else {
+                    message = self
+                            ? MessageUtil.get("status-self", "lives", data.getLives())
+                            : MessageUtil.get("status-other-alive", KEY_PLAYER, data.getUsername(), "lives", data.getLives());
+                }
             }
             // sendMessage must run on the main thread
             Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));

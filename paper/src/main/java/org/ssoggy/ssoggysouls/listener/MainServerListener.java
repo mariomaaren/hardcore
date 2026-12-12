@@ -140,19 +140,16 @@ public class MainServerListener implements Listener {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (!player.isOnline()) return;
                 if (statusData.isDead()) {
-                    player.sendMessage(MessageUtil.get("status-dead",
-                            "player", statusData.getUsername(),
+                    player.sendMessage(MessageUtil.get("status-self-dead",
                             "time", statusData.getLastDeath() > 0
                                     ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(statusData.getLastDeath()))
                                     : MessageUtil.getRaw("admin-info-never")));
                 } else if (statusData.isInGracePeriod(plugin.getGracePeriodMillis())) {
-                    player.sendMessage(MessageUtil.get("status-grace",
-                            "player", statusData.getUsername(),
+                    player.sendMessage(MessageUtil.get("status-self-grace",
                             "lives", statusData.getLives(),
                             "time_remaining", statusData.getGraceTimeRemaining(plugin.getGracePeriodMillis())));
                 } else {
-                    player.sendMessage(MessageUtil.get("status-alive",
-                            "player", statusData.getUsername(),
+                    player.sendMessage(MessageUtil.get("status-self",
                             "lives", statusData.getLives()));
                 }
             });

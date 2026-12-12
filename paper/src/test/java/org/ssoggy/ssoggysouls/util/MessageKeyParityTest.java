@@ -106,6 +106,8 @@ class MessageKeyParityTest {
                 "admin-info-online", "admin-info-offline", "admin-info-gamemode",
                 "admin-info-grace", "admin-info-first-join", "admin-grace-remaining",
                 "admin-grace-invalid-time",
+                "status-self", "status-self-dead", "status-self-grace",
+                "status-other-alive", "status-other-dead", "status-other-grace",
                 "admin-grace-disabled", "admin-grace-expired", "admin-version",
                 "deathlist-header", "deathlist-header-target", "deathlist-empty",
                 "head-lore-fallen", "head-lore-place", "head-lore-revive",
