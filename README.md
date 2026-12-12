@@ -748,11 +748,23 @@ If issues persist:
 SSoggySouls includes automatic update checking via the GitHub releases API (downloads stay on Modrinth):
 
 - Checks for new versions on plugin startup
-- Displays update notifications in console
+- Displays update notifications in console and in-game to OPs/admins on join
 - Can be disabled: `check-for-updates: false`
 - Does not auto-update - manual download required
 
 ## Changelog
+
+### v4.6.24
+
+**What's Changed:**
+
+- **Cross-server race fix** - Life loss is now an atomic guarded DB update, so a revive done on the Limbo server can no longer be clobbered by a death resolving on Main (and vice versa).
+- **Performance** - Admin log writes, DLC `deaths.yml`/`social.yml`/`stats` persistence, and loader properties saves no longer do file I/O on the main/server thread; ghost-leash chat/sound feedback is throttled instead of spamming every tick.
+- **Thread safety** - Command feedback messages are always sent on the main thread (Paper) and limbo command blocking no longer double-prints on Fabric.
+- **UX** - OPs/admins now get an in-game update notification with a clickable Modrinth link on join (all platforms); `/ghostmode` and `/deathlist` report the exact player that wasn't found; revive-skull heads drop at your feet instead of vanishing when your inventory is full; player names are escaped before chat rendering.
+- **Fixes** - `DeathStatusCache` no longer grows unbounded; corrupt stored stat values repair to 0 instead of poisoning stats; null-safe limbo join checks.
+
+**Full Changelog:** [v4.6.23...v4.6.24](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/compare/v4.6.23...v4.6.24)
 
 ### v4.6.23
 

@@ -10,6 +10,15 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 
 ---
 
+## What's new in 4.6.24
+
+- **Race fix:** a revive on Limbo can no longer be overwritten by a death resolving on Main (atomic guarded life decrement).
+- **Performance:** no more file I/O on the main thread (admin log, DLC storage, loader properties saves); ghost-leash feedback throttled instead of spamming.
+- **UX:** in-game update notification for OPs with a clickable Modrinth link; clearer "player not found" messages; revive-skull heads drop at your feet when your inventory is full; chat rendering is injection-safe on offline-mode servers.
+- **Fixes:** bounded death-status cache, corrupt stat self-repair, null-safe limbo checks, no double limbo command-block message on Fabric.
+
+---
+
 ## Features
 
 - **Lives System** - Start with 2 lives (configurable), max 5.
