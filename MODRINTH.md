@@ -18,6 +18,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Loaders parity:** Fabric/Forge/NeoForge now post click-to-copy death coordinates on final death (like Paper).
 - **Sounds:** configurable wither sound on final death and level-up sound on revive (`hrm.death-sound`/`hrm.revive-sound` on Paper, `deathSound`/`reviveSound` on loaders).
 - **Config cleanup:** removed a dead duplicate config key; the ritual "structure incomplete" message is now configurable and explains the expected layout.
+- **Configurable messages:** all admin/ritual/permission chat output is now customizable message keys on every platform, guarded by a new cross-platform parity test.
 
 ---
 
