@@ -234,7 +234,8 @@ class MySQLManagerTest {
 
         verify(preparedStatement).setInt(1, 5);
         verify(preparedStatement).setBoolean(2, false);
-        verify(preparedStatement).setString(3, testUuid.toString());
+        verify(preparedStatement).setInt(3, 0); // not dead: no death counted
+        verify(preparedStatement).setString(4, testUuid.toString());
         verify(preparedStatement).executeUpdate();
     }
 
@@ -244,7 +245,8 @@ class MySQLManagerTest {
 
         verify(preparedStatement).setInt(1, 0);
         verify(preparedStatement).setBoolean(2, true);
-        verify(preparedStatement).setString(3, testUuid.toString());
+        verify(preparedStatement).setInt(3, 1); // dead: death counted
+        verify(preparedStatement).setString(4, testUuid.toString());
         verify(preparedStatement).executeUpdate();
     }
 

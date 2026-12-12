@@ -280,13 +280,14 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
 
     @Override
     public boolean setLives(UUID uuid, int lives) {
-        String sql = UPDATE + tableName + " SET lives = ?, is_dead = ? WHERE uuid = ?";
+        String sql = UPDATE + tableName + " SET lives = ?, is_dead = ?, deaths = deaths + ? WHERE uuid = ?";
         try (Connection conn = getDataSource().getConnection();
                 PreparedStatement ps = SqlSafety.prepareStatement(conn, sql)) {
             boolean dead = lives <= 0;
             ps.setInt(1, Math.max(0, lives));
             ps.setBoolean(2, dead);
-            ps.setString(3, uuid.toString());
+            ps.setInt(3, dead ? 1 : 0); // setting lives to 0 (e.g. /psadmin kill) counts as a death
+            ps.setString(4, uuid.toString());
             int rows = ps.executeUpdate();
             if (rows > 0) {
                 deathStatusCache.put(uuid, dead);
