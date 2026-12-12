@@ -307,6 +307,7 @@ public final class DlcCommandRegistration {
         String normalizedGroup = normalizeGroup(group);
         if (C_RELOAD.equals(normalizedGroup)) {
             ConfigManager.load();
+            org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages();
             sendResult(source, DlcCommandResult.info(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-reloaded")));
             return 1;
         }

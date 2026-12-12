@@ -484,6 +484,7 @@ public class CommandRegistration {
         admin.then(Commands.literal("reload")
             .executes(context -> {
                 org.ssoggy.ssoggysouls.util.ConfigManager.load();
+                org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(); // apply edited message strings without a restart
                 context.getSource().sendSuccess(() -> MessageUtil.get("reload-success"), true);
                 AdminLogger.log(context.getSource().getTextName(), "Reloaded config");
                 return 1;
