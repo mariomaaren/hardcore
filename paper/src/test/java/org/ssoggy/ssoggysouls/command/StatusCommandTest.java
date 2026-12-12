@@ -72,6 +72,12 @@ class StatusCommandTest {
             runnable.run();
             return null;
         }).when(scheduler).runTaskAsynchronously(eq(plugin), any(Runnable.class));
+        // StatusCommand hops back to the main thread to send the message
+        doAnswer(invocation -> {
+            Runnable runnable = invocation.getArgument(1);
+            runnable.run();
+            return null;
+        }).when(scheduler).runTask(eq(plugin), any(Runnable.class));
     }
 
     @AfterEach

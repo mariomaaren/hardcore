@@ -50,26 +50,24 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             PlayerData data = db.getPlayerByName(name);
 
+            final String message;
             if (data == null) {
-                sender.sendMessage(MessageUtil.get("revive-player-not-found",
-                        KEY_PLAYER, name));
-                return;
-            }
-
-            if (data.isDead()) {
-                sender.sendMessage(MessageUtil.get("status-dead",
-                        KEY_PLAYER, data.getUsername()));
+                message = MessageUtil.get("revive-player-not-found", KEY_PLAYER, name);
+            } else if (data.isDead()) {
+                message = MessageUtil.get("status-dead", KEY_PLAYER, data.getUsername());
             } else if (data.isInGracePeriod(plugin.getGracePeriodMillis())) {
-                sender.sendMessage(MessageUtil.get("status-grace",
+                message = MessageUtil.get("status-grace",
                         KEY_PLAYER, data.getUsername(),
                         "lives", data.getLives(),
                         "time_remaining", data.getGraceTimeRemaining(
-                                plugin.getGracePeriodMillis())));
+                                plugin.getGracePeriodMillis()));
             } else {
-                sender.sendMessage(MessageUtil.get("status-alive",
+                message = MessageUtil.get("status-alive",
                         KEY_PLAYER, data.getUsername(),
-                        "lives", data.getLives()));
+                        "lives", data.getLives());
             }
+            // sendMessage must run on the main thread
+            Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
         });
 
         return true;

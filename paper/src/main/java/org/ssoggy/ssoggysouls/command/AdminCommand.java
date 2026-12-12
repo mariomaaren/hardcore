@@ -168,13 +168,13 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         AdminLogger.log(plugin, sender.getName(), action + " lives for " + playerData.getUsername() + ": now " + newLives);
 
-        sender.sendMessage(MessageUtil.get("admin-lives-updated",
+        send(sender, MessageUtil.get("admin-lives-updated",
                 KEY_PLAYER, playerData.getUsername(),
                 KEY_ACTION, action,
                 KEY_LIVES, newLives));
 
         if (newLives <= 0) {
-            sender.sendMessage(MessageUtil.colorize(
+            send(sender, MessageUtil.colorize(
                     "&c" + playerData.getUsername() + " is now dead (0 lives)."));
             if (!playerData.isDead()) {
                 Player target = Bukkit.getPlayer(playerData.getUuid());
@@ -224,7 +224,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // For the "grace remove" command, we only want to remove explicit grace periods
             // (grace_until > 0), not affect legacy grace calculations.
             if (playerData.getGraceUntil() <= 0 || playerData.getGraceUntil() <= now) {
-                sender.sendMessage(MessageUtil.colorize(
+                send(sender, MessageUtil.colorize(
                         "&e" + playerData.getUsername() + " &7does not have an active grace period."));
                 return;
             }
@@ -233,7 +233,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // grace calculation from being re-triggered after explicit removal.
             databaseManager.setGraceUntil(playerData.getUuid(), 0L);
             AdminLogger.log(plugin, sender.getName(), "removed grace period for " + playerData.getUsername());
-            sender.sendMessage(MessageUtil.get("admin-grace-removed",
+            send(sender, MessageUtil.get("admin-grace-removed",
                     KEY_PLAYER, playerData.getUsername()));
         } else {
             applyGraceSet(sender, args, playerData);
@@ -264,9 +264,9 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             pendingGraceConfirmations.put(confirmationKey,
                     new PendingGrace(data.getUuid(), data.getUsername(), millis, data.getGraceUntil(), now));
 
-            sender.sendMessage(MessageUtil.colorize(
+            send(sender, MessageUtil.colorize(
                     "&e" + data.getUsername() + " &7already has an active grace period (&e" + remaining + " &7remaining)."));
-            sender.sendMessage(MessageUtil.colorize("&7Choose an option:"));
+            send(sender, MessageUtil.colorize("&7Choose an option:"));
             sendGraceConfirmOptions(sender);
             return;
         }
@@ -277,11 +277,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         String formattedTime = TimeUtil.formatTime(millis);
         AdminLogger.log(plugin, sender.getName(), "set grace period for " + data.getUsername() + " (" + formattedTime + ")");
-        sender.sendMessage(MessageUtil.colorize(
+        send(sender, MessageUtil.colorize(
                 "&aGrace period set for &e" + data.getUsername() + "&a (" + formattedTime + " from now)."));
     }
 
-    private static void sendGraceConfirmOptions(CommandSender sender) {
+    private void sendGraceConfirmOptions(CommandSender sender) {
         if (sender instanceof Player player) {
             net.kyori.adventure.text.Component message = net.kyori.adventure.text.Component.text("  ")
                     .append(net.kyori.adventure.text.Component.text("[", net.kyori.adventure.text.format.NamedTextColor.GREEN)
@@ -302,14 +302,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/psadmin confirm cancel"))
                             .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Cancel the operation", net.kyori.adventure.text.format.NamedTextColor.GRAY))));
 
-            player.sendMessage(message);
+            Bukkit.getScheduler().runTask(plugin, () -> player.sendMessage(message));
         } else {
             // Console fallback: plain text instructions
-            sender.sendMessage(MessageUtil.colorize(
+            send(sender, MessageUtil.colorize(
                     "  &a/psadmin confirm overwrite &7- Overwrite with new grace period"));
-            sender.sendMessage(MessageUtil.colorize(
+            send(sender, MessageUtil.colorize(
                     "  &a/psadmin confirm stack &7- Stack (add time to existing)"));
-            sender.sendMessage(MessageUtil.colorize(
+            send(sender, MessageUtil.colorize(
                     "  &a/psadmin confirm cancel &7- Cancel the operation"));
         }
     }
@@ -414,7 +414,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (playerData.isDead()) {
-            sender.sendMessage(MessageUtil.colorize(
+            send(sender, MessageUtil.colorize(
                     "&c" + playerData.getUsername() + " is already dead."));
             return;
         }
@@ -422,7 +422,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         databaseManager.setLives(playerData.getUuid(), 0);
 
         AdminLogger.log(plugin, sender.getName(), "force-killed " + playerData.getUsername());
-        sender.sendMessage(MessageUtil.get("admin-killed",
+        send(sender, MessageUtil.get("admin-killed",
                 KEY_PLAYER, playerData.getUsername()));
 
         Player target = Bukkit.getPlayer(playerData.getUuid());
@@ -461,7 +461,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!playerData.isDead()) {
-            sender.sendMessage(MessageUtil.get("revive-not-dead",
+            send(sender, MessageUtil.get("revive-not-dead",
                     KEY_PLAYER, playerData.getUsername()));
             return;
         }
@@ -469,7 +469,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         boolean success = databaseManager.revivePlayer(playerData.getUuid(), livesToRestore);
         if (success) {
             AdminLogger.log(plugin, sender.getName(), "revived " + playerData.getUsername() + " (lives: " + livesToRestore + ")");
-            sender.sendMessage(MessageUtil.get("revive-admin-success",
+            send(sender, MessageUtil.get("revive-admin-success",
                     KEY_PLAYER, playerData.getUsername(),
                     KEY_LIVES, livesToRestore));
             restoreOnlineSpectator(playerData);
@@ -477,7 +477,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // Remove any dropped player head items from all worlds
             plugin.removeDroppedHeads(playerData.getUuid());
         } else {
-            sender.sendMessage(MessageUtil.colorize(
+            send(sender, MessageUtil.colorize(
                     "&cFailed to revive " + playerData.getUsername()));
         }
     }
@@ -506,7 +506,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         databaseManager.savePlayer(fresh);
 
         AdminLogger.log(plugin, sender.getName(), "reset " + playerData.getUsername() + " to defaults (" + defaultLives + " lives)");
-        sender.sendMessage(MessageUtil.get("admin-reset",
+        send(sender, MessageUtil.get("admin-reset",
                 KEY_PLAYER, playerData.getUsername(),
                 KEY_LIVES, defaultLives));
 
@@ -533,12 +533,12 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         sendInfoHeader(sender, playerData);
         sendInfoDetails(sender, playerData);
-        sender.sendMessage(MessageUtil.colorize("&6&l═══════════════"));
+        send(sender, MessageUtil.colorize("&6&l═══════════════"));
     }
 
     private void sendInfoHeader(CommandSender sender, PlayerData data) {
-        sender.sendMessage(MessageUtil.colorize("&6&l══ Player Info ══"));
-        sender.sendMessage(MessageUtil.colorize("&7Player: &f" + data.getUsername()));
+        send(sender, MessageUtil.colorize("&6&l══ Player Info ══"));
+        send(sender, MessageUtil.colorize("&7Player: &f" + data.getUsername()));
 
         if (sender instanceof Player player) {
             String uuidStr = data.getUuid().toString();
@@ -546,14 +546,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 .append(net.kyori.adventure.text.Component.text(uuidStr, net.kyori.adventure.text.format.NamedTextColor.WHITE))
                 .clickEvent(net.kyori.adventure.text.event.ClickEvent.copyToClipboard(uuidStr))
                 .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to copy UUID", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
-            player.sendMessage(uuidComponent);
+            Bukkit.getScheduler().runTask(plugin, () -> player.sendMessage(uuidComponent));
         } else {
-            sender.sendMessage(MessageUtil.colorize("&7UUID: &f" + data.getUuid()));
+            send(sender, MessageUtil.colorize("&7UUID: &f" + data.getUuid()));
         }
 
-        sender.sendMessage(MessageUtil.colorize("&7Lives: &e" + data.getLives()
+        send(sender, MessageUtil.colorize("&7Lives: &e" + data.getLives()
                 + " &7/ &e" + plugin.getMaxLives()));
-        sender.sendMessage(MessageUtil.colorize("&7Status: "
+        send(sender, MessageUtil.colorize("&7Status: "
                 + (data.isDead() ? "&4Dead" : "&aAlive")));
     }
 
@@ -566,11 +566,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             onlineStr = "&cOffline";
         }
 
-        sender.sendMessage(MessageUtil.colorize("&7Online: " + onlineStr));
-        sender.sendMessage(MessageUtil.colorize("&7Grace: " + buildGraceStatus(data)));
-        sender.sendMessage(MessageUtil.colorize("&7First Join: &f"
+        send(sender, MessageUtil.colorize("&7Online: " + onlineStr));
+        send(sender, MessageUtil.colorize("&7Grace: " + buildGraceStatus(data)));
+        send(sender, MessageUtil.colorize("&7First Join: &f"
                 + formatTimestamp(data.getFirstJoin())));
-        sender.sendMessage(MessageUtil.colorize("&7Last Death: "
+        send(sender, MessageUtil.colorize("&7Last Death: "
                 + (data.getLastDeath() == 0 ? "&7Never"
                         : "&c" + formatTimestamp(data.getLastDeath()))));
     }
@@ -636,8 +636,16 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    private static void notFound(CommandSender sender, String name) {
-        sender.sendMessage(MessageUtil.get("revive-player-not-found", KEY_PLAYER, name));
+    private void notFound(CommandSender sender, String name) {
+        send(sender, MessageUtil.get("revive-player-not-found", KEY_PLAYER, name));
+    }
+
+    /**
+     * The execute* methods run on async threads (for DB access); Bukkit's sendMessage is
+     * not thread-safe off the main thread, so hop back to the main thread to send.
+     */
+    private void send(CommandSender sender, String message) {
+        Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
     }
 
     private void restoreOnlineSpectator(PlayerData data) {

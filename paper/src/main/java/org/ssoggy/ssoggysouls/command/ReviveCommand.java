@@ -55,13 +55,13 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
             PlayerData data = db.getPlayerByName(targetName);
 
             if (data == null) {
-                sender.sendMessage(MessageUtil.get("revive-player-not-found",
+                send(sender, MessageUtil.get("revive-player-not-found",
                         KEY_PLAYER, targetName));
                 return;
             }
 
             if (!data.isDead()) {
-                sender.sendMessage(MessageUtil.get("revive-not-dead",
+                send(sender, MessageUtil.get("revive-not-dead",
                         KEY_PLAYER, data.getUsername()));
                 return;
             }
@@ -71,7 +71,7 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
 
             if (success) {
                 AdminLogger.log(plugin, sender.getName(), "revived " + data.getUsername() + " (lives: " + livesToRestore + ")");
-                sender.sendMessage(MessageUtil.get("revive-admin-success",
+                send(sender, MessageUtil.get("revive-admin-success",
                         KEY_PLAYER, data.getUsername(),
                         "lives", livesToRestore));
                 // In-game work (scheduler, world scans, Bukkit API) must run on the main thread
@@ -82,12 +82,17 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
                     plugin.removeDroppedHeads(data.getUuid());
                 });
             } else {
-                sender.sendMessage(MessageUtil.colorize(
+                send(sender, MessageUtil.colorize(
                         "&cFailed to revive " + data.getUsername() + ". Check console for errors."));
             }
         });
 
         return true;
+    }
+
+    /** This runs on an async thread; Bukkit's sendMessage must be called on the main thread. */
+    private void send(CommandSender sender, String message) {
+        Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
     }
 
     private void restoreOnlineSpectator(PlayerData data) {

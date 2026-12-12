@@ -74,7 +74,7 @@ public class SetLivesCommand implements CommandExecutor, TabCompleter {
             PlayerData data = db.getPlayerByName(targetName);
 
             if (data == null) {
-                sender.sendMessage(MessageUtil.get("revive-player-not-found",
+                send(sender, MessageUtil.get("revive-player-not-found",
                         "player", targetName));
                 return;
             }
@@ -83,7 +83,7 @@ public class SetLivesCommand implements CommandExecutor, TabCompleter {
             db.setLives(data.getUuid(), newLives);
 
             AdminLogger.log(plugin, sender.getName(), "set " + data.getUsername() + "'s lives to " + newLives);
-            sender.sendMessage(MessageUtil.get("lives-set",
+            send(sender, MessageUtil.get("lives-set",
                     "player", data.getUsername(),
                     "lives", newLives));
 
@@ -104,6 +104,11 @@ public class SetLivesCommand implements CommandExecutor, TabCompleter {
         });
 
         return true;
+    }
+
+    /** This runs on an async thread; Bukkit's sendMessage must be called on the main thread. */
+    private void send(CommandSender sender, String message) {
+        Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
     }
 
     @Override
