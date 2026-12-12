@@ -321,6 +321,16 @@ Show the plugin version, server mode (main/limbo), database type, and debug stat
 
 ______________________________________________________________________
 
+### `/psadmin help`
+
+Show the admin command list (Paper: full interactive help panel; loaders: usage lines).
+
+**Permission:** `ssoggysouls.admin`\
+
+**Usage:** `/psadmin help` (alias: `/psa help`)
+
+______________________________________________________________________
+
 ### `/psadmin reload`
 
 Reload the configuration file from disk without restarting the server.
