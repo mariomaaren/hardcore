@@ -10,6 +10,18 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 
 ---
 
+## What's new in 4.6.26
+
+- **Every message is configurable, on every platform** - admin commands, admin log, DLC commands (`/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig`), ritual errors, security blocks, item lore and menu titles all use message keys on Paper, Fabric, Forge and NeoForge, enforced by a cross-platform parity test.
+- **`/psadmin` upgrades everywhere** - new `version` and `help` subcommands, clickable usage, and full `/psadmin info` parity (online status, grace, first join, last death) across all platforms; `/deathlist [player]` filter on loaders.
+- **First-join welcome** - new players are greeted with their starting lives and a `/pstatus` hint (`main.welcome-message`), plus an opt-in join status reminder (`main.join-status-message`).
+- **Better `/pstatus`** - checking yourself now says "You have X lives" (first person) on all platforms, and the dead status no longer claims "(Limbo)" when you're in spectator/hybrid mode.
+- **Hybrid mode boss bar (Paper)** - in addition to the action-bar countdown, a red boss bar now counts down the revive window in real time (`main.hybrid-bossbar`).
+- **Security audit trail** - Limbo OP security blocks are recorded in `admin.log` and viewable via `/adminlog`.
+- **Performance & fixes** - username DB index, bounded status cache, off-thread file writes, atomic life decrement (no more revive/death race), config auto-merge on upgrade, and 495 green tests.
+
+---
+
 ## What's new in 4.6.25
 
 - **Crash fix:** Limbo servers no longer crash on shutdown (DLC ghost-mode storage no longer initializes from a null client).

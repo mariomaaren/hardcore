@@ -760,6 +760,23 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 
 ## Changelog
 
+### v4.6.26
+
+**What's Changed:**
+
+- **Full cross-platform message parity** - Every remaining hardcoded player-facing string (admin commands, admin log, DLC `/trust` `/deathlist` `/ghostmode` `/revivalconfig`, ritual errors, Limbo security blocks, usage hints, item lore, skull-menu titles) is now a configurable message key on Paper, Fabric, Forge and NeoForge, guarded by an expanded cross-platform parity test (495 tests green).
+- **`/psadmin` polish on all platforms** - New `version` and `help` subcommands, clickable usage output, `/psadmin info` parity (online status, grace state, first join, last death with identical field order and timestamp format), `/deathlist [player]` filter on loaders, and a clear invalid-time message for `grace set`.
+- **First-join welcome + join status reminder** - `main.welcome-message` (default on) greets new players with their starting lives and a `/pstatus` hint on all platforms; opt-in `main.join-status-message` reminds returning players of their lives/grace/dead status on every join.
+- **Death/revive feedback parity** - Dead players rejoining or being exiled to Limbo now get the YOU HAVE FALLEN title + sound on every platform; loaders post click-to-copy death coordinates on every death (not just final death); revive-skull menus show head lore and play the pickup sound on loaders too.
+- **Hybrid revive window UX (Paper)** - Live action-bar countdown plus a new real-time boss-bar countdown (`main.hybrid-bossbar: true`, `hybrid-bossbar-title` message).
+- **`/pstatus` self vs other wording** - First-person "You have X lives" when checking yourself, third-person for other players, on all platforms; the dead-status line no longer hardcodes "(Limbo)" when your death mode is spectator/hybrid.
+- **Security & audit** - Blocked Limbo OP command attempts are now written to `admin.log` (viewable in-game via `/adminlog`); `/psadmin reload` and `/revivalconfig reload` also reload the message map; command denial messages are configurable (`no-permission`).
+- **Performance** - Username index on the players table (SQLite and MySQL), `DeathStatusCache` eviction capped at 10k entries, DLC file persistence moved off the main thread, no main-thread `sendMessage` or blocking Mojang lookups in command/tab paths.
+- **Bug fixes** - Loader death-screen relog no longer leaves a stale pending-death marker; atomic guarded life decrement so a concurrent Limbo revive can't be clobbered by a stale death write; existing `config.yml` files auto-merge new keys on upgrade; player/world names escaped before MiniMessage rendering.
+- **Release readiness** - Modrinth changelog is auto-generated from `git log` since the last tag; Forge/NeoForge jars embed the mod icon; plugin.yml and loader mod metadata carry Modrinth/GitHub links; the docs site (commands, configuration, FAQ, troubleshooting) is updated to match.
+
+**Full Changelog:** [v4.6.25...v4.6.26](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/compare/v4.6.25...v4.6.26)
+
 ### v4.6.25
 
 **What's Changed:**
