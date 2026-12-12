@@ -100,7 +100,7 @@ ______________________________________________________________________
 
 ### Q: What feedback do I get when I die or get revived?
 
-**A:** SSoggySouls shows a big center-screen title (LIFE LOST / FINAL WARNING / YOU HAVE FALLEN / REVIVED), plays a configurable sound, and posts your death coordinates with a click-to-copy button. In hybrid mode you also see a live action-bar countdown of your remaining revive window, and while waiting in Limbo you get a periodic reminder. All of these are customizable in the `messages` section (`title-*`, `death-sound`/`revive-sound`, `death-location`, `hybrid-countdown`, `limbo-reminder`).
+**A:** SSoggySouls shows a big center-screen title (LIFE LOST / FINAL WARNING / YOU HAVE FALLEN / REVIVED), plays a configurable sound, and posts your death coordinates with a click-to-copy button. In hybrid mode you also see a live action-bar countdown plus a boss-bar countdown of your remaining revive window (Paper; `main.hybrid-bossbar`), and while waiting in Limbo you get a periodic reminder. On Paper your own lives count also shows in the tab-list footer (`main.tab-lives-footer`). All of these are customizable in the `messages` section (`title-*`, `death-sound`/`revive-sound`, `death-location`, `hybrid-countdown`, `hybrid-bossbar-title`, `limbo-reminder`, `tab-footer-alive`/`tab-footer-dead`).
 
 ______________________________________________________________________
 
