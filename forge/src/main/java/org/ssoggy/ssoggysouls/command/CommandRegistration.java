@@ -436,7 +436,10 @@ public class CommandRegistration {
         var admin = Commands.literal("psadmin")
             .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
             .executes(context -> {
-                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin"));
+                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin").copy()
+                    .withStyle(s -> s.withColor(net.minecraft.ChatFormatting.RED)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/psadmin "))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(org.ssoggy.ssoggysouls.util.MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
                 return 1;
             });
 
