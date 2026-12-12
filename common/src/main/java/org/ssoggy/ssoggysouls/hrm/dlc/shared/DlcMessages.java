@@ -62,6 +62,7 @@ public final class DlcMessages {
             case "trust-player-not-found" -> "Player not found: %player%";
             case "deathlist-empty" -> "There are no public deaths currently.";
             case "deathlist-header" -> "Here is a list of all the current public deaths";
+            case "deathlist-header-target" -> "Deaths of %player%";
             case "ghostmode-console-usage" -> "Please use /ghostmode <player> from console.";
             case "ghostmode-not-found" -> "Online player not found: %player%";
             case "ghostmode-updated" -> "Updated %player% gamemode to GhostMode!";

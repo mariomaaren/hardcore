@@ -270,6 +270,7 @@ public class ConfigManager {
             messages.put("trust-player-not-found", "Player not found: %player%");
             messages.put("deathlist-empty", "There are no public deaths currently.");
             messages.put("deathlist-header", "Here is a list of all the current public deaths");
+            messages.put("deathlist-header-target", "Deaths of %player%");
             messages.put("ghostmode-console-usage", "Please use /ghostmode <player> from console.");
             messages.put("ghostmode-not-found", "Online player not found: %player%");
             messages.put("ghostmode-updated", "Updated %player% gamemode to GhostMode!");

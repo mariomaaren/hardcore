@@ -115,8 +115,8 @@ public final class DlcCommandRegistration {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, DatabaseManager db) {
         registerTrustCommand(dispatcher, db);
-        registerDeathListCommand(dispatcher, "deathlist");
-        registerDeathListCommand(dispatcher, "obituaries");
+        registerDeathListCommand(dispatcher, "deathlist", db);
+        registerDeathListCommand(dispatcher, "obituaries", db);
         registerGhostModeCommand(dispatcher, db);
         registerConfigCommand(dispatcher);
     }
@@ -185,33 +185,57 @@ public final class DlcCommandRegistration {
         return 1;
     }
 
-    private static void registerDeathListCommand(CommandDispatcher<CommandSourceStack> dispatcher, String name) {
+    private static void registerDeathListCommand(CommandDispatcher<CommandSourceStack> dispatcher, String name, DatabaseManager db) {
         dispatcher.register(Commands.literal(name)
-                .executes(context -> {
-                    CommandSourceStack source = context.getSource();
-                    List<DlcDeathRecord> deaths;
-                    if (source.isPlayer()) {
-                        deaths = DlcDeaths.visibleDeaths(
-                                source.getPlayer().getUUID(),
-                                ConfigManager.getConfig().getTrustedObituaryAfter(),
-                                ConfigManager.getConfig().getFriendsObituaryAfter(),
-                                ConfigManager.getConfig().getPublicObituaryAfter()
-                        );
-                    } else {
-                        deaths = DlcDeaths.allDeaths();
-                    }
+                .executes(context -> sendDeathList(context.getSource(), db, null, null))
+                .then(Commands.argument(PLAYER, StringArgumentType.word())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                context.getSource().getServer().getPlayerNames(), builder))
+                        .executes(context -> {
+                            String targetName = StringArgumentType.getString(context, PLAYER);
+                            CompletableFuture.runAsync(() -> {
+                                ResolvedPlayer target = resolvePlayer(context.getSource(), db, targetName);
+                                context.getSource().getServer().execute(() -> {
+                                    if (target == null) {
+                                        sendResult(context.getSource(), DlcCommandResult.fail(
+                                                org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("trust-player-not-found", "player", targetName)));
+                                        return;
+                                    }
+                                    sendDeathList(context.getSource(), db, target.uuid(), target.name());
+                                });
+                            });
+                            return 1;
+                        })));
+    }
 
-                    if (deaths.isEmpty()) {
-                        sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("deathlist-empty")));
-                        return 0;
-                    }
+    private static int sendDeathList(CommandSourceStack source, DatabaseManager db, java.util.UUID targetUuid, String targetName) {
+        List<DlcDeathRecord> deaths;
+        if (source.isPlayer()) {
+            deaths = DlcDeaths.visibleDeaths(
+                    source.getPlayer().getUUID(),
+                    ConfigManager.getConfig().getTrustedObituaryAfter(),
+                    ConfigManager.getConfig().getFriendsObituaryAfter(),
+                    ConfigManager.getConfig().getPublicObituaryAfter()
+            );
+        } else {
+            deaths = DlcDeaths.allDeaths();
+        }
+        if (targetUuid != null) {
+            deaths = deaths.stream().filter(d -> d.uuid().equals(targetUuid)).toList();
+        }
 
-                    sendResult(source, DlcCommandResult.success(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("deathlist-header")));
-                    for (DlcDeathRecord death : deaths) {
-                        source.sendSystemMessage(formatDeathComponent(death));
-                    }
-                    return 1;
-                }));
+        if (deaths.isEmpty()) {
+            sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("deathlist-empty")));
+            return 0;
+        }
+
+        sendResult(source, DlcCommandResult.success(targetUuid != null
+                ? org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("deathlist-header-target", "player", targetName)
+                : org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("deathlist-header")));
+        for (DlcDeathRecord death : deaths) {
+            source.sendSystemMessage(formatDeathComponent(death));
+        }
+        return 1;
     }
 
     private static void registerGhostModeCommand(CommandDispatcher<CommandSourceStack> dispatcher, DatabaseManager db) {
