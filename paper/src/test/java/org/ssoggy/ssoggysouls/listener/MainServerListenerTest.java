@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.Plugin;
@@ -108,6 +109,39 @@ class MainServerListenerTest {
         when(respawn.getPlayer()).thenReturn(player);
         listener.onPlayerRespawn(respawn);
         verify(player, never()).sendMessage(contains(org.ssoggy.ssoggysouls.util.MessageUtil.get("death-sent-to-limbo")));
+    }
+
+    @Test
+    void firstJoinSendsWelcomeWithStartingLives() throws java.sql.SQLException {
+        DatabaseManager db = plugin.getDatabaseManager();
+        when(db.getPlayerStrict(uuid)).thenReturn(null); // first join: no record yet
+        when(plugin.isWelcomeMessage()).thenReturn(true);
+        when(plugin.getDefaultLives()).thenReturn(2);
+        when(plugin.getGracePeriodMillis()).thenReturn(0L);
+
+        PlayerJoinEvent join = mock(PlayerJoinEvent.class);
+        when(join.getPlayer()).thenReturn(player);
+        listener.onPlayerJoin(join);
+
+        verify(db).savePlayer(any());
+        verify(player).sendMessage(contains("Welcome"));
+        verify(player).sendMessage(contains("2 lives"));
+    }
+
+    @Test
+    void firstJoinSkipsWelcomeWhenDisabled() throws java.sql.SQLException {
+        DatabaseManager db = plugin.getDatabaseManager();
+        when(db.getPlayerStrict(uuid)).thenReturn(null);
+        when(plugin.isWelcomeMessage()).thenReturn(false);
+        when(plugin.getDefaultLives()).thenReturn(2);
+        when(plugin.getGracePeriodMillis()).thenReturn(0L);
+
+        PlayerJoinEvent join = mock(PlayerJoinEvent.class);
+        when(join.getPlayer()).thenReturn(player);
+        listener.onPlayerJoin(join);
+
+        verify(db).savePlayer(any());
+        verify(player, never()).sendMessage(contains("Welcome"));
     }
 
     @Test

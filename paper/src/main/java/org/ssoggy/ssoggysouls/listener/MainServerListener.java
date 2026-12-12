@@ -187,6 +187,15 @@ public class MainServerListener implements Listener {
             plugin.debug("Created new player record for " + player.getName());
         }
 
+        if (plugin.isWelcomeMessage()) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) {
+                    player.sendMessage(MessageUtil.get("first-join-welcome",
+                            "player", player.getName(), "lives", data.getLives()));
+                }
+            });
+        }
+
         if (data.getGraceUntil() > 0) {
             final PlayerData finalData = data;
             Bukkit.getScheduler().runTask(plugin, () -> {

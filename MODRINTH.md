@@ -20,6 +20,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Config cleanup:** removed a dead duplicate config key; the ritual "structure incomplete" message is now configurable and explains the expected layout.
 - **Mod icons:** Forge/NeoForge jars now embed the mod icon (like Fabric).
 - **Configurable messages:** all admin/ritual/permission chat output is now customizable message keys on every platform, guarded by a new cross-platform parity test.
+- **First-join welcome:** new players are greeted with their starting lives and a `/pstatus` hint on all platforms (`main.welcome-message`, `first-join-welcome` message); loaders now also show the grace-period notice on first join.
 
 ---
 

@@ -339,6 +339,12 @@ main:
   # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo) (only matters if death-mode is "hybrid")
   hybrid-timeout-seconds: 300
 
+  # Send a welcome message the first time a player joins
+  # Tells them their starting lives and the /pstatus command
+  # [CONFIG] SINGLE SERVER: Configure as desired
+  # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo)
+  welcome-message: true
+
 # ───────────────────────────────────────────────────────────────────────────────
 # Hardcore Revive Mode (HRM) Settings
 # These control the revival structures and items for reviving dead players
@@ -609,6 +615,9 @@ messages:
 
   # Sent when player dies during grace period (protected from death)
   death-grace-period: "&aGrace period active! &7No life lost. &e%time_remaining% &7remaining."
+
+  # Sent the first time a player joins (main.welcome-message)
+  first-join-welcome: "&6Welcome, &e%player%&6! &7You start with &c%lives% lives&7. Type &e/pstatus &7to check your status."
 
   # --- Death Titles (big center-screen text) ---
   # Shown when a life is lost (not the last one)

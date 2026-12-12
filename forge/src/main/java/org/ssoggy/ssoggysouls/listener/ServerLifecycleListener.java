@@ -88,6 +88,7 @@ public class ServerLifecycleListener {
             return;
         }
 
+        final boolean isNewPlayer = data == null;
         if (data == null) {
             long graceMs = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
             data = PlayerData.createNew(uuid, name,
@@ -104,7 +105,7 @@ public class ServerLifecycleListener {
         DlcNames.cache(uuid, name);
 
         final PlayerData finalData = data;
-        server.execute(() -> handleJoinSync(server, uuid, finalData));
+        server.execute(() -> handleJoinSync(server, uuid, finalData, isNewPlayer));
     }
 
     /** Grace period does not tick while offline (matches the Paper implementation). */
@@ -121,9 +122,21 @@ public class ServerLifecycleListener {
         db.setLastSeen(uuid, 0L);
     }
 
-    private static void handleJoinSync(MinecraftServer server, UUID uuid, PlayerData data) {
+    private static void handleJoinSync(MinecraftServer server, UUID uuid, PlayerData data, boolean isNewPlayer) {
         ServerPlayer player = server.getPlayerList().getPlayer(uuid);
         if (player == null) return;
+
+        if (isNewPlayer) {
+            if (ConfigManager.getConfig().isWelcomeMessage()) {
+                player.sendSystemMessage(MessageUtil.get("first-join-welcome",
+                        "player", player.getScoreboardName(), "lives", data.getLives()));
+            }
+            if (data.getGraceUntil() > 0) {
+                long graceMs = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
+                player.sendSystemMessage(MessageUtil.get("grace-remaining",
+                        "time_remaining", data.getGraceTimeRemaining(graceMs)));
+            }
+        }
 
         GlobalPos pending = org.ssoggy.ssoggysouls.hrm.RevivalStructureListener.consumePendingRevival(uuid);
         if (pending != null) {

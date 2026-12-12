@@ -25,6 +25,7 @@ A hardcore lives system mod/plugin for Minecraft 26.X (Supports Spigot, Paper, P
 - **Auto Transfer** - dead players go to Limbo, revived players come back to Main
 - **Limbo Visiting** - living players can visit Limbo to hang with dead teammates
 - **In-Game Feedback** - big center-screen titles on death/revive and a periodic action-bar reminder while waiting in Limbo (all customizable in the messages config)
+- **First-Join Welcome** - new players are greeted with their starting lives and a `/pstatus` hint (`main.welcome-message`, message key `first-join-welcome`)
 
 ## How It Works
 
@@ -767,6 +768,7 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - **Loaders parity** - Fabric/Forge/NeoForge now also post click-to-copy death coordinates on final death (`deathLocationMessage` config, default on).
 - **Config** - Removed the dead duplicate `hrm.head-effects` key (the live option is `hrm.head-wearing-effects`); the ritual "structure incomplete" message is now configurable on Paper too and explains the expected layout.
 - **Mod icons** - Forge and NeoForge jars now embed the mod icon (`logoFile`), matching Fabric.
+- **First-join welcome** - New players get a configurable welcome with their starting lives and a `/pstatus` hint on all platforms (`main.welcome-message` / `first-join-welcome`); loaders also now show the grace-period notice on first join, matching Paper.
 - **Configurable messages** - All remaining hardcoded admin/ritual/permission strings on every platform are now message keys (e.g. `admin-info-*`, `admin-debug-*`, `adminlog-*`, `no-permission`, `security-limbo-op-*`, `death-location`, `revive-broadcast`); a new cross-platform parity test fails the build if a used key is missing from a platform's defaults.
 
 **Full Changelog:** [v4.6.24...v4.6.25](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/compare/v4.6.24...v4.6.25)

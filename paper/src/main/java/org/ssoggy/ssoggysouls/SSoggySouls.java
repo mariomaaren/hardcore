@@ -84,6 +84,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
     private int sendToLimboDelayTicks;
     private boolean spectatorOnDeath;
+    private boolean welcomeMessage;
     private boolean detectHrmRevive;
     private String deathMode;
     private int hybridTimeoutSeconds;
@@ -424,6 +425,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         detectHrmRevive = cfg.getBoolean("main.detect-hrm-revive", true);
         deathMode = resolveDeathMode(cfg.getString("main.death-mode", MODE_HYBRID));
         hybridTimeoutSeconds = cfg.getInt("main.hybrid-timeout-seconds", 300);
+        welcomeMessage = cfg.getBoolean("main.welcome-message", true);
         reviveCooldownSeconds = cfg.getInt("lives.revive-cooldown-seconds", 30);
         extraLifeEnabled = cfg.getBoolean("extra-life.enabled", true);
         hardcoreHearts = cfg.getBoolean("hardcore-hearts", true);
@@ -683,6 +685,10 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
     public boolean isSpectatorOnDeath() {
         return spectatorOnDeath;
+    }
+
+    public boolean isWelcomeMessage() {
+        return welcomeMessage;
     }
 
     public boolean isDetectHrmRevive() {

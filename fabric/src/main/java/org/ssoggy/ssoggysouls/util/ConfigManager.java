@@ -84,6 +84,7 @@ public class ConfigManager {
         private int maxLives = 5;
         private String gracePeriod = "0"; // e.g., "24h"
         private int reviveCooldownSeconds = 30;
+        private boolean welcomeMessage = true; // main.welcome-message
 
         // --- Database & Proxy (Multiplayer) ---
         private boolean isLimboServer = false;
@@ -241,6 +242,7 @@ public class ConfigManager {
             messages.put("head-carried-by", "%player% is currently carrying your playerhead...");
             messages.put("skull-menu-title", "§5§lRevive - Select Player");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
+            messages.put("first-join-welcome", "§6Welcome, §e%player%§6! §7You start with §c%lives% lives§7. Type §e/pstatus §7to check your status.");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");
             messages.put("status-not-found", "§cPlayer §e%player% §cnot found.");
@@ -280,6 +282,7 @@ public class ConfigManager {
         public int getMaxLives() { return maxLives; }
         public String getGracePeriod() { return gracePeriod; }
         public int getReviveCooldownSeconds() { return reviveCooldownSeconds; }
+        public boolean isWelcomeMessage() { return welcomeMessage; }
         public boolean isLimboServer() { return !isSingleServerDatabase() && isLimboServer; }
         public String getMainServerName() { return mainServerName; }
         public String getLimboServerName() { return limboServerName; }

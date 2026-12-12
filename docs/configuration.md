@@ -371,6 +371,8 @@ main:
 
   send-to-limbo-delay-ticks: 20   # Delay before Limbo transfer (1 sec)
 
+  welcome-message: true           # Greet first-time players with their starting lives + /pstatus hint
+
 ```
 
 > **SQLite single-server note:** SQLite always uses spectator mode. Use MySQL with a proxy/Limbo server for `hybrid` or `limbo`.
