@@ -211,6 +211,12 @@ public class ConfigManager {
             messages.put("security-limbo-op-hint", "§7Either /deop yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission §e(ssoggysouls.bypass-limbo-op-security)§7.");
             messages.put("death-location-prefix", "§7You died at ");
             messages.put("death-location-in", " §7in %world%");
+            messages.put("security-limbo-op-either", "§7Either ");
+            messages.put("security-limbo-op-mid", "§7 yourself on Limbo, or ask an administrator to add you to the whitelist (");
+            messages.put("security-limbo-op-end", "§7).");
+            messages.put("security-limbo-op-deop-hint", "Click to prepare /deop");
+            messages.put("security-limbo-op-perm-hint", "Click to copy config key");
+            messages.put("copy-coords-hint", "Click to copy coordinates");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");

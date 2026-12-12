@@ -25,7 +25,7 @@ public final class DeathFxUtil {
                 .withColor(ChatFormatting.YELLOW)
                 .withClickEvent(new ClickEvent.CopyToClipboard(coords))
                 .withHoverEvent(new HoverEvent.ShowText(
-                        Component.literal("Click to copy coordinates").withStyle(ChatFormatting.GRAY))));
+                        Component.empty().append(MessageUtil.getNoPrefix("copy-coords-hint")).withStyle(ChatFormatting.GRAY))));
         player.sendSystemMessage(Component.empty()
                 .append(MessageUtil.getNoPrefix("death-location-prefix"))
                 .append(coordsComponent)
