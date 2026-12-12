@@ -145,6 +145,9 @@ public class ReviveSkullManager implements Listener {
         }
 
         player.openInventory(inv);
+        // String sound key: the Sound enum needs a live registry (breaks unit tests)
+        player.playSound(player.getLocation(), "block.chest.open",
+                org.bukkit.SoundCategory.PLAYERS, 0.7f, 1.3f);
     }
 
     private ItemStack createMenuHead(PlayerData data) {
