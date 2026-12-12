@@ -26,6 +26,7 @@ import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
+import org.ssoggy.ssoggysouls.util.SoundFxUtil;
 import org.ssoggy.ssoggysouls.util.TitleUtil;
 import org.ssoggy.ssoggysouls.task.MainReviveCheckTask;
 
@@ -231,6 +232,8 @@ public class MainServerListener implements Listener {
         }
 
         player.sendMessage(MessageUtil.get(MSG_SENT_TO_LIMBO));
+        TitleUtil.show(player, "title-final-death");
+        SoundFxUtil.playFinalDeath(player);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
                 ServerTransferUtil.sendToLimbo(player);

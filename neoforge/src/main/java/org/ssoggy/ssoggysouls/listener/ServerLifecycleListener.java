@@ -138,6 +138,9 @@ public class ServerLifecycleListener {
         org.ssoggy.ssoggysouls.hrm.dlc.listener.GhostModeEvents.updateGhostStatus(uuid, data.isDead());
         if (data.isDead()) {
             if (ConfigManager.getConfig().isSendToLimboOnDeath()) {
+                player.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
                 ServerTransferUtil.sendToLimbo(player);
                 return;
             }
@@ -330,6 +333,9 @@ public class ServerLifecycleListener {
 
     private static void handleRespawnSync(ServerPlayer player) {
         if (ConfigManager.getConfig().isSendToLimboOnDeath()) {
+            player.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
+            org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+            org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
             ServerTransferUtil.sendToLimbo(player);
             return;
         }
