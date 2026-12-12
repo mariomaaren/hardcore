@@ -66,15 +66,17 @@ public final class PermissionUtil {
     public static void sendSecurityBlockMessage(CommandSender sender) {
         sender.sendMessage(MessageUtil.get("security-limbo-op-blocked"));
         if (sender instanceof Player player) {
-            net.kyori.adventure.text.Component message = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize("&7Either ")
+            net.kyori.adventure.text.Component message = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("security-limbo-op-either"))
                     .append(net.kyori.adventure.text.Component.text("/deop", net.kyori.adventure.text.format.NamedTextColor.YELLOW)
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/deop " + player.getName()))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to prepare /deop", net.kyori.adventure.text.format.NamedTextColor.GRAY))))
-                    .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize("&7 yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission &e("))
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(MessageUtil.getRaw("security-limbo-op-deop-hint")))))
+                    .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("security-limbo-op-mid")))
                     .append(net.kyori.adventure.text.Component.text("ssoggysouls.bypass-limbo-op-security", net.kyori.adventure.text.format.NamedTextColor.YELLOW)
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.copyToClipboard("ssoggysouls.bypass-limbo-op-security"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to copy permission node", net.kyori.adventure.text.format.NamedTextColor.GRAY))))
-                    .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize("&e)&7."));
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(MessageUtil.getRaw("security-limbo-op-perm-hint")))))
+                    .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("security-limbo-op-end")));
             player.sendMessage(message);
         } else {
             sender.sendMessage(MessageUtil.get("security-limbo-op-hint"));
