@@ -690,6 +690,9 @@ soul-sand-blocktag:
   - "SOUL_SOIL"
 flower-blocktag:
   - "WITHER_ROSE"
+ore-blocktag:        # center block of the beacon base (see config.yml for the default list)
+fence-blocktag:       # any fence works for the frame
+stair-blocktag:       # any stairs work for the frame
 # ... (see config.yml for full lists)
 ```
 
