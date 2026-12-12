@@ -729,6 +729,8 @@ messages:
   no-permission: "&cYou don't have permission to use this command."
   usage-autofill-hint: "Click to auto-fill this command"
   usage-psadmin: "&cUsage: /psadmin <subcommand> [args]"
+  admin-version: "&6SSoggySouls &ev%version% &7- mode: &e%mode% &7- database: &e%db% &7- debug: &e%debug%"
+  admin-help-version: "&7Show plugin version, mode and database type"
   usage-psadmin-confirm: "&cUsage: /psadmin confirm <overwrite|stack|cancel>"
   usage-psadmin-debug: "&cUsage: /psadmin debug <on|off>"
   usage-psadmin-grace: "&cUsage: /psadmin grace <set|remove> <player> [time]"

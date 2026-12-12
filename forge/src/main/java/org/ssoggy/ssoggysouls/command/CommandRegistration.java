@@ -490,6 +490,16 @@ public class CommandRegistration {
                 return 1;
             }));
 
+        admin.then(Commands.literal("version")
+            .executes(context -> {
+                var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                context.getSource().sendSuccess(() -> MessageUtil.get("admin-version",
+                        "version", net.minecraftforge.fml.ModList.getModContainerById(org.ssoggy.ssoggysouls.SSoggySoulsMod.MODID).map(c -> c.getModInfo().getVersion().toString()).orElse("dev"),
+                        "mode", cfg.isLimboServer() ? "limbo" : "main",
+                        "db", cfg.getDatabaseType(),
+                        "debug", cfg.isDebug() ? "on" : "off"), false);
+                return 1;
+            }));
         admin.then(Commands.literal("debug")
             .executes(context -> {
                 var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();

@@ -118,6 +118,16 @@ public class CommandRegistration {
                 return 1;
             }));
 
+        admin.then(Commands.literal("version")
+            .executes(context -> {
+                var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                context.getSource().sendSuccess(() -> MessageUtil.get("admin-version",
+                        "version", net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(org.ssoggy.ssoggysouls.SSoggySoulsMod.MOD_ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev"),
+                        "mode", cfg.isLimboServer() ? "limbo" : "main",
+                        "db", cfg.getDatabaseType(),
+                        "debug", cfg.isDebug() ? "on" : "off"), false);
+                return 1;
+            }));
         admin.then(Commands.literal("debug")
             .executes(context -> {
                 var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();

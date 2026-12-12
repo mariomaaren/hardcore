@@ -50,6 +50,27 @@ class AdminCommandDebugTest {
     }
 
     @Test
+    void versionSubcommandReportsVersionModeAndDatabase() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
+        CommandSender sender = mock(CommandSender.class);
+        when(sender.hasPermission("ssoggysouls.admin")).thenReturn(true);
+        when(sender.getName()).thenReturn("Admin");
+        io.papermc.paper.plugin.configuration.PluginMeta meta = mock(io.papermc.paper.plugin.configuration.PluginMeta.class);
+        when(meta.getVersion()).thenReturn("4.6.25");
+        when(plugin.getPluginMeta()).thenReturn(meta);
+        when(plugin.isLimboServer()).thenReturn(false);
+        when(plugin.getDatabaseType()).thenReturn("sqlite");
+        when(plugin.isDebugMode()).thenReturn(false);
+
+        cmd.onCommand(sender, command, "psadmin", new String[]{"version"});
+
+        verify(sender).sendMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-version",
+                "version", "4.6.25", "mode", "main", "db", "sqlite", "debug", "off"));
+    }
+
+    @Test
     void debugOnTogglesAndPersists() {
         CommandSender sender = mock(CommandSender.class);
         when(sender.hasPermission("ssoggysouls.admin")).thenReturn(true);

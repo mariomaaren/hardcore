@@ -311,6 +311,16 @@ Last Death: 2024-01-15 14:30:00
 
 ______________________________________________________________________
 
+### `/psadmin version`
+
+Show the plugin version, server mode (main/limbo), database type, and debug state. Useful when reporting issues.
+
+**Permission:** `ssoggysouls.admin`\
+
+**Usage:** `/psadmin version` (alias: `/psa version`)
+
+______________________________________________________________________
+
 ### `/psadmin reload`
 
 Reload the configuration file from disk without restarting the server.

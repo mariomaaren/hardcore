@@ -43,7 +43,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     private static final String SUB_CONFIRM = "confirm";
 
     private static final List<String> SUB_COMMANDS = Arrays.asList(
-            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM, "debug");
+            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM, "debug", "version");
     private static final List<String> LIVES_ACTIONS = Arrays.asList("set", "give", "take");
     private static final List<String> GRACE_ACTIONS = Arrays.asList("set", "remove");
     private static final List<String> CONFIRM_ACTIONS = Arrays.asList("overwrite", "stack", "cancel");
@@ -126,6 +126,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "info"     -> handleInfo(sender, args);
             case "reload"   -> handleReload(sender);
             case "debug"    -> handleDebug(sender, args);
+            case "version"  -> handleVersion(sender);
             case SUB_CONFIRM  -> handleGraceConfirm(sender, args);
             default -> CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin"), "/psadmin ");
         }
@@ -582,6 +583,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         return MessageUtil.getRaw("admin-grace-expired");
     }
 
+    private void handleVersion(CommandSender sender) {
+        send(sender, MessageUtil.get("admin-version",
+                "version", plugin.getPluginMeta().getVersion(),
+                "mode", plugin.isLimboServer() ? "limbo" : "main",
+                "db", plugin.getDatabaseType(),
+                "debug", plugin.isDebugMode() ? "on" : "off"));
+    }
+
     private void handleReload(CommandSender sender) {
         plugin.loadConfigValues();
         sender.sendMessage(MessageUtil.get("reload-success"));
@@ -622,6 +631,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         sendInteractiveHelp(sender, "/psadmin reset <player>", MessageUtil.getRaw("admin-help-reset"), 10);
         sendInteractiveHelp(sender, "/psadmin info <player>", MessageUtil.getRaw("admin-help-info"), 11);
         sendInteractiveHelp(sender, "/psadmin reload", MessageUtil.getRaw("admin-help-reload"), 18);
+        sendInteractiveHelp(sender, "/psadmin version", MessageUtil.getRaw("admin-help-version"), 19);
         sendInteractiveHelp(sender, "/psadmin debug <on|off>", MessageUtil.getRaw("admin-help-debug"), 10);
         sender.sendMessage(MessageUtil.get("admin-help-footer"));
     }
