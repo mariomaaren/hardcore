@@ -244,17 +244,18 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-## Forge & NeoForge Mod Installation
+## Forge, NeoForge & Fabric Mod Installation
 
-The Forge and NeoForge versions are installed similarly to the Bukkit version, but use the `mods/` folder.
+The Forge, NeoForge and Fabric versions are installed similarly to the Bukkit version, but use the `mods/` folder.
 
 ### Requirements
 
-- **Forge or NeoForge Loader** installed on your server (26.X).
+- **Forge or NeoForge:** the Forge/NeoForge loader installed on your server (26.X).
+- **Fabric:** Fabric Loader **and** Fabric API installed on your server (26.X). [Mod Menu](https://modrinth.com/mod/modmenu) is optional — it adds an in-game config screen with toggles for HRM, default lives, head drops, sounds and more.
 
 ### Installation Steps
 
-1. Place `SSoggySouls-Forge-X.X.X.jar` or `SSoggySouls-NeoForge-X.X.X.jar` into the `mods/` folder.
+1. Place `SSoggySouls-Forge-X.X.X.jar`, `SSoggySouls-NeoForge-X.X.X.jar` or `SSoggySouls-Fabric-X.X.X.jar` into the `mods/` folder.
 2. Start the server to generate `config/ssoggysouls.json`.
 3. Stop the server and configure as needed.
 
