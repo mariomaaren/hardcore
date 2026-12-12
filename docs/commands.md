@@ -299,15 +299,15 @@ View detailed player information including UUID, lives, death state, timestamps,
 
 ```text
 
-=== Player Information ===
-Username: YourUsername
-UUID: a1b2c3d4-e5f6-7890-abcd-ef1234.6.2390
-Lives: 2
+══ Player Info ══
+Player: YourUsername
+UUID: a1b2c3d4-e5f6-7890-abcd-ef1234.6.2390   (click to copy)
+Lives: 2 / 5
 Status: Alive
 Online: SURVIVAL
 Grace: 18h 45m remaining
-First Join: 2024-01-10 08:15:30
-Last Death: 2024-01-15 14:30:00
+First Join: 2024-01-10 08:15
+Last Death: 2024-01-15 14:30
 
 ```
 
@@ -745,7 +745,7 @@ Always check player status before reviving:
 ```bash
 /pstatus DeadPlayer
 
-# If output shows "Status: Dead", they can be revived
+# If the output says they are dead, they can be revived
 
 /revive DeadPlayer
 
