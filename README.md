@@ -568,6 +568,7 @@ Variables you can use:
 | `/psadmin reset <player>` | Reset player to defaults (default lives, clear grace) | `ssoggysouls.admin` |
 | `/psadmin info <player>` | View detailed player data (UUID, lives, death state, timestamps) | `ssoggysouls.admin` |
 | `/psadmin reload` | Reload configuration from disk | `ssoggysouls.admin` |
+| `/psadmin debug [on|off]` | Toggle debug logging (persisted, admin-logged) | `ssoggysouls.admin` |
 | `/psetlives <player> <amount>` | Legacy command - set player's lives (use `/psadmin lives` instead) | `ssoggysouls.admin` |
 | `/revivalconfig` | Configure DLC revival mechanics in-game (structure/gamerule/timer) | `revivalplus.commands` |
 | `/adminlog [lines]` | View the admin action log (default last 15 lines) | `ssoggysouls.adminlog` or `admin-log` whitelist |
