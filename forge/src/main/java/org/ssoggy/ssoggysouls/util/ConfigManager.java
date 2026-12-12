@@ -78,7 +78,7 @@ public class ConfigManager {
 
     public static class ModConfig {
         // --- Core Lives System ---
-        private int defaultLives = 3;
+        private int defaultLives = 2; // matches config.yml lives.default and the README
         private int onReviveLives = 1;
         private int maxLives = 5;
         private String gracePeriod = "0"; // e.g., "24h"

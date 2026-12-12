@@ -70,10 +70,13 @@ public class CommandRegistration {
 
                 CompletableFuture.runAsync(() -> {
                     PlayerData data = db.getPlayer(player.getUUID());
-                    if (data != null) {
-                        source.getServer().execute(() ->
-                            source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives()), false));
-                    }
+                    source.getServer().execute(() -> {
+                        if (data != null) {
+                            source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives()), false);
+                        } else {
+                            source.sendFailure(MessageUtil.get("status-not-found", PLAYER, player.getScoreboardName()));
+                        }
+                    });
                 });
                 return 1;
             })

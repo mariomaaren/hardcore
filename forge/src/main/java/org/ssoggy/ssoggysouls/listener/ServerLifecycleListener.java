@@ -195,15 +195,23 @@ public class ServerLifecycleListener {
 
         int remaining = 0;
         boolean inReviveCooldown = data != null && isInReviveCooldown(uuid);
+        boolean inGrace = data != null
+                && data.isInGracePeriod(ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod()));
+        if (inGrace) {
+            long graceMillis = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
+            String remainingTime = data.getGraceTimeRemaining(graceMillis);
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(uuid);
+                if (p != null) p.sendSystemMessage(MessageUtil.get("grace-remaining", "time_remaining", remainingTime));
+            });
+        }
         if (inReviveCooldown) {
             server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(uuid);
                 if (p != null) p.sendSystemMessage(MessageUtil.get("death-cooldown"));
             });
         }
-        if (data == null
-                || inReviveCooldown
-                || data.isInGracePeriod(ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod()))) {
+        if (data == null || inReviveCooldown || inGrace) {
             data = null;
         } else {
             remaining = data.decrementLife();
@@ -234,7 +242,7 @@ public class ServerLifecycleListener {
         ServerPlayer current = server.getPlayerList().getPlayer(uuid);
         if (!data.isDead()) {
             if (current != null) {
-                current.sendSystemMessage(MessageUtil.get("death-life-lost", "lives", remaining));
+                current.sendSystemMessage(MessageUtil.get(remaining == 1 ? "death-last-life" : "death-life-lost", "lives", remaining));
             }
             return;
         }
