@@ -243,6 +243,10 @@ public class ConfigManager {
             messages.put("head-lore-fallen", "§4§oA fallen player's head");
             messages.put("head-lore-place", "§7Place on a revival structure to revive");
             messages.put("head-lore-revive", "§7Used to revive this player");
+            messages.put("skull-item-lore-desc", "§4§oA mysterious skull imbued with revival power");
+            messages.put("skull-item-lore-use", "§7Right-click to select a dead player's head");
+            messages.put("extralife-lore-use", "§7Right-click to gain §a+1 Life");
+            messages.put("extralife-lore-consumed", "§8§oConsumed on use");
             messages.put("skull-menu-title", "§5§lRevive - Select Player");
             messages.put("skull-menu-status", "§7Status: §4Dead");
             messages.put("skull-menu-died", "§7Died: §8%time%");

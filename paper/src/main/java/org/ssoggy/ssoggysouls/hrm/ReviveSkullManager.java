@@ -86,10 +86,9 @@ public class ReviveSkullManager implements Listener {
         if (meta != null) {
             meta.displayName(Component.text("Revive Skull", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD));
             meta.lore(List.of(
-                    Component.text("A mysterious skull imbued with revival power", NamedTextColor.DARK_RED)
-                            .decorate(TextDecoration.ITALIC),
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-item-lore-desc")),
                     Component.empty(),
-                    Component.text("Right-click to select a dead player's head", NamedTextColor.GRAY)));
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-item-lore-use"))));
             meta.getPersistentDataContainer().set(
                     reviveSkullKey, PersistentDataType.BYTE, (byte) 1);
             item.setItemMeta(meta);

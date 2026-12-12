@@ -191,6 +191,10 @@ public class ReviveSkullManager {
         ItemStack item = new ItemStack(Items.PLAYER_HEAD);
         item.set(DataComponents.CUSTOM_NAME, Component.literal("Revive Skull")
                 .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE, net.minecraft.ChatFormatting.BOLD));
+        item.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-item-lore-desc"),
+                Component.empty(),
+                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-item-lore-use"))));
 
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("ReviveSkull", true);

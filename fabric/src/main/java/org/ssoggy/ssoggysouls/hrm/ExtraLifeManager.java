@@ -126,6 +126,9 @@ public class ExtraLifeManager {
         ItemStack item = new ItemStack(Items.NETHER_STAR);
         item.set(DataComponents.CUSTOM_NAME,
                 Component.literal("Extra Life").withStyle(net.minecraft.ChatFormatting.GREEN, net.minecraft.ChatFormatting.BOLD));
+        item.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("extralife-lore-use"),
+                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("extralife-lore-consumed"))));
 
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("ExtraLife", true);

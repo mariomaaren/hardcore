@@ -147,8 +147,8 @@ public class ExtraLifeManager implements Listener {
         if (meta != null) {
             meta.displayName(Component.text("Extra Life", NamedTextColor.GREEN, TextDecoration.BOLD));
             meta.lore(List.of(
-                    Component.text("Right-click to gain ", NamedTextColor.GRAY).append(Component.text("+1 Life", NamedTextColor.GREEN)),
-                    Component.text("Consumed on use", NamedTextColor.DARK_GRAY).decorate(TextDecoration.ITALIC)));
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("extralife-lore-use")),
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("extralife-lore-consumed"))));
             meta.getPersistentDataContainer().set(extraLifeKey, PersistentDataType.BYTE, (byte) 1);
             item.setItemMeta(meta);
         }
