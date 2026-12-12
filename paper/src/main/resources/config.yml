@@ -718,6 +718,10 @@ messages:
   security-limbo-op-perm-hint: "Click to copy permission node"
   skull-no-dead: "&7No dead players found."
   skull-already-revived: "&c%player% has already been revived."
+  skull-menu-title: "&5&lRevive - Select Player"
+  skull-menu-status: "&7Status: &4Dead"
+  skull-menu-died: "&7Died: &8%time%"
+  skull-menu-click: "&eClick to receive their head"
   skull-received-head: "&aReceived &e%player%&a's head."
   # /deathlist output (MiniMessage; %player% %coords% %x% %y% %z% %world% are substituted)
   deathlist-header: "Here is a list of all currently visible deaths (public, trusted, or your own)"
