@@ -81,7 +81,7 @@ public class GhostModeEvents implements Listener {
             player.setSpectatorTarget(target);
             RPCommandOutput message = new RPCommandOutput();
             message.success = COMMANDOUTPUTENUM.INFO;
-            message.message = "Started spectating " + target.getName();
+            message.message = "Started spectating " + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(target.getName());
             player.sendRichMessage(message.toString());
             event.setCancelled(true);
         }

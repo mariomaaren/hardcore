@@ -81,7 +81,7 @@ public class BlockEvents implements Listener {
                     destroyed.setSpectatorTarget(destroyer);
                     RPCommandOutput message = new RPCommandOutput();
                     message.success = COMMANDOUTPUTENUM.INFO;
-                    message.message = "Started spectating " + destroyer.getName();
+                    message.message = "Started spectating " + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(destroyer.getName());
                     destroyed.sendRichMessage(message.toString());
                     destroyed.sendActionBar(Component.text(destroyer.getName() + " is currently carrying your playerhead..."));
                 }

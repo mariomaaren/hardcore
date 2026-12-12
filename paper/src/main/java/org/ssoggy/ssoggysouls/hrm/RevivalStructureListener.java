@@ -76,7 +76,7 @@ public class RevivalStructureListener implements Listener {
 
             if (!isDead) {
                 String name = skullOwner.getName() != null ? skullOwner.getName() : "Player";
-                sendError(placer, name + " is not dead!");
+                sendError(placer, net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(name) + " is not dead!");
                 Bukkit.getScheduler().runTask(plugin, () -> playErrorEffect(placed));
                 return;
             }
@@ -88,6 +88,7 @@ public class RevivalStructureListener implements Listener {
             }
 
             String name = skullOwner.getName() != null ? skullOwner.getName() : "Player";
+            // (name is also interpolated into player-facing messages below; escaped at send time)
             plugin.getLogger().log(Level.INFO,
                     "{0} revived {1} via ritual structure!",
                     new Object[]{placer.getName(), name});

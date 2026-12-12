@@ -75,7 +75,7 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
             if (targetFilter == null) {
                 RPCommandOutput notFound = new RPCommandOutput();
                 notFound.success = COMMANDOUTPUTENUM.FALSE;
-                notFound.message = "Could not find player '" + args[0].trim() + "'.";
+                notFound.message = "Could not find player '" + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(args[0].trim()) + "'.";
                 cmdSender.sendRichMessage(notFound.toString());
                 return true;
             }

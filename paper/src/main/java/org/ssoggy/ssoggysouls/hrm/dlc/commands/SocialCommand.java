@@ -241,7 +241,11 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
 
         social.getRelationsToAll((k, v) -> targetPlayerUUID == null || k.equals(targetPlayerUUID)).forEach((k, v) -> {
             String name = RPUtil.getUsernameFromCache(k);
-            output.message += "- " + (name != null ? name : k.toString()) + ": " + v + "\n";
+            // Escape: offline-mode names may contain MiniMessage tags
+            String safeName = name != null
+                    ? net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(name)
+                    : k.toString();
+            output.message += "- " + safeName + ": " + v + "\n";
             // Future: Make them glow locally when this command is ran
         });
     }
@@ -265,7 +269,8 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
     private static String targetName(OfflinePlayer target) {
         if (target == null) return "Unknown";
         String name = target.getName();
-        return name != null ? name : "Unknown";
+        // Escape: offline-mode names may contain MiniMessage tags
+        return name != null ? net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(name) : "Unknown";
     }
 
 }

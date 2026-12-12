@@ -57,13 +57,16 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
             Bukkit.getScheduler().runTask(RPStatic.CLIENT, () -> {
                 if (playerArg.getPlayer() instanceof Player onlinePlayer) {
                     result.success = COMMANDOUTPUTENUM.TRUE;
-                    result.message = "Updated " + onlinePlayer.getName() + " gamemode to GhostMode!";
+                    result.message = "Updated "
+                            + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(onlinePlayer.getName())
+                            + " gamemode to GhostMode!";
                     GAMEMODESENUM.setPlayerGameMode(onlinePlayer, GAMEMODESENUM.GHOSTMODE);
                 }
 
                 if (result.success == COMMANDOUTPUTENUM.NULL) {
                     result.success = COMMANDOUTPUTENUM.FALSE;
-                    result.message = "Could not find player '" + targetName + "'.";
+                    result.message = "Could not find player '"
+                            + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(targetName) + "'.";
                 }
 
                 cmdSender.sendRichMessage(result.toString()); // feedback
