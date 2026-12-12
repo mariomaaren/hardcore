@@ -82,7 +82,7 @@ public class ReviveSkullManager {
                         // Block all regular inventory interaction to prevent item theft
                     }
                 },
-                Component.literal("Revive - Select Player").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.BOLD)
+                net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-title"))
         ));
     }
 

@@ -82,7 +82,7 @@ public class ReviveSkullManager {
                         handleSlotClick(this.slots, slotIndex, numSlots, clickingPlayer);
                     }
                 },
-                Component.literal("Revive - Select Player").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.BOLD)
+                net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-title"))
         ));
     }
 
