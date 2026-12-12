@@ -1,6 +1,7 @@
 package org.ssoggy.ssoggysouls.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -8,6 +9,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import org.ssoggy.ssoggysouls.SSoggySoulsMod;
@@ -17,6 +19,7 @@ import org.ssoggy.ssoggysouls.hrm.dlc.command.DlcCommandRegistration;
 import org.ssoggy.ssoggysouls.hrm.dlc.listener.GhostModeEvents;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcDeaths;
 import org.ssoggy.ssoggysouls.hrm.dlc.util.GhostState;
+import org.ssoggy.ssoggysouls.listener.LimboServerListener;
 import org.ssoggy.ssoggysouls.listener.MainServerListener;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.AdminLogger;
@@ -46,10 +49,244 @@ public class CommandRegistration {
             registerReviveCommand(dispatcher, plugin, db);
             registerSetLivesCommand(dispatcher, db);
             registerAdminLogCommand(dispatcher, plugin);
+            registerAdminCommand(dispatcher, db);
             registerLimboTravelCommands(dispatcher, db);
             registerSetLimboSpawnCommand(dispatcher);
             DlcCommandRegistration.register(dispatcher, db);
         });
+    }
+
+    /**
+     * Compact /psadmin (alias /psa) for the loader builds: lives, revive, kill,
+     * grace, reset, info, reload — mirroring the Paper plugin's AdminCommand.
+     */
+    private static void registerAdminCommand(CommandDispatcher<CommandSourceStack> dispatcher, DatabaseManager db) {
+        var admin = Commands.literal("psadmin")
+            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
+            .executes(context -> {
+                context.getSource().sendSystemMessage(Component.literal(
+                        "Usage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | reset <player> | info <player> | reload>")
+                        .withStyle(net.minecraft.ChatFormatting.RED));
+                return 1;
+            });
+
+        for (String livesAction : new String[]{"set", "give", "take"}) {
+            admin.then(Commands.literal("lives").then(Commands.literal(livesAction)
+                .then(Commands.argument(PLAYER, StringArgumentType.word())
+                    .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                        .executes(context -> adminLives(context, db, livesAction))))));
+        }
+
+        admin.then(Commands.literal("revive")
+            .then(Commands.argument(PLAYER, StringArgumentType.word())
+                .executes(context -> {
+                    CommandSourceStack source = context.getSource();
+                    if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
+                        PermissionUtil.sendSecurityBlockMessage(source);
+                        return 0;
+                    }
+                    String targetName = StringArgumentType.getString(context, PLAYER);
+                    CompletableFuture.runAsync(() -> executeRevive(targetName, source, db), DB_EXECUTOR);
+                    return 1;
+                })));
+
+        admin.then(Commands.literal("kill")
+            .then(Commands.argument(PLAYER, StringArgumentType.word())
+                .executes(context -> adminKill(context, db))));
+
+        admin.then(Commands.literal("grace")
+            .then(Commands.literal("set")
+                .then(Commands.argument(PLAYER, StringArgumentType.word())
+                    .then(Commands.argument("time", StringArgumentType.greedyString())
+                        .executes(context -> adminGrace(context, db, true)))))
+            .then(Commands.literal("remove")
+                .then(Commands.argument(PLAYER, StringArgumentType.word())
+                    .executes(context -> adminGrace(context, db, false)))));
+
+        admin.then(Commands.literal("reset")
+            .then(Commands.argument(PLAYER, StringArgumentType.word())
+                .executes(context -> adminReset(context, db))));
+
+        admin.then(Commands.literal("info")
+            .then(Commands.argument(PLAYER, StringArgumentType.word())
+                .executes(context -> adminInfo(context, db))));
+
+        admin.then(Commands.literal("reload")
+            .executes(context -> {
+                org.ssoggy.ssoggysouls.util.ConfigManager.load();
+                context.getSource().sendSuccess(() -> Component.literal("§aConfiguration reloaded."), true);
+                AdminLogger.log(context.getSource().getTextName(), "Reloaded config");
+                return 1;
+            }));
+
+        dispatcher.register(admin);
+        dispatcher.register(Commands.literal("psa")
+            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
+            .redirect(dispatcher.getRoot().getChild("psadmin")));
+    }
+
+    private static int adminLives(CommandContext<CommandSourceStack> context, DatabaseManager db, String action) {
+        CommandSourceStack source = context.getSource();
+        if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
+            PermissionUtil.sendSecurityBlockMessage(source);
+            return 0;
+        }
+        String targetName = StringArgumentType.getString(context, PLAYER);
+        int amount = IntegerArgumentType.getInteger(context, "amount");
+        CompletableFuture.runAsync(() -> {
+            PlayerData data = db.getPlayerByName(targetName);
+            if (data == null) {
+                source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
+                return;
+            }
+            int max = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getMaxLives();
+            int current = data.getLives();
+            int newLives = switch (action) {
+                case "give" -> max > 0 ? Math.min(max, current + amount) : current + amount;
+                case "take" -> Math.max(0, current - amount);
+                default -> max > 0 ? Math.min(max, amount) : amount;
+            };
+            db.setLives(data.getUuid(), newLives);
+            LimboServerListener.setCachedDead(data.getUuid(), newLives <= 0);
+            AdminLogger.log(source.getTextName(), action + " lives for " + data.getUsername() + ": now " + newLives);
+            source.getServer().execute(() -> {
+                source.sendSuccess(() -> MessageUtil.get("admin-setlives-success", PLAYER, data.getUsername(), LIVES, newLives), true);
+                ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
+                if (target != null && newLives <= 0 && !data.isDead()) {
+                    applyAdminKill(source.getServer(), target);
+                }
+            });
+        }, DB_EXECUTOR);
+        return 1;
+    }
+
+    private static int adminKill(CommandContext<CommandSourceStack> context, DatabaseManager db) {
+        CommandSourceStack source = context.getSource();
+        if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
+            PermissionUtil.sendSecurityBlockMessage(source);
+            return 0;
+        }
+        String targetName = StringArgumentType.getString(context, PLAYER);
+        CompletableFuture.runAsync(() -> {
+            PlayerData data = db.getPlayerByName(targetName);
+            if (data == null) {
+                source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
+                return;
+            }
+            if (data.isDead()) {
+                source.getServer().execute(() -> source.sendFailure(Component.literal("§c" + data.getUsername() + " is already dead.")));
+                return;
+            }
+            db.setLives(data.getUuid(), 0);
+            LimboServerListener.setCachedDead(data.getUuid(), true);
+            AdminLogger.log(source.getTextName(), "Force-killed " + data.getUsername());
+            source.getServer().execute(() -> {
+                source.sendSuccess(() -> Component.literal("§c" + data.getUsername() + " §7has been force-killed."), true);
+                ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
+                if (target != null) {
+                    applyAdminKill(source.getServer(), target);
+                }
+            });
+        }, DB_EXECUTOR);
+        return 1;
+    }
+
+    /** Puts an online player into their dead state after an admin kill (lives set to 0). */
+    private static void applyAdminKill(MinecraftServer server, ServerPlayer target) {
+        if (org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().isSendToLimboOnDeath()) {
+            target.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
+            org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToLimbo(target);
+            return;
+        }
+        GhostModeEvents.updateGhostStatus(target.getUUID(), true);
+        target.setGameMode(GameType.ADVENTURE);
+        MainServerListener.setGhostModeAttributes(target, true);
+        target.sendSystemMessage(MessageUtil.get("death-now-ghost"));
+    }
+
+    private static int adminGrace(CommandContext<CommandSourceStack> context, DatabaseManager db, boolean set) {
+        CommandSourceStack source = context.getSource();
+        if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
+            PermissionUtil.sendSecurityBlockMessage(source);
+            return 0;
+        }
+        String targetName = StringArgumentType.getString(context, PLAYER);
+        String timeStr = set ? StringArgumentType.getString(context, "time") : null;
+        CompletableFuture.runAsync(() -> {
+            PlayerData data = db.getPlayerByName(targetName);
+            if (data == null) {
+                source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
+                return;
+            }
+            if (!set) {
+                db.setGraceUntil(data.getUuid(), 0L);
+                AdminLogger.log(source.getTextName(), "Removed grace period for " + data.getUsername());
+                source.getServer().execute(() -> source.sendSuccess(() -> Component.literal("§aGrace period removed for §e" + data.getUsername() + "§a."), true));
+                return;
+            }
+            long millis = org.ssoggy.ssoggysouls.util.ConfigManager.parseGracePeriod(timeStr);
+            if (millis < 0) {
+                source.getServer().execute(() -> source.sendFailure(Component.literal("§cInvalid time format: " + timeStr + ". Use e.g. 1h30m, 2h, 90m")));
+                return;
+            }
+            db.setGraceUntil(data.getUuid(), System.currentTimeMillis() + millis);
+            AdminLogger.log(source.getTextName(), "Set grace period for " + data.getUsername() + " (" + timeStr + ")");
+            source.getServer().execute(() -> source.sendSuccess(() -> Component.literal("§aGrace period set for §e" + data.getUsername() + "§a (" + timeStr + " from now)."), true));
+        }, DB_EXECUTOR);
+        return 1;
+    }
+
+    private static int adminReset(CommandContext<CommandSourceStack> context, DatabaseManager db) {
+        CommandSourceStack source = context.getSource();
+        if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
+            PermissionUtil.sendSecurityBlockMessage(source);
+            return 0;
+        }
+        String targetName = StringArgumentType.getString(context, PLAYER);
+        CompletableFuture.runAsync(() -> {
+            PlayerData data = db.getPlayerByName(targetName);
+            if (data == null) {
+                source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
+                return;
+            }
+            int defaultLives = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getDefaultLives();
+            PlayerData fresh = PlayerData.createNew(data.getUuid(), data.getUsername(), defaultLives,
+                    org.ssoggy.ssoggysouls.util.ConfigManager.parseGracePeriod(org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getGracePeriod()));
+            db.savePlayer(fresh);
+            LimboServerListener.setCachedDead(data.getUuid(), false);
+            AdminLogger.log(source.getTextName(), "Reset " + data.getUsername() + " to defaults");
+            source.getServer().execute(() -> {
+                source.sendSuccess(() -> Component.literal("§a" + data.getUsername() + " §7reset to defaults (§e" + defaultLives + " lives§7)."), true);
+                ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
+                if (target != null && data.isDead()) {
+                    target.setGameMode(GameType.SURVIVAL);
+                    MainServerListener.setGhostModeAttributes(target, false);
+                    target.sendSystemMessage(MessageUtil.get("revive-success"));
+                }
+            });
+        }, DB_EXECUTOR);
+        return 1;
+    }
+
+    private static int adminInfo(CommandContext<CommandSourceStack> context, DatabaseManager db) {
+        CommandSourceStack source = context.getSource();
+        String targetName = StringArgumentType.getString(context, PLAYER);
+        CompletableFuture.runAsync(() -> {
+            PlayerData data = db.getPlayerByName(targetName);
+            if (data == null) {
+                source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
+                return;
+            }
+            source.getServer().execute(() -> {
+                source.sendSystemMessage(Component.literal("§6§l══ Player Info ══"));
+                source.sendSystemMessage(Component.literal("§7Player: §f" + data.getUsername()));
+                source.sendSystemMessage(Component.literal("§7UUID: §f" + data.getUuid()));
+                source.sendSystemMessage(Component.literal("§7Lives: §e" + data.getLives()));
+                source.sendSystemMessage(Component.literal("§7Status: " + (data.isDead() ? "§4Dead" : "§aAlive")));
+                source.sendSystemMessage(Component.literal("§7Last death: " + (data.getLastDeath() == 0 ? "§7Never" : "§c" + new java.util.Date(data.getLastDeath()))));
+            });
+        }, DB_EXECUTOR);
+        return 1;
     }
 
     /**

@@ -7,7 +7,7 @@ title: Commands Reference
 
 Complete list of all SSoggySouls commands for players and administrators, with examples and permission requirements.
 
-> **Note:** `/psadmin` (with its grace/kill/reset/info subcommands) is currently only available on the Paper/Spigot/Purpur plugin builds; on Fabric/Forge/NeoForge use `/psetlives` and `/revive` instead. The loader builds are in an early testing phase; they register `/pstatus`, `/revive`, `/psetlives`, `/adminlog`, `/limbo`, `/leavelimbo` (`/hub`), `/setlimbospawn` plus the `/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig` DLC commands.
+> **Note:** The Fabric/Forge/NeoForge builds are in an early testing phase. They register `/pstatus`, `/revive`, `/psetlives`, `/psadmin` (`/psa`), `/adminlog`, `/limbo`, `/leavelimbo` (`/hub`), `/setlimbospawn` plus the `/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig` DLC commands. On the loaders, `/psadmin grace` takes a single time argument (no overwrite/stack confirm prompt) and death modes are fixed (instant Limbo or ghost mode, depending on config).
 
 ## Table of Contents
 
