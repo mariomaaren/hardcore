@@ -708,6 +708,7 @@ messages:
   update-download-hint: "Click to open the Modrinth page"
   reload-success: "&aConfiguration reloaded."
   no-permission: "&cYou don't have permission to use this command."
+  usage-autofill-hint: "Click to auto-fill this command"
   security-limbo-op-blocked: "&cSecurity Error: On the Limbo server, OP status cannot be used to execute this command."
   security-limbo-op-hint: "&7Either /deop yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission &e(ssoggysouls.bypass-limbo-op-security)&7."
   security-limbo-op-either: "&7Either "
