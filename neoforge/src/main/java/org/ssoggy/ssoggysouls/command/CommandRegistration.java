@@ -701,12 +701,12 @@ public class CommandRegistration {
                 source.sendSystemMessage(MessageUtil.get("admin-info-uuid", "uuid", data.getUuid().toString()));
                 source.sendSystemMessage(MessageUtil.get("admin-info-lives", "lives", data.getLives()));
                 source.sendSystemMessage(MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
-                source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.util.Date(data.getLastDeath())));
                 net.minecraft.server.level.ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
                 source.sendSystemMessage(MessageUtil.get("admin-info-online", "status",
                         target != null ? "§a" + target.gameMode.getGameModeForPlayer() : MessageUtil.getRaw("admin-info-offline")));
                 source.sendSystemMessage(MessageUtil.get("admin-info-grace", "status", graceStatus(data)));
                 source.sendSystemMessage(MessageUtil.get("admin-info-first-join", "time", new java.util.Date(data.getFirstJoin()).toString()));
+                source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.util.Date(data.getLastDeath())));
             });
         });
         return 1;
