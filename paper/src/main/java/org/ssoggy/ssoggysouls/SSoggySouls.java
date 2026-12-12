@@ -293,6 +293,9 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
             }
         }
 
+        if (mainServerListener != null) {
+            mainServerListener.shutdownHybridState();
+        }
         if (reviveSkullManager != null) {
             reviveSkullManager.unregisterRecipe();
         }
@@ -479,6 +482,10 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
         if (mainServerListener != null) {
             mainServerListener.refreshConfigCache();
+            // If the boss bar was turned off via reload, clear any bars still showing
+            if (!hybridBossBar) {
+                mainServerListener.shutdownHybridState();
+            }
         }
         if (limboServerListener != null) {
             limboServerListener.refreshLimboSpawnCache();

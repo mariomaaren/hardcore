@@ -744,6 +744,22 @@ public class MainServerListener implements Listener {
         return pendingLimbo.contains(uuid);
     }
 
+    /** Cancels every pending hybrid transfer/countdown and removes all boss bars (plugin disable / reload). */
+    public void shutdownHybridState() {
+        for (UUID uuid : new java.util.HashSet<>(hybridPendingTransfers.keySet())) {
+            cancelHybridTransfer(uuid);
+        }
+        for (org.bukkit.boss.BossBar bar : hybridBossBars.values()) {
+            bar.removeAll();
+        }
+        hybridBossBars.clear();
+        for (BukkitTask task : hybridBossBarTasks.values()) {
+            task.cancel();
+        }
+        hybridBossBarTasks.clear();
+        hybridDeadlines.clear();
+    }
+
     /**
      * cancels any pending hybrid transfer task for the given player.
      *
