@@ -135,6 +135,8 @@ public class ReviveSkullManager {
                             spe.drop(realHead, false, net.minecraft.util.Prediction.SERVER_ONLY);
                         }
                         spe.sendSystemMessage(MessageUtil.get("skull-received-head", "player", name));
+                        spe.level().playSound(null, spe.getX(), spe.getY(), spe.getZ(),
+                                net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.4f);
                     });
                 });
             }
@@ -170,6 +172,15 @@ public class ReviveSkullManager {
                 data.getUsername()
         )));
         head.set(DataComponents.CUSTOM_NAME, Component.literal(data.getUsername()).withStyle(net.minecraft.ChatFormatting.RED));
+        java.util.List<Component> lore = new java.util.ArrayList<>();
+        lore.add(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-status"));
+        if (data.getLastDeath() > 0) {
+            lore.add(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-died",
+                    "time", new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))));
+        }
+        lore.add(Component.empty());
+        lore.add(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-click"));
+        head.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lore));
         return head;
     }
 

@@ -770,6 +770,7 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - **Mod icons** - Forge and NeoForge jars now embed the mod icon (`logoFile`), matching Fabric.
 - **First-join welcome** - New players get a configurable welcome with their starting lives and a `/pstatus` hint on all platforms (`main.welcome-message` / `first-join-welcome`); loaders also now show the grace-period notice on first join, matching Paper.
 - **Richer `/pstatus`** - dead-player status now includes when they died, and loaders tell you when *you* are dead instead of just showing 0 lives.
+- **Revive-skull menu parity** - loader GUIs now show the same head lore (status, death time, click hint) and pickup sound as Paper.
 - **Configurable messages** - All remaining hardcoded admin/ritual/permission strings on every platform are now message keys (e.g. `admin-info-*`, `admin-debug-*`, `adminlog-*`, `no-permission`, `security-limbo-op-*`, `death-location`, `revive-broadcast`); a new cross-platform parity test fails the build if a used key is missing from a platform's defaults.
 
 **Full Changelog:** [v4.6.24...v4.6.25](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/compare/v4.6.24...v4.6.25)

@@ -240,6 +240,9 @@ public class ConfigManager {
             messages.put("ghost-leash-warning", "You may not travel that far away from your death location");
             messages.put("head-carried-by", "%player% is currently carrying your playerhead...");
             messages.put("skull-menu-title", "§5§lRevive - Select Player");
+            messages.put("skull-menu-status", "§7Status: §4Dead");
+            messages.put("skull-menu-died", "§7Died: §8%time%");
+            messages.put("skull-menu-click", "§eClick to receive their head");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("first-join-welcome", "§6Welcome, §e%player%§6! §7You start with §c%lives% lives§7. Type §e/pstatus §7to check your status.");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
