@@ -19,6 +19,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ResolvableProfile;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
+import org.ssoggy.ssoggysouls.util.MessageUtil;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -55,7 +56,7 @@ public class ReviveSkullManager {
 
     private static void openMenu(ServerPlayer player, List<PlayerData> deadPlayers, DatabaseManager db) {
         if (deadPlayers == null || deadPlayers.isEmpty()) {
-            player.sendSystemMessage(Component.literal("No dead players found.").withStyle(net.minecraft.ChatFormatting.GRAY));
+            player.sendSystemMessage(MessageUtil.get("skull-no-dead"));
             return;
         }
 
@@ -122,7 +123,7 @@ public class ReviveSkullManager {
                     PlayerData data = db.getPlayer(ownerUuid);
                     spe.level().getServer().execute(() -> {
                         if (data == null || !data.isDead()) {
-                            spe.sendSystemMessage(Component.literal(name + " is no longer dead!").withStyle(net.minecraft.ChatFormatting.RED));
+                            spe.sendSystemMessage(MessageUtil.get("skull-already-revived", "player", name));
                             return;
                         }
 
@@ -133,7 +134,7 @@ public class ReviveSkullManager {
                         if (!spe.getInventory().add(realHead)) {
                             spe.drop(realHead, false, net.minecraft.util.Prediction.SERVER_ONLY);
                         }
-                        spe.sendSystemMessage(Component.literal("Received " + name + "'s head.").withStyle(net.minecraft.ChatFormatting.GREEN));
+                        spe.sendSystemMessage(MessageUtil.get("skull-received-head", "player", name));
                     });
                 });
             }
@@ -146,7 +147,7 @@ public class ReviveSkullManager {
         }
 
         if (data.isDead()) {
-            player.sendSystemMessage(Component.literal("You cannot revive others while dead!").withStyle(net.minecraft.ChatFormatting.RED));
+            player.sendSystemMessage(MessageUtil.get("skull-cannot-revive-dead"));
             return false;
         }
 
@@ -157,7 +158,7 @@ public class ReviveSkullManager {
         CompletableFuture.runAsync(() -> {
             PlayerData freshData = db.getPlayer(player.getUUID());
             if (freshData != null && !freshData.isDead()) {
-                player.sendSystemMessage(Component.literal("Player data reloaded. Try using the skull again.").withStyle(net.minecraft.ChatFormatting.YELLOW));
+                player.sendSystemMessage(MessageUtil.get("skull-data-reloaded"));
             }
         });
     }

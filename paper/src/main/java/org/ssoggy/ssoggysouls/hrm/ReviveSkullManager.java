@@ -121,8 +121,7 @@ public class ReviveSkullManager implements Listener {
 
             if (deadPlayers.isEmpty()) {
                 Bukkit.getScheduler().runTask(plugin, () ->
-                        player.sendMessage(MessageUtil.colorize(
-                                "\u00a77No dead players found.")));
+                        player.sendMessage(MessageUtil.get("skull-no-dead")));
                 return;
             }
 
@@ -191,9 +190,8 @@ public class ReviveSkullManager implements Listener {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (!player.isOnline()) return;
                 if (!stillDead) {
-                    player.sendMessage(MessageUtil.colorize(
-                            "&c" + (owner.getName() != null ? owner.getName() : "That player")
-                                    + " has already been revived."));
+                    player.sendMessage(MessageUtil.get("skull-already-revived",
+                            "player", owner.getName() != null ? owner.getName() : "That player"));
                     player.closeInventory();
                     return;
                 }
@@ -219,8 +217,7 @@ public class ReviveSkullManager implements Listener {
         player.getInventory().addItem(headItem).values()
                 .forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
         player.closeInventory();
-        player.sendMessage(MessageUtil.colorize(
-                "\u0026aReceived \u0026e" + owner.getName() + "\u0026a's head."));
+        player.sendMessage(MessageUtil.get("skull-received-head", "player", owner.getName()));
         player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ITEM_PICKUP,
                 org.bukkit.SoundCategory.PLAYERS, 0.6f, 1.4f);
     }

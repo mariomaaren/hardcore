@@ -38,7 +38,7 @@ public final class PermissionUtil extends PermissionHelper {
     }
 
     public static void sendSecurityBlockMessage(CommandSourceStack source) {
-        source.sendFailure(Component.literal("Security Error: On the Limbo server, OP status cannot be used to execute this command.").withStyle(ChatFormatting.RED));
+        source.sendFailure(MessageUtil.get("security-limbo-op-blocked"));
         if (source.isPlayer()) {
             MutableComponent message = Component.literal("Either ").withStyle(ChatFormatting.GRAY);
             message.append(Component.literal("/deop").withStyle(style -> style
@@ -53,7 +53,7 @@ public final class PermissionUtil extends PermissionHelper {
             message.append(Component.literal(").").withStyle(ChatFormatting.GRAY));
             source.sendFailure(message);
         } else {
-            source.sendFailure(Component.literal("Either /deop yourself on Limbo, ask an administrator to add you to the whitelist, or have them grant you the bypass permission (ssoggysouls.bypass-limbo-op-security).").withStyle(ChatFormatting.GRAY));
+            source.sendFailure(MessageUtil.get("security-limbo-op-hint"));
         }
     }
 }

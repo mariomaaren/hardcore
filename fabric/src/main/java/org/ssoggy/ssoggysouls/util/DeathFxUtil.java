@@ -26,10 +26,10 @@ public final class DeathFxUtil {
                 .withClickEvent(new ClickEvent.CopyToClipboard(coords))
                 .withHoverEvent(new HoverEvent.ShowText(
                         Component.literal("Click to copy coordinates").withStyle(ChatFormatting.GRAY))));
-        player.sendSystemMessage(Component.literal("You died at ")
-                .withStyle(ChatFormatting.GRAY)
+        player.sendSystemMessage(Component.empty()
+                .append(MessageUtil.getNoPrefix("death-location-prefix"))
                 .append(coordsComponent)
-                .append(Component.literal(" in " + deathPos.dimension().identifier())
-                        .withStyle(ChatFormatting.GRAY)));
+                .append(MessageUtil.getNoPrefix("death-location-in",
+                        "world", deathPos.dimension().identifier().toString())));
     }
 }

@@ -19,6 +19,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
+import org.ssoggy.ssoggysouls.util.MessageUtil;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -49,7 +50,7 @@ public class ReviveSkullManager {
 
             serverPlayer.level().getServer().execute(() -> {
                 if (deadPlayers.isEmpty()) {
-                    serverPlayer.sendSystemMessage(Component.literal("No dead players found.").withStyle(net.minecraft.ChatFormatting.GRAY));
+                    serverPlayer.sendSystemMessage(MessageUtil.get("skull-no-dead"));
                     return;
                 }
                 openMenu(serverPlayer, deadPlayers);
@@ -125,7 +126,7 @@ public class ReviveSkullManager {
                     PlayerData data = db == null ? null : db.getPlayer(ownerUuid);
                     spe.level().getServer().execute(() -> {
                         if (data == null || !data.isDead()) {
-                            spe.sendSystemMessage(Component.literal(name + " is no longer dead!").withStyle(net.minecraft.ChatFormatting.RED));
+                            spe.sendSystemMessage(MessageUtil.get("skull-already-revived", "player", name));
                             return;
                         }
 
@@ -136,7 +137,7 @@ public class ReviveSkullManager {
                         if (!spe.getInventory().add(realHead)) {
                             spe.drop(realHead, false, net.minecraft.util.Prediction.SERVER_ONLY);
                         }
-                        spe.sendSystemMessage(Component.literal("Received " + name + "'s head.").withStyle(net.minecraft.ChatFormatting.GREEN));
+                        spe.sendSystemMessage(MessageUtil.get("skull-received-head", "player", name));
                     });
                 });
             }

@@ -203,6 +203,15 @@ public class ConfigManager {
             messages.put("adminlog-copy-hint", "Click to copy log entry");
             messages.put("revive-broadcast", "§e%player% revived %target%!");
             messages.put("revive-not-dead", "§c%player% is not dead!");
+            messages.put("skull-no-dead", "§7No dead players found.");
+            messages.put("skull-already-revived", "§c%player% is no longer dead!");
+            messages.put("skull-received-head", "§aReceived %player%'s head.");
+            messages.put("skull-cannot-revive-dead", "§cYou cannot revive others while dead!");
+            messages.put("skull-data-reloaded", "§ePlayer data reloaded. Try using the skull again.");
+            messages.put("security-limbo-op-blocked", "§cSecurity Error: On the Limbo server, OP status cannot be used to execute this command.");
+            messages.put("security-limbo-op-hint", "§7Either /deop yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission §e(ssoggysouls.bypass-limbo-op-security)§7.");
+            messages.put("death-location-prefix", "§7You died at ");
+            messages.put("death-location-in", " §7in %world%");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");
