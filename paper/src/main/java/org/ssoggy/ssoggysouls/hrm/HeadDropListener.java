@@ -203,8 +203,8 @@ public class HeadDropListener implements Listener {
             meta.setOwningPlayer(player);
             meta.displayName(Component.text(player.getName() + "'s Head", NamedTextColor.YELLOW));
             meta.lore(List.of(
-                    Component.text("A fallen player's head", NamedTextColor.DARK_RED).decorate(TextDecoration.ITALIC),
-                    Component.text("Place on a revival structure to revive", NamedTextColor.GRAY)));
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-fallen")),
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-place"))));
             head.setItemMeta(meta);
         }
         return head;

@@ -91,7 +91,7 @@ public class RPUtil {
         ItemStack skullHead = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta)skullHead.getItemMeta();
         meta.setOwningPlayer(resolveOfflinePlayer(name));
-        meta.lore(List.of(Component.text("Used to revive this player")));
+        meta.lore(List.of(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-revive"))));
         skullHead.setItemMeta(meta);
         return skullHead;
     }

@@ -240,6 +240,9 @@ public class ConfigManager {
             messages.put("ghost-leash-warning", "You may not travel that far away from your death location");
             messages.put("head-carried-by", "%player% is currently carrying your playerhead...");
             messages.put("head-placed-down", "Your head has been placed down.");
+            messages.put("head-lore-fallen", "§4§oA fallen player's head");
+            messages.put("head-lore-place", "§7Place on a revival structure to revive");
+            messages.put("head-lore-revive", "§7Used to revive this player");
             messages.put("skull-menu-title", "§5§lRevive - Select Player");
             messages.put("skull-menu-status", "§7Status: §4Dead");
             messages.put("skull-menu-died", "§7Died: §8%time%");

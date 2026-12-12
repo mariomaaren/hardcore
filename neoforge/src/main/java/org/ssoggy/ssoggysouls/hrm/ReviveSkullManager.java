@@ -133,6 +133,9 @@ public class ReviveSkullManager {
                         ItemStack realHead = new ItemStack(Items.PLAYER_HEAD);
                         realHead.set(DataComponents.PROFILE, profile);
                         realHead.set(DataComponents.CUSTOM_NAME, Component.literal(name + "'s Head").withStyle(net.minecraft.ChatFormatting.YELLOW));
+                        realHead.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-fallen"),
+                                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-place"))));
 
                         if (!spe.getInventory().add(realHead)) {
                             spe.drop(realHead, false, net.minecraft.util.Prediction.SERVER_ONLY);

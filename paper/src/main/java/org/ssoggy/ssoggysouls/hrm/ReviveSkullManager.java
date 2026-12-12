@@ -213,9 +213,8 @@ public class ReviveSkullManager implements Listener {
             headMeta.setOwningPlayer(owner);
             headMeta.displayName(Component.text(owner.getName() + "'s Head", NamedTextColor.YELLOW));
             headMeta.lore(List.of(
-                    Component.text("A fallen player's head", NamedTextColor.DARK_RED)
-                            .decorate(TextDecoration.ITALIC),
-                    Component.text("Place on a revival structure to revive", NamedTextColor.GRAY)));
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-fallen")),
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-place"))));
             headItem.setItemMeta(headMeta);
         }
 
