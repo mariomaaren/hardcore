@@ -194,6 +194,9 @@ public class ConfigManager {
             messages.put("limbo-welcome-dead", "§cWelcome to Limbo. You are dead!");
             messages.put("limbo-cannot-leave", "§cYou are trapped in Limbo. Only revival can free you.");
             messages.put("limbo-reminder", "§c§l☠ §cYou are dead — waiting for a revive... §7(ritual or §e/psadmin revive§7)");
+            messages.put("title-life-lost", "§c§l☠ LIFE LOST ☠ §7(§e%lives% §7left)");
+            messages.put("title-last-life", "§c§l⚠ FINAL WARNING ⚠ §7(§clast life§7)");
+            messages.put("title-final-death", "§4§l☠ YOU HAVE FALLEN ☠");
             messages.put("death-cooldown", "§aRevive protection active! §7No life lost.");
             messages.put("limbo-visit-going", "§7Traveling to Limbo...");
             messages.put("limbo-visit-already-dead", "§cYou are already dead! You'll be sent to Limbo automatically.");

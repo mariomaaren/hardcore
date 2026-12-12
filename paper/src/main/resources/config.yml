@@ -607,6 +607,16 @@ messages:
   # Sent when player dies during grace period (protected from death)
   death-grace-period: "&aGrace period active! &7No life lost. &e%time_remaining% &7remaining."
 
+  # --- Death Titles (big center-screen text) ---
+  # Shown when a life is lost (not the last one)
+  title-life-lost: "&c&l☠ LIFE LOST ☠ &7(&e%lives% &7left)"
+
+  # Shown when the last life is lost
+  title-last-life: "&c&l⚠ FINAL WARNING ⚠ &7(&clast life&7)"
+
+  # Shown when all lives are gone (spectator/limbo transition)
+  title-final-death: "&4&l☠ YOU HAVE FALLEN ☠"
+
   # Cooldown message (revive protection active)
   death-cooldown: "&aRevive protection active! &7No life lost."
 

@@ -22,6 +22,7 @@ import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.ConfigManager;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
+import org.ssoggy.ssoggysouls.util.TitleUtil;
 
 import java.util.Objects;
 import java.util.Set;
@@ -260,6 +261,7 @@ public class MainServerListener {
         if (!data.isDead()) {
             if (current != null) {
                 current.sendSystemMessage(MessageUtil.get(remaining == 1 ? "death-last-life" : "death-life-lost", "lives", remaining));
+                TitleUtil.show(current, remaining == 1 ? "title-last-life" : "title-life-lost", "lives", remaining);
             }
             return;
         }
@@ -274,6 +276,7 @@ public class MainServerListener {
         if (ConfigManager.getConfig().isSendToLimboOnDeath()) {
             if (current != null) {
                 current.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
+                TitleUtil.show(current, "title-final-death");
                 ServerTransferUtil.sendToLimbo(current);
             }
             return;
@@ -296,6 +299,7 @@ public class MainServerListener {
             current.setGameMode(GameType.ADVENTURE);
             setGhostModeAttributes(current, true);
             current.sendSystemMessage(MessageUtil.get("death-now-ghost"));
+            TitleUtil.show(current, "title-final-death");
         }
     }
 

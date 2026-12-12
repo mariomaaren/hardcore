@@ -26,6 +26,7 @@ import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
+import org.ssoggy.ssoggysouls.util.TitleUtil;
 import org.ssoggy.ssoggysouls.task.MainReviveCheckTask;
 
 public class MainServerListener implements Listener {
@@ -462,8 +463,10 @@ public class MainServerListener implements Listener {
             if (!player.isOnline()) return;
             if (remainingLives == 1) {
                 player.sendMessage(MessageUtil.get("death-last-life"));
+                TitleUtil.show(player, "title-last-life");
             } else {
                 player.sendMessage(MessageUtil.get("death-life-lost", "lives", remainingLives));
+                TitleUtil.show(player, "title-life-lost", "lives", remainingLives);
             }
         });
     }
@@ -477,6 +480,7 @@ public class MainServerListener implements Listener {
                 return;
             }
 
+            TitleUtil.show(player, "title-final-death");
             switch (deathMode) {
                 case SSoggySouls.MODE_SPECTATOR ->
                     player.sendMessage(MessageUtil.get(MSG_NOW_SPECTATOR));
@@ -514,6 +518,7 @@ public class MainServerListener implements Listener {
             hybridPendingTransfers.remove(uuid);
             if (player.isOnline()) {
                 player.sendMessage(MessageUtil.get(MSG_SENT_TO_LIMBO));
+                TitleUtil.show(player, "title-final-death");
                 ServerTransferUtil.sendToLimbo(player);
             }
         }, delayTicks);
