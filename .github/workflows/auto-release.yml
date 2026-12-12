@@ -98,6 +98,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Calculate Next Version
         id: version_math
@@ -153,6 +154,23 @@ jobs:
           echo "old_version=$OLD_VERSION" >> "${GITHUB_OUTPUT}"
           echo "new_version=$NEW_VERSION" >> "${GITHUB_OUTPUT}"
           echo "skip=$SKIP_RELEASE" >> "${GITHUB_OUTPUT}"
+
+      - name: Build release changelog from commits since last tag
+        id: changelog
+        if: steps.version_math.outputs.skip != 'true'
+        run: |
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          if [ -n "$LAST_TAG" ]; then
+            BODY=$(git log --no-merges --pretty=format:'- %s' "${LAST_TAG}..HEAD")
+          else
+            BODY=$(git log --no-merges --pretty=format:'- %s' HEAD)
+          fi
+          if [ -z "$BODY" ]; then BODY="- (no notable changes)"; fi
+          {
+            echo "changelog<<EOF"
+            echo "$BODY"
+            echo "EOF"
+          } >> "${GITHUB_OUTPUT}"
 
   build:
     name: Build Jars
@@ -449,7 +467,7 @@ jobs:
           name: "SSoggySouls v${{ needs.prepare-release.outputs.new_version }} (Paper/Spigot)"
           version: "${{ needs.prepare-release.outputs.new_version }}+paper"
           version-type: ${{ github.event.inputs.paper_type || 'release' }}
-          changelog: ${{ github.event.head_commit.message || format('Manual release {0}', needs.prepare-release.outputs.new_version) }}
+          changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
           loaders: |
             paper
             purpur
@@ -506,7 +524,7 @@ jobs:
           name: "SSoggySouls v${{ needs.prepare-release.outputs.new_version }} (Fabric/Quilt)"
           version: "${{ needs.prepare-release.outputs.new_version }}+fabric"
           version-type: ${{ github.event.inputs.fabric_type || 'release' }}
-          changelog: ${{ github.event.head_commit.message || format('Manual release {0}', needs.prepare-release.outputs.new_version) }}
+          changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
           loaders: |
             fabric
             quilt
@@ -561,7 +579,7 @@ jobs:
           name: "SSoggySouls v${{ needs.prepare-release.outputs.new_version }} (Forge)"
           version: "${{ needs.prepare-release.outputs.new_version }}+forge"
           version-type: ${{ github.event.inputs.forge_type || 'release' }}
-          changelog: ${{ github.event.head_commit.message || format('Manual release {0}', needs.prepare-release.outputs.new_version) }}
+          changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
           loaders: forge
           game-versions: |
             26.1
@@ -614,7 +632,7 @@ jobs:
           name: "SSoggySouls v${{ needs.prepare-release.outputs.new_version }} (NeoForge)"
           version: "${{ needs.prepare-release.outputs.new_version }}+neoforge"
           version-type: ${{ github.event.inputs.neoforge_type || 'release' }}
-          changelog: ${{ github.event.head_commit.message || format('Manual release {0}', needs.prepare-release.outputs.new_version) }}
+          changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
           loaders: neoforge
           game-versions: |
             26.1
