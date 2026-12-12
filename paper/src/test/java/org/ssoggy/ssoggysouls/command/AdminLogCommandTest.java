@@ -26,6 +26,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import org.ssoggy.ssoggysouls.util.MessageUtil;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
@@ -104,7 +106,7 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(player, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(player).sendMessage(contains("You don't have permission"));
+        verify(player).sendMessage(eq(MessageUtil.get("adminlog-no-permission")));
     }
 
     @Test
@@ -175,7 +177,7 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(sender).sendMessage(contains("No admin log file found"));
+        verify(sender).sendMessage(eq(MessageUtil.get("adminlog-empty")));
     }
 
     @Test
@@ -235,6 +237,6 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(sender).sendMessage(contains("Failed to read admin logs"));
+        verify(sender).sendMessage(eq(MessageUtil.get("admin-log-read-error")));
     }
 }

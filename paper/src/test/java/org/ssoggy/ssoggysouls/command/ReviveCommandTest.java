@@ -197,7 +197,7 @@ class ReviveCommandTest {
         boolean result = cmd.onCommand(sender, command, "revive", new String[]{"DeadUser"});
         assertTrue(result);
 
-        verify(sender).sendMessage(MessageUtil.colorize("&cFailed to revive DeadUser. Check console for errors."));
+        verify(sender).sendMessage(MessageUtil.get("command-error-database"));
     }
 
     @Test

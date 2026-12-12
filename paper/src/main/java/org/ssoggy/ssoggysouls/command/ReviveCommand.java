@@ -82,8 +82,7 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
                     plugin.removeDroppedHeads(data.getUuid());
                 });
             } else {
-                send(sender, MessageUtil.colorize(
-                        "&cFailed to revive " + data.getUsername() + ". Check console for errors."));
+                send(sender, MessageUtil.get("command-error-database"));
             }
         });
 

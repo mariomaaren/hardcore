@@ -24,7 +24,7 @@ public class AdminLogCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!isAllowed(sender)) {
-            sender.sendMessage(MessageUtil.colorize("&cYou don't have permission to view the admin log."));
+            sender.sendMessage(MessageUtil.get("adminlog-no-permission"));
             return true;
         }
 
@@ -33,7 +33,7 @@ public class AdminLogCommand implements CommandExecutor {
 
         File logFile = new File(plugin.getDataFolder(), org.ssoggy.ssoggysouls.util.AdminLogger.LOG_FILE_NAME);
         if (!logFile.exists()) {
-            sender.sendMessage(MessageUtil.colorize("&eNo admin log file found. No admin actions have been recorded yet."));
+            sender.sendMessage(MessageUtil.get("adminlog-empty"));
             return true;
         }
 
@@ -81,10 +81,10 @@ public class AdminLogCommand implements CommandExecutor {
 
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 switch (result.type) {
-                    case FILE_NOT_FOUND -> sender.sendMessage(MessageUtil.colorize("&eNo admin log file found. No admin actions have been recorded yet."));
+                    case FILE_NOT_FOUND -> sender.sendMessage(MessageUtil.get("adminlog-empty"));
                     case READ_ERROR -> {
                         plugin.getLogger().log(Level.SEVERE, "Failed to read admin log");
-                        sender.sendMessage(MessageUtil.colorize("&cFailed to read admin logs. Check console."));
+                        sender.sendMessage(MessageUtil.get("admin-log-read-error"));
                     }
                     case SUCCESS -> displayLogEntries(sender, result.lines);
                 }

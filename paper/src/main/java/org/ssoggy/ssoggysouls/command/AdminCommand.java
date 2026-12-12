@@ -175,8 +175,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 KEY_LIVES, newLives));
 
         if (newLives <= 0) {
-            send(sender, MessageUtil.colorize(
-                    "&c" + playerData.getUsername() + " is now dead (0 lives)."));
+            send(sender, MessageUtil.get("admin-now-dead", KEY_PLAYER, playerData.getUsername()));
             if (!playerData.isDead()) {
                 Player target = Bukkit.getPlayer(playerData.getUuid());
                 if (target != null && target.isOnline()) {
@@ -225,8 +224,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // For the "grace remove" command, we only want to remove explicit grace periods
             // (grace_until > 0), not affect legacy grace calculations.
             if (playerData.getGraceUntil() <= 0 || playerData.getGraceUntil() <= now) {
-                send(sender, MessageUtil.colorize(
-                        "&e" + playerData.getUsername() + " &7does not have an active grace period."));
+                send(sender, MessageUtil.get("admin-grace-none", KEY_PLAYER, playerData.getUsername()));
                 return;
             }
             // Set to 0L (not -1L) to explicitly mark grace as removed while preserving
@@ -265,9 +263,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             pendingGraceConfirmations.put(confirmationKey,
                     new PendingGrace(data.getUuid(), data.getUsername(), millis, data.getGraceUntil(), now));
 
-            send(sender, MessageUtil.colorize(
-                    "&e" + data.getUsername() + " &7already has an active grace period (&e" + remaining + " &7remaining)."));
-            send(sender, MessageUtil.colorize("&7Choose an option:"));
+            send(sender, MessageUtil.get("admin-grace-active", KEY_PLAYER, data.getUsername(), "time_remaining", remaining));
+            send(sender, MessageUtil.get("admin-confirm-choose"));
             sendGraceConfirmOptions(sender);
             return;
         }
@@ -278,8 +275,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         String formattedTime = TimeUtil.formatTime(millis);
         AdminLogger.log(plugin, sender.getName(), "set grace period for " + data.getUsername() + " (" + formattedTime + ")");
-        send(sender, MessageUtil.colorize(
-                "&aGrace period set for &e" + data.getUsername() + "&a (" + formattedTime + " from now)."));
+        send(sender, MessageUtil.get("admin-grace-set-duration", KEY_PLAYER, data.getUsername(), "duration", formattedTime));
     }
 
     private void sendGraceConfirmOptions(CommandSender sender) {
@@ -306,12 +302,9 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             Bukkit.getScheduler().runTask(plugin, () -> player.sendMessage(message));
         } else {
             // Console fallback: plain text instructions
-            send(sender, MessageUtil.colorize(
-                    "  &a/psadmin confirm overwrite &7- Overwrite with new grace period"));
-            send(sender, MessageUtil.colorize(
-                    "  &a/psadmin confirm stack &7- Stack (add time to existing)"));
-            send(sender, MessageUtil.colorize(
-                    "  &a/psadmin confirm cancel &7- Cancel the operation"));
+            send(sender, MessageUtil.get("admin-confirm-overwrite"));
+            send(sender, MessageUtil.get("admin-confirm-stack"));
+            send(sender, MessageUtil.get("admin-confirm-cancel"));
         }
     }
 
@@ -374,7 +367,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             }
             case "cancel" -> {
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize("&7Grace period operation cancelled.");
+                String message = MessageUtil.get("admin-grace-cancelled");
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
             default -> {
@@ -415,8 +408,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (playerData.isDead()) {
-            send(sender, MessageUtil.colorize(
-                    "&c" + playerData.getUsername() + " is already dead."));
+            send(sender, MessageUtil.get("admin-already-dead", KEY_PLAYER, playerData.getUsername()));
             return;
         }
 
@@ -478,8 +470,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // Remove any dropped player head items from all worlds
             plugin.removeDroppedHeads(playerData.getUuid());
         } else {
-            send(sender, MessageUtil.colorize(
-                    "&cFailed to revive " + playerData.getUsername()));
+            send(sender, MessageUtil.get("command-error-database"));
         }
     }
 
