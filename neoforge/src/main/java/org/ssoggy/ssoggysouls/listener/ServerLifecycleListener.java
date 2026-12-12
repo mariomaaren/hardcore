@@ -148,13 +148,14 @@ public class ServerLifecycleListener {
                         "player", data.getUsername(),
                         "time", data.getLastDeath() > 0
                                 ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
-                                : MessageUtil.getRawString("admin-info-never")));
+                                : MessageUtil.getRawString("admin-info-never"),
+                        "deaths", data.getDeaths()));
             } else if (data.isInGracePeriod(graceMs)) {
                 player.sendSystemMessage(MessageUtil.get("status-self-grace",
                         "lives", data.getLives(),
-                        "time_remaining", data.getGraceTimeRemaining(graceMs)));
+                        "time_remaining", data.getGraceTimeRemaining(graceMs), "deaths", data.getDeaths()));
             } else {
-                player.sendSystemMessage(MessageUtil.get("status-self", "lives", data.getLives()));
+                player.sendSystemMessage(MessageUtil.get("status-self", "lives", data.getLives(), "deaths", data.getDeaths()));
             }
         }
 

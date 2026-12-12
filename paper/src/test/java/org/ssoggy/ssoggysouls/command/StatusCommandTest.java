@@ -122,12 +122,13 @@ class StatusCommandTest {
         when(data.isDead()).thenReturn(false);
         when(data.isInGracePeriod(60000L)).thenReturn(false);
         when(data.getLives()).thenReturn(3);
+        when(data.getDeaths()).thenReturn(2);
 
         when(db.getPlayerByName("SelfPlayer")).thenReturn(data);
 
         boolean result = cmd.onCommand(player, command, "pstatus", new String[0]);
         assertTrue(result);
-        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3));
+        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3, "deaths", 2));
     }
 
     @Test
@@ -147,12 +148,13 @@ class StatusCommandTest {
         when(data.getUsername()).thenReturn("DeadPlayer");
         when(data.isDead()).thenReturn(true);
         when(data.getLastDeath()).thenReturn(1_700_000_000_000L);
+        when(data.getDeaths()).thenReturn(7);
         when(db.getPlayerByName("DeadPlayer")).thenReturn(data);
 
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[]{"DeadPlayer"});
         assertTrue(result);
         String time = new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(1_700_000_000_000L));
-        verify(sender).sendMessage(MessageUtil.get("status-other-dead", "player", "DeadPlayer", "time", time));
+        verify(sender).sendMessage(MessageUtil.get("status-other-dead", "player", "DeadPlayer", "time", time, "deaths", 7));
     }
 
     @Test
@@ -164,11 +166,12 @@ class StatusCommandTest {
         when(data.isInGracePeriod(60000L)).thenReturn(true);
         when(data.getLives()).thenReturn(1);
         when(data.getGraceTimeRemaining(60000L)).thenReturn("45s");
+        when(data.getDeaths()).thenReturn(1);
         when(db.getPlayerByName("GracePlayer")).thenReturn(data);
 
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[]{"GracePlayer"});
         assertTrue(result);
-        verify(sender).sendMessage(MessageUtil.get("status-other-grace", "player", "GracePlayer", "lives", 1, "time_remaining", "45s"));
+        verify(sender).sendMessage(MessageUtil.get("status-other-grace", "player", "GracePlayer", "lives", 1, "time_remaining", "45s", "deaths", 1));
     }
 
     @Test
@@ -179,11 +182,12 @@ class StatusCommandTest {
         when(data.isDead()).thenReturn(false);
         when(data.isInGracePeriod(60000L)).thenReturn(false);
         when(data.getLives()).thenReturn(5);
+        when(data.getDeaths()).thenReturn(0);
         when(db.getPlayerByName("AlivePlayer")).thenReturn(data);
 
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[]{"AlivePlayer"});
         assertTrue(result);
-        verify(sender).sendMessage(MessageUtil.get("status-other-alive", "player", "AlivePlayer", "lives", 5));
+        verify(sender).sendMessage(MessageUtil.get("status-other-alive", "player", "AlivePlayer", "lives", 5, "deaths", 0));
     }
 
     @Test

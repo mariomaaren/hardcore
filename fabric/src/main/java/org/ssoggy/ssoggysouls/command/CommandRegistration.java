@@ -481,7 +481,7 @@ public class CommandRegistration {
                                 .withClickEvent(new net.minecraft.network.chat.ClickEvent.CopyToClipboard(uuidStr))
                                 .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
                                         MessageUtil.getNoPrefix("admin-info-uuid-copy-hint")))));
-                source.sendSystemMessage(MessageUtil.get("admin-info-lives", "lives", data.getLives()));
+                source.sendSystemMessage(MessageUtil.get("admin-info-lives", "lives", data.getLives(), "deaths", data.getDeaths()));
                 source.sendSystemMessage(MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
                 net.minecraft.server.level.ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
                 source.sendSystemMessage(MessageUtil.get("admin-info-online", "status",
@@ -603,13 +603,13 @@ public class CommandRegistration {
                             long graceMillis = org.ssoggy.ssoggysouls.util.ConfigManager.parseGracePeriod(
                                     org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getGracePeriod());
                             if (data.isDead()) {
-                                source.sendSuccess(() -> MessageUtil.get("status-self-dead"), false);
+                                source.sendSuccess(() -> MessageUtil.get("status-self-dead", "deaths", data.getDeaths()), false);
                             } else if (data.isInGracePeriod(graceMillis)) {
                                 source.sendSuccess(() -> MessageUtil.get("status-self-grace",
                                         LIVES, data.getLives(),
-                                        "time_remaining", data.getGraceTimeRemaining(graceMillis)), false);
+                                        "time_remaining", data.getGraceTimeRemaining(graceMillis), "deaths", data.getDeaths()), false);
                             } else {
-                                source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives()), false);
+                                source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives(), "deaths", data.getDeaths()), false);
                             }
                         } else {
                             source.sendFailure(MessageUtil.get("status-not-found", PLAYER, player.getScoreboardName()));
@@ -647,12 +647,12 @@ public class CommandRegistration {
                                 source.sendSuccess(() -> MessageUtil.get("status-other-grace",
                                         PLAYER, data.getUsername(),
                                         LIVES, data.getLives(),
-                                        "time_remaining", data.getGraceTimeRemaining(graceMillis)), false));
+                                        "time_remaining", data.getGraceTimeRemaining(graceMillis), "deaths", data.getDeaths()), false));
                         } else {
                             source.getServer().execute(() ->
                                 source.sendSuccess(() -> MessageUtil.get("status-other-alive",
                                         PLAYER, data.getUsername(),
-                                        LIVES, data.getLives()), false));
+                                        LIVES, data.getLives(), "deaths", data.getDeaths()), false));
                         }
                     }, DB_EXECUTOR);
                     return 1;

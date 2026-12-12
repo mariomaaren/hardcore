@@ -123,6 +123,7 @@ class MainServerListenerTest {
         when(data.isDead()).thenReturn(false);
         when(data.isInGracePeriod(0L)).thenReturn(false);
         when(data.getLives()).thenReturn(3);
+        when(data.getDeaths()).thenReturn(4);
         when(db.getPlayerStrict(uuid)).thenReturn(data);
         when(plugin.isJoinStatusMessage()).thenReturn(true);
         when(plugin.getGracePeriodMillis()).thenReturn(0L);
@@ -131,7 +132,7 @@ class MainServerListenerTest {
         when(join.getPlayer()).thenReturn(player);
         listener.onPlayerJoin(join);
 
-        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3));
+        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3, "deaths", 4));
     }
 
     @Test

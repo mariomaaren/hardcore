@@ -73,7 +73,7 @@ class AtomicLivesUpdateTest {
         dataSource.setUrl("jdbc:sqlite:" + tempDir.resolve("test.db"));
         try (Connection conn = dataSource.getConnection(); Statement st = conn.createStatement()) {
             st.execute("CREATE TABLE players (uuid TEXT PRIMARY KEY, username TEXT, lives INTEGER, "
-                    + "is_dead BOOLEAN, first_join BIGINT, last_death BIGINT, last_seen BIGINT, grace_until BIGINT)");
+                    + "is_dead BOOLEAN, first_join BIGINT, last_death BIGINT, last_seen BIGINT, grace_until BIGINT, deaths INTEGER NOT NULL DEFAULT 0)");
         }
         db = new SqlDatabaseManager(plugin, dataSource);
     }
@@ -81,12 +81,24 @@ class AtomicLivesUpdateTest {
     private void insert(int lives, boolean dead) throws SQLException {
         try (Connection conn = db.getDataSource().getConnection();
                 PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO players VALUES (?, 'Steve', ?, ?, 0, 0, 0, 0)")) {
+                        "INSERT INTO players VALUES (?, 'Steve', ?, ?, 0, 0, 0, 0, 0)")) {
             ps.setString(1, uuid.toString());
             ps.setInt(2, lives);
             ps.setBoolean(3, dead);
             ps.executeUpdate();
         }
+    }
+
+    @Test
+    void decrementLifeIncrementsDeathsCounter() throws SQLException {
+        insert(2, false);
+        assertEquals(1, db.decrementLifeIfAlive(uuid, 1234L)); // returns lives remaining
+        assertEquals(1, db.getPlayer(uuid).getDeaths());
+        assertEquals(0, db.decrementLifeIfAlive(uuid, 2345L));
+        assertEquals(2, db.getPlayer(uuid).getDeaths());
+        // already dead: no further decrement, no extra death counted
+        assertEquals(-1, db.decrementLifeIfAlive(uuid, 3456L));
+        assertEquals(2, db.getPlayer(uuid).getDeaths());
     }
 
     @Test

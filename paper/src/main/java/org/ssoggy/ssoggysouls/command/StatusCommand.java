@@ -63,17 +63,17 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
                 String graceRemaining = data.getGraceTimeRemaining(plugin.getGracePeriodMillis());
                 if (data.isDead()) {
                     message = self
-                            ? MessageUtil.get("status-self-dead", "time", deathTime)
-                            : MessageUtil.get("status-other-dead", KEY_PLAYER, data.getUsername(), "time", deathTime);
+                            ? MessageUtil.get("status-self-dead", "time", deathTime, "deaths", data.getDeaths())
+                            : MessageUtil.get("status-other-dead", KEY_PLAYER, data.getUsername(), "time", deathTime, "deaths", data.getDeaths());
                 } else if (data.isInGracePeriod(plugin.getGracePeriodMillis())) {
                     message = self
-                            ? MessageUtil.get("status-self-grace", "lives", data.getLives(), "time_remaining", graceRemaining)
+                            ? MessageUtil.get("status-self-grace", "lives", data.getLives(), "time_remaining", graceRemaining, "deaths", data.getDeaths())
                             : MessageUtil.get("status-other-grace", KEY_PLAYER, data.getUsername(),
-                                    "lives", data.getLives(), "time_remaining", graceRemaining);
+                                    "lives", data.getLives(), "time_remaining", graceRemaining, "deaths", data.getDeaths());
                 } else {
                     message = self
-                            ? MessageUtil.get("status-self", "lives", data.getLives())
-                            : MessageUtil.get("status-other-alive", KEY_PLAYER, data.getUsername(), "lives", data.getLives());
+                            ? MessageUtil.get("status-self", "lives", data.getLives(), "deaths", data.getDeaths())
+                            : MessageUtil.get("status-other-alive", KEY_PLAYER, data.getUsername(), "lives", data.getLives(), "deaths", data.getDeaths());
                 }
             }
             // sendMessage must run on the main thread

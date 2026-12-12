@@ -121,7 +121,8 @@ public class MySQLManager extends AbstractDatabaseManager {
                 + "first_join BIGINT NOT NULL, "
                 + "last_death BIGINT NOT NULL DEFAULT 0, "
                 + "last_seen BIGINT NOT NULL DEFAULT 0, "
-                + "grace_until BIGINT NOT NULL DEFAULT 0"
+                + "grace_until BIGINT NOT NULL DEFAULT 0, "
+                + "deaths INT NOT NULL DEFAULT 0"
                 + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
     }
 
@@ -135,15 +136,16 @@ public class MySQLManager extends AbstractDatabaseManager {
     @Override
     public void savePlayer(PlayerData data) {
         String sql = "INSERT INTO " + tableName
-                + " (uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                + " (uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until, deaths) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
                 + "ON DUPLICATE KEY UPDATE "
                 + "username = ?, "
                 + "lives = ?, "
                 + "is_dead = ?, "
                 + "last_death = ?, "
                 + "last_seen = ?, "
-                + "grace_until = ?";
+                + "grace_until = ?, "
+                + "deaths = ?";
 
         try (Connection conn = dataSource.getConnection();
                 PreparedStatement ps = SqlSafety.prepareStatement(conn, sql)) {
@@ -156,12 +158,14 @@ public class MySQLManager extends AbstractDatabaseManager {
             ps.setLong(6, data.getLastDeath());
             ps.setLong(7, data.getLastSeen());
             ps.setLong(8, data.getGraceUntil());
-            ps.setString(9, data.getUsername());
+            ps.setInt(9, data.getDeaths());
+            ps.setString(10, data.getUsername());
             ps.setInt(10, data.getLives());
             ps.setBoolean(11, data.isDead());
             ps.setLong(12, data.getLastDeath());
             ps.setLong(13, data.getLastSeen());
             ps.setLong(14, data.getGraceUntil());
+            ps.setInt(15, data.getDeaths());
 
             ps.executeUpdate();
             deathStatusCache.put(data.getUuid(), data.isDead());

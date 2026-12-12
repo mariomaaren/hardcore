@@ -832,6 +832,8 @@ messages:
 
 - `%lives%` - Player's current lives
 
+- `%deaths%` - Total deaths (shown in `/pstatus` and `/psadmin info`)
+
 - `%player%` - Player name
 
 - `%timeout%` / `%time%` / `%duration%` - Durations and countdowns (hybrid mode, grace, revive window)

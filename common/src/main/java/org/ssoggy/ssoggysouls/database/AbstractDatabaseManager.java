@@ -27,12 +27,14 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
 
     protected static final String COL_IS_DEAD = "is_dead";
     protected static final String SELECT_ALL =
-            "SELECT uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until FROM ";
+            "SELECT uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until, deaths FROM ";
     protected static final String UPDATE = "UPDATE ";
 
     protected static final String BIGINT_NOT_NULL_DEFAULT_0 = "BIGINT NOT NULL DEFAULT 0";
+    protected static final String INT_NOT_NULL_DEFAULT_0 = "INT NOT NULL DEFAULT 0";
     protected static final Set<String> ALLOWED_COLUMN_DEFINITIONS = Set.of(
-            BIGINT_NOT_NULL_DEFAULT_0
+            BIGINT_NOT_NULL_DEFAULT_0,
+            INT_NOT_NULL_DEFAULT_0
     );
 
     protected final PluginContext plugin;
@@ -371,7 +373,7 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
         // Single conditional UPDATE. In SET, column references use the pre-update row
         // values in both SQLite and MySQL, so is_dead is computed from the old lives count.
         String sql = UPDATE + tableName
-                + " SET lives = MAX(lives - 1, 0), is_dead = (lives - 1 <= 0), last_death = ?"
+                + " SET lives = MAX(lives - 1, 0), is_dead = (lives - 1 <= 0), last_death = ?, deaths = deaths + 1"
                 + " WHERE uuid = ? AND is_dead = FALSE";
         try (Connection conn = getDataSource().getConnection();
                 PreparedStatement ps = SqlSafety.prepareStatement(conn, sql)) {
@@ -460,6 +462,7 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
             ps.executeUpdate();
             ensureLastSeenColumn(conn);
             ensureGraceUntilColumn(conn);
+            ensureDeathsColumn(conn);
             ensureUsernameIndex(conn, safeTableName);
             plugin.debug("Table '" + tableName + "' verified/created.");
         }
@@ -491,6 +494,10 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
 
     private void ensureGraceUntilColumn(Connection conn) {
         ensureColumn(conn, "grace_until", BIGINT_NOT_NULL_DEFAULT_0);
+    }
+
+    private void ensureDeathsColumn(Connection conn) {
+        ensureColumn(conn, "deaths", INT_NOT_NULL_DEFAULT_0);
     }
 
     protected void ensureColumn(Connection conn, String columnName, String definition) {
@@ -527,6 +534,7 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
                 rs.getLong("first_join"),
                 rs.getLong("last_death"),
                 rs.getLong("last_seen"),
-                rs.getLong("grace_until"));
+                rs.getLong("grace_until"),
+                rs.getInt("deaths"));
     }
 }

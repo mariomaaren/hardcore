@@ -546,7 +546,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             send(sender, MessageUtil.get("admin-info-uuid", "uuid", data.getUuid().toString()));
         }
 
-        send(sender, MessageUtil.get("admin-info-lives", "lives", data.getLives(), "max", plugin.getMaxLives()));
+        send(sender, MessageUtil.get("admin-info-lives", "lives", data.getLives(), "max", plugin.getMaxLives(), "deaths", data.getDeaths()));
         send(sender, MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
     }
 

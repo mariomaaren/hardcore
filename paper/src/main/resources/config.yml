@@ -718,14 +718,14 @@ messages:
 
   # --- Status Messages ---
   # /pstatus with no argument (your own status) — matches the loader wording
-  status-self: "&aYou &7have &e%lives% &7lives remaining."
-  status-self-dead: "&cYou are currently dead &8(died %time%)&7. Ask an admin to &e/revive &7you."
-  status-self-grace: "&7You have &e%lives% &7lives. &bGrace period: &e%time_remaining% &bremaining."
+  status-self: "&aYou &7have &e%lives% &7lives remaining &8(%deaths% deaths)."
+  status-self-dead: "&cYou are currently dead &8(died %time%, %deaths% deaths total)&7. Ask an admin to &e/revive &7you."
+  status-self-grace: "&7You have &e%lives% &7lives &8(%deaths% deaths)&7. &bGrace period: &e%time_remaining% &bremaining."
 
   # /pstatus <player> (another player's status)
-  status-other-alive: "&e%player% &7has &e%lives% &7lives."
-  status-other-dead: "&e%player% &cis dead &8(died %time%)&7. &8(/revive %player%)"
-  status-other-grace: "&e%player% &7has &e%lives% &7lives. &bGrace period: &e%time_remaining% &bremaining."
+  status-other-alive: "&e%player% &7has &e%lives% &7lives &8(%deaths% deaths)."
+  status-other-dead: "&e%player% &cis dead &8(died %time%, %deaths% deaths total)&7. &8(/revive %player%)"
+  status-other-grace: "&e%player% &7has &e%lives% &7lives &8(%deaths% deaths)&7. &bGrace period: &e%time_remaining% &bremaining."
 
   # --- Admin Command Messages ---
   limbo-spawn-set: "&aLimbo spawn set to your current location."
@@ -888,7 +888,7 @@ messages:
   admin-info-player: "&7Player: &f%player%"
   admin-info-uuid: "&7UUID: &f%uuid%"
   admin-info-uuid-copy-hint: "&7Click to copy UUID"
-  admin-info-lives: "&7Lives: &e%lives% &7/ &e%max%"
+  admin-info-lives: "&7Lives: &e%lives% &7/ &e%max% &8(%deaths% deaths)"
   admin-info-status: "&7Status: %status%"
   admin-info-dead: "&4Dead"
   admin-info-alive: "&aAlive"

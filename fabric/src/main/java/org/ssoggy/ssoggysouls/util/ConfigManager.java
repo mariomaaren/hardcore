@@ -236,7 +236,7 @@ public class ConfigManager {
             messages.put("admin-info-player", "§7Player: §f%player%");
             messages.put("admin-info-uuid", "§7UUID: §f%uuid%");
             messages.put("admin-info-uuid-copy-hint", "§7Click to copy UUID");
-            messages.put("admin-info-lives", "§7Lives: §e%lives%");
+            messages.put("admin-info-lives", "§7Lives: §e%lives% §8(%deaths% deaths)");
             messages.put("admin-info-dead", "§4Dead");
             messages.put("admin-info-alive", "§aAlive");
             messages.put("admin-info-last-death", "§7Last death: %time%");
@@ -335,13 +335,13 @@ public class ConfigManager {
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("first-join-welcome", "§6Welcome, §e%player%§6! §7You start with §c%lives% lives§7. Type §e/pstatus §7to check your status.");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
-            messages.put("status-self", "§7You have §e%lives% §7lives remaining.");
+            messages.put("status-self", "§7You have §e%lives% §7lives remaining §8(%deaths% deaths).");
             messages.put("status-not-found", "§cPlayer §e%player% §cnot found.");
-            messages.put("status-other-dead", "§e%player% §cis dead §8(died %time%)§7. §8(/revive %player%)");
-            messages.put("status-self-dead", "§cYou are currently dead. §7Ask an admin to §e/revive §7you.");
-            messages.put("status-self-grace", "§7You have §e%lives% §7lives. §bGrace period: §e%time_remaining%§b remaining.");
-            messages.put("status-other-grace", "§e%player% §7has §e%lives% §7lives. §bGrace period: §e%time_remaining%§b remaining.");
-            messages.put("status-other-alive", "§e%player% §7has §e%lives% §7lives.");
+            messages.put("status-other-dead", "§e%player% §cis dead §8(died %time%, %deaths% deaths total)§7. §8(/revive %player%)");
+            messages.put("status-self-dead", "§cYou are currently dead §8(%deaths% deaths total)&7. Ask an admin to §e/revive §7you.");
+            messages.put("status-self-grace", "§7You have §e%lives% §7lives §8(%deaths% deaths)&7. §bGrace period: §e%time_remaining%§b remaining.");
+            messages.put("status-other-grace", "§e%player% §7has §e%lives% §7lives §8(%deaths% deaths)&7. §bGrace period: §e%time_remaining%§b remaining.");
+            messages.put("status-other-alive", "§e%player% §7has §e%lives% §7lives §8(%deaths% deaths).");
             messages.put("revive-not-found", "§cPlayer §e%player% §cnot found.");
             messages.put("revive-already-alive", "§e%player% §cis already alive.");
             messages.put("admin-revive-success", "§aSuccessfully revived §e%player%§a.");

@@ -145,14 +145,17 @@ public class MainServerListener implements Listener {
                     player.sendMessage(MessageUtil.get("status-self-dead",
                             "time", statusData.getLastDeath() > 0
                                     ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(statusData.getLastDeath()))
-                                    : MessageUtil.getRaw("admin-info-never")));
+                                    : MessageUtil.getRaw("admin-info-never"),
+                            "deaths", statusData.getDeaths()));
                 } else if (statusData.isInGracePeriod(plugin.getGracePeriodMillis())) {
                     player.sendMessage(MessageUtil.get("status-self-grace",
                             "lives", statusData.getLives(),
-                            "time_remaining", statusData.getGraceTimeRemaining(plugin.getGracePeriodMillis())));
+                            "time_remaining", statusData.getGraceTimeRemaining(plugin.getGracePeriodMillis()),
+                            "deaths", statusData.getDeaths()));
                 } else {
                     player.sendMessage(MessageUtil.get("status-self",
-                            "lives", statusData.getLives()));
+                            "lives", statusData.getLives(),
+                            "deaths", statusData.getDeaths()));
                 }
             });
         }

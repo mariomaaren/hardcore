@@ -15,6 +15,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Every message is configurable, on every platform** - admin commands, admin log, DLC commands (`/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig`), ritual errors, security blocks, item lore and menu titles all use message keys on Paper, Fabric, Forge and NeoForge, enforced by a cross-platform parity test.
 - **`/psadmin` upgrades everywhere** - new `version` and `help` subcommands, clickable usage, and full `/psadmin info` parity (online status, grace, first join, last death) across all platforms; `/deathlist [player]` filter on loaders.
 - **First-join welcome** - new players are greeted with their starting lives and a `/pstatus` hint (`main.welcome-message`), plus an opt-in join status reminder (`main.join-status-message`).
+- **Death counter** - a persistent per-player death count (auto-migrated `deaths` column) now shows in `/pstatus` and `/psadmin info` on every platform.
 - **Better `/pstatus`** - checking yourself now says "You have X lives" (first person) on all platforms, and the dead status no longer claims "(Limbo)" when you're in spectator/hybrid mode.
 - **Hybrid mode boss bar (Paper)** - in addition to the action-bar countdown, a red boss bar now counts down the revive window in real time (`main.hybrid-bossbar`).
 - **Lives in the tab list (Paper)** - your own lives count (or "Dead — waiting for a revive") shows in the tab-list footer (`main.tab-lives-footer`, customizable `tab-footer-*` messages).
