@@ -239,6 +239,8 @@ database:
   username: "root"               # MySQL username
   password: "CHANGE_ME_SECURE_PASSWORD"           # MySQL password - CHANGE THIS!
   pool-size: 5                   # Connection pool size
+  ssl-mode: "VERIFY_IDENTITY"    # MySQL SSL mode (PREFERRED/VERIFY_IDENTITY etc.)
+  max-pool-size: 1               # Extra emergency pool connections (usually 0-1)
   table-name: "hardcore_players" # Table name (default is fine)
 ```
 
@@ -577,6 +579,8 @@ drop-heads: true
 ```
 
 When a player loses all lives, their head drops at the death location. These heads are used in ritual structures for revival.
+
+Related options: `head-place-as-block` (place the head as a skull block instead of an item), `head-no-despawn` (heads never despawn), `head-fireproof` (heads survive fire/lava).
 
 ### Death Location Messages
 
