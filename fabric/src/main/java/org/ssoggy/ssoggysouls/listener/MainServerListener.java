@@ -150,6 +150,8 @@ public class MainServerListener {
             setGhostModeAttributes(player, true);
             if (!alreadyGhost) {
                 player.sendSystemMessage(MessageUtil.get("ghost-mode-active"));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
             }
         } else if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE && player.isPermanentlyInvulnerable()) {
             // Only undo ghost state (marked by our persisted permanent invulnerability;

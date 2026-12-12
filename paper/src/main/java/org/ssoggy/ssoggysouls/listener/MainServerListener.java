@@ -243,6 +243,8 @@ public class MainServerListener implements Listener {
 
     private void applySpectatorMode(Player player) {
         player.sendMessage(MessageUtil.get(MSG_NOW_SPECTATOR));
+        TitleUtil.show(player, "title-final-death");
+        SoundFxUtil.playFinalDeath(player);
         setGameModeSilently(player, GameMode.SPECTATOR);
         mainReviveCheckTask.addSpectator(player.getUniqueId());
     }
