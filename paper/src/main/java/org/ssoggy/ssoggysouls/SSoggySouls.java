@@ -89,6 +89,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
     private boolean detectHrmRevive;
     private String deathMode;
     private int hybridTimeoutSeconds;
+    private boolean hybridBossBar;
     private int reviveCooldownSeconds;
     private boolean extraLifeEnabled;
 
@@ -430,6 +431,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         detectHrmRevive = cfg.getBoolean("main.detect-hrm-revive", true);
         deathMode = resolveDeathMode(cfg.getString("main.death-mode", MODE_HYBRID));
         hybridTimeoutSeconds = cfg.getInt("main.hybrid-timeout-seconds", 300);
+        hybridBossBar = cfg.getBoolean("main.hybrid-bossbar", true);
         welcomeMessage = cfg.getBoolean("main.welcome-message", true);
         joinStatusMessage = cfg.getBoolean("main.join-status-message", false);
         reviveCooldownSeconds = cfg.getInt("lives.revive-cooldown-seconds", 30);
@@ -711,6 +713,10 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
     public int getHybridTimeoutSeconds() {
         return hybridTimeoutSeconds;
+    }
+
+    public boolean isHybridBossBarEnabled() {
+        return hybridBossBar;
     }
 
     public int getReviveCooldownSeconds() {

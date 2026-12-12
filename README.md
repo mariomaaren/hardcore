@@ -564,7 +564,7 @@ Variables you can use:
 | --- | --- | --- |
 | `/psadmin lives <player> <amount>` | Set a player's life count | `ssoggysouls.admin` |
 | `/psadmin revive <player>` | Revive a dead player (same as `/revive`) | `ssoggysouls.admin` |
-| `/psadmin kill <player>` | Force-kill a player (sets lives to 0, sends to Limbo) | `ssoggysouls.admin` |
+| `/psadmin kill <player>` | Force-kill a player (sets lives to 0; final-death mode applies) | `ssoggysouls.admin` |
 | `/psadmin grace set <player> <time>` | Set custom grace period (e.g. `1h30m`, `24h`) | `ssoggysouls.admin` |
 | `/psadmin grace remove <player>` | Remove a player's grace period | `ssoggysouls.admin` |
 | `/psadmin reset <player>` | Reset player to defaults (default lives, clear grace) | `ssoggysouls.admin` |

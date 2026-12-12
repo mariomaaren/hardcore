@@ -339,6 +339,12 @@ main:
   # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo) (only matters if death-mode is "hybrid")
   hybrid-timeout-seconds: 300
 
+  # For "hybrid" mode: also show a boss bar countdown during the revive window
+  # (in addition to the periodic action-bar message)
+  # [CONFIG] SINGLE SERVER: Ignored with SQLite
+  # [CONFIG] DUAL SERVER: Configure on Main server (only matters if death-mode is "hybrid")
+  hybrid-bossbar: true
+
   # Send a welcome message the first time a player joins
   # Tells them their starting lives and the /pstatus command
   # [CONFIG] SINGLE SERVER: Configure as desired
@@ -621,6 +627,9 @@ messages:
 
   # Action-bar countdown shown every 5s while the hybrid revive window is open
   hybrid-countdown: "&c&l☠ &cRevive window: &e%time% &cleft — then Limbo"
+
+  # Boss bar title while the hybrid revive window is open (main.hybrid-bossbar: true)
+  hybrid-bossbar-title: "&c&l☠ Revive window — &e%time% &cleft"
 
   # Sent when player dies during grace period (protected from death)
   death-grace-period: "&aGrace period active! &7No life lost. &e%time_remaining% &7remaining."

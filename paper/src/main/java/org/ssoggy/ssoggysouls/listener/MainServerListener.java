@@ -55,6 +55,8 @@ public class MainServerListener implements Listener {
     private final Map<UUID, BukkitTask> hybridPendingTransfers = new ConcurrentHashMap<>();
     private final Map<UUID, BukkitTask> hybridCountdowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> hybridDeadlines = new ConcurrentHashMap<>();
+    private final Map<UUID, org.bukkit.boss.BossBar> hybridBossBars = new ConcurrentHashMap<>();
+    private final Map<UUID, BukkitTask> hybridBossBarTasks = new ConcurrentHashMap<>();
     private final Map<UUID, Long> reviveCooldowns = new ConcurrentHashMap<>();
 
     public MainServerListener(SSoggySouls plugin, MainReviveCheckTask mainReviveCheckTask) {
@@ -562,6 +564,8 @@ public class MainServerListener implements Listener {
                 org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
                 ServerTransferUtil.sendToLimbo(player);
             }
+            // Window is over either way: stop the countdown + boss bar
+            cancelHybridTransfer(uuid);
         }, delayTicks);
         // Replaces (and cancels) any previous timer instead of leaking a duplicate
         registerHybridTransfer(uuid, task);
@@ -579,6 +583,28 @@ public class MainServerListener implements Listener {
         }, 100L, 100L);
         BukkitTask previousCountdown = hybridCountdowns.put(uuid, countdown);
         if (previousCountdown != null) previousCountdown.cancel();
+
+        // Boss bar countdown (updated every second) while the window is open
+        if (plugin.isHybridBossBarEnabled()) {
+            org.bukkit.boss.BossBar bar = Bukkit.createBossBar(
+                    MessageUtil.colorize(MessageUtil.getRaw("hybrid-bossbar-title", "time", formatTime(timeoutSeconds))),
+                    org.bukkit.boss.BarColor.RED, org.bukkit.boss.BarStyle.SOLID);
+            bar.setProgress(1.0);
+            bar.addPlayer(player);
+            org.bukkit.boss.BossBar previousBar = hybridBossBars.put(uuid, bar);
+            if (previousBar != null) previousBar.removeAll();
+            BukkitTask barTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+                Player p = Bukkit.getPlayer(uuid);
+                if (p == null || !p.isOnline()) return;
+                long remainingMs = deadline - System.currentTimeMillis();
+                if (remainingMs <= 0) return; // the transfer task fires on its own
+                bar.setProgress(Math.max(0.0, Math.min(1.0, remainingMs / (timeoutSeconds * 1000.0))));
+                bar.setTitle(MessageUtil.colorize(
+                        MessageUtil.getRaw("hybrid-bossbar-title", "time", formatTime((int) ((remainingMs + 999) / 1000)))));
+            }, 20L, 20L);
+            BukkitTask previousBarTask = hybridBossBarTasks.put(uuid, barTask);
+            if (previousBarTask != null) previousBarTask.cancel();
+        }
     }
 
     private static String formatTime(int seconds) {
@@ -727,6 +753,14 @@ public class MainServerListener implements Listener {
             countdown.cancel();
         }
         hybridDeadlines.remove(uuid);
+        org.bukkit.boss.BossBar bar = hybridBossBars.remove(uuid);
+        if (bar != null) {
+            bar.removeAll();
+        }
+        BukkitTask barTask = hybridBossBarTasks.remove(uuid);
+        if (barTask != null) {
+            barTask.cancel();
+        }
     }
 
     /**

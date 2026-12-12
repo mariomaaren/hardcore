@@ -147,7 +147,7 @@ Set a player's life count to a specific value.
 
 /psadmin lives NewPlayer 1
 
-# Reset to 0 lives (sends to Limbo)
+# Reset to 0 lives (final death: spectator or Limbo, per main.death-mode)
 
 /psadmin lives TestPlayer 0
 
@@ -583,7 +583,7 @@ Output: NewPlayer - Lives: 2 - Status: Alive (Grace: 23h 45m remaining)
 
 /psadmin lives Player 1
 
-# Emergency: set to 0 (sends to Limbo)
+# Emergency: set to 0 (final death, per main.death-mode)
 
 /psadmin kill Player
 

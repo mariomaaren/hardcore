@@ -383,6 +383,7 @@ main:
 ```yaml
 death-mode: "hybrid"
 hybrid-timeout-seconds: 300
+hybrid-bossbar: true
 
 ```
 
@@ -391,6 +392,8 @@ hybrid-timeout-seconds: 300
 - Player loses a life and enters spectator mode on Main
 
 - Team has 5 minutes (configurable) to revive them
+
+- While the window is open, the player sees a periodic action-bar countdown (every 5s) and, if `hybrid-bossbar: true`, a boss bar counting down in real time
 
 - If not revived within timeout, player transfers to Limbo
 
