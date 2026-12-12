@@ -12,6 +12,9 @@ import org.jetbrains.annotations.Nullable;
 public class DeathStatusCache {
 
     private static final long CACHE_TTL_MS = 2000;
+    // Hard cap so the map can never grow without bound on a long-lived server;
+    // expired entries are purged when the cap is hit.
+    private static final int MAX_ENTRIES = 10_000;
     private final Map<UUID, CachedDeathStatus> cache = new ConcurrentHashMap<>();
 
     private static class CachedDeathStatus {
@@ -38,9 +41,14 @@ public class DeathStatusCache {
     public Boolean get(UUID uuid) {
         if (uuid == null) return null;
         CachedDeathStatus cached = cache.get(uuid);
-        if (cached != null && !cached.isExpired()) {
+        if (cached == null) {
+            return null;
+        }
+        if (!cached.isExpired()) {
             return cached.isDead;
         }
+        // Evict on access so stale entries don't linger
+        cache.remove(uuid, cached);
         return null;
     }
 
@@ -51,9 +59,18 @@ public class DeathStatusCache {
      * @param isDead whether the player is dead
      */
     public void put(UUID uuid, boolean isDead) {
-        if (uuid != null) {
-            cache.put(uuid, new CachedDeathStatus(isDead));
+        if (uuid == null) {
+            return;
         }
+        if (cache.size() >= MAX_ENTRIES) {
+            purgeExpired();
+        }
+        cache.put(uuid, new CachedDeathStatus(isDead));
+    }
+
+    private void purgeExpired() {
+        long now = System.currentTimeMillis();
+        cache.entrySet().removeIf(e -> now - e.getValue().timestamp > CACHE_TTL_MS);
     }
 
     /**
