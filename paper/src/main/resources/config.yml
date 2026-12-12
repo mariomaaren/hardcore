@@ -681,7 +681,7 @@ messages:
   status-alive: "&a%player% &7- Lives: &e%lives% &7- Status: &aAlive"
 
   # Status command output for dead player
-  status-dead: "&c%player% &7- Lives: &c0 &7- Status: &4Dead (Limbo)"
+  status-dead: "&c%player% &7- Lives: &c0 &7- Status: &4Dead (Limbo) &8— &7/revive %player%"
 
   # Status command output for player with grace period
   status-grace: "&a%player% &7- Lives: &e%lives% &7- &bGrace period: %time_remaining%"
