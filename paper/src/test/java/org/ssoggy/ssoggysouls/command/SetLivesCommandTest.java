@@ -62,6 +62,9 @@ class SetLivesCommandTest {
 
     @BeforeEach
     void setUp() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
         mocks = MockitoAnnotations.openMocks(this);
         when(plugin.getDatabaseManager()).thenReturn(db);
         when(plugin.getMaxLives()).thenReturn(10);
@@ -148,7 +151,7 @@ class SetLivesCommandTest {
 
         commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(
                 eq(sender),
-                eq("&cUsage: /psetlives <player> <lives>"),
+                eq(MessageUtil.getRaw("usage-psetlives")),
                 eq("/psetlives ")
         ), Mockito.times(3));
     }

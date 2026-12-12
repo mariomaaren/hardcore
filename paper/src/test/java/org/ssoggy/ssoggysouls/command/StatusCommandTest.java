@@ -56,6 +56,9 @@ class StatusCommandTest {
 
     @BeforeEach
     void setUp() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
         mocks = MockitoAnnotations.openMocks(this);
         when(plugin.getDatabaseManager()).thenReturn(db);
         when(plugin.getGracePeriodMillis()).thenReturn(60000L);
@@ -106,7 +109,7 @@ class StatusCommandTest {
         CommandSender sender = mock(CommandSender.class);
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[0]);
         assertTrue(result);
-        commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /pstatus <player>", "/pstatus "));
+        commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-pstatus"), "/pstatus "));
     }
 
     @Test

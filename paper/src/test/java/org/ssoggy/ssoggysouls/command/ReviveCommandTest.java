@@ -63,6 +63,9 @@ class ReviveCommandTest {
 
     @BeforeEach
     void setUp() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
         mocks = MockitoAnnotations.openMocks(this);
         when(plugin.getDatabaseManager()).thenReturn(db);
         when(plugin.getLivesOnRevive()).thenReturn(1);
@@ -130,7 +133,7 @@ class ReviveCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[0]);
         assertTrue(result);
-        commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /revive <player>", "/revive "));
+        commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-revive"), "/revive "));
     }
 
     @Test
