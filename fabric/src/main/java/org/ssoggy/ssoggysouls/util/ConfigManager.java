@@ -200,6 +200,13 @@ public class ConfigManager {
             messages.put("admin-info-alive", "§aAlive");
             messages.put("admin-info-last-death", "§7Last death: %time%");
             messages.put("admin-info-never", "§7Never");
+            messages.put("admin-info-online", "§7Online: %status%");
+            messages.put("admin-info-offline", "§cOffline");
+            messages.put("admin-info-grace", "§7Grace: %status%");
+            messages.put("admin-grace-remaining", "§a%time% remaining");
+            messages.put("admin-grace-disabled", "§7Disabled");
+            messages.put("admin-grace-expired", "§7Expired");
+            messages.put("admin-info-first-join", "§7First Join: §f%time%");
             messages.put("command-error-database", "§cUnable to process your request right now. Please try again.");
             messages.put("adminlog-empty", "§cNo admin logs found.");
             messages.put("adminlog-copy-hint", "Click to copy log entry");
