@@ -217,6 +217,8 @@ public class CommandRegistration {
 
     /** Puts an online player into their dead state after an admin kill (lives set to 0). */
     private static void applyAdminKill(MinecraftServer server, ServerPlayer target) {
+        org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-final-death");
+        org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(target);
         if (org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().isSendToLimboOnDeath()) {
             target.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
             org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToLimbo(target);
