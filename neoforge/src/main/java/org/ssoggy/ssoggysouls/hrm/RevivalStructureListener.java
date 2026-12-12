@@ -88,6 +88,11 @@ public class RevivalStructureListener {
         if (!isRitualStructure(world, placedPos)) {
             if (checkIncompleteStructure(world, placedPos)) {
                 serverPlayer.sendSystemMessage(Component.literal(MessageUtil.getRawString("revival-structure-incomplete")).withStyle(net.minecraft.ChatFormatting.RED));
+                java.util.List<String> missing = missingStructureParts(world, placedPos);
+                if (!missing.isEmpty()) {
+                    serverPlayer.sendSystemMessage(MessageUtil.get("revival-structure-missing",
+                            "parts", String.join("§7, §e", missing)));
+                }
                 world.playSound(null, placedPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 2f);
             }
             return;
@@ -292,6 +297,33 @@ public class RevivalStructureListener {
         if (!isFlower(world, hx + 1, my, hz - 1)) return false;
         if (!isFlower(world, hx - 1, my, hz + 1)) return false;
         return isFlower(world, hx + 1, my, hz + 1);
+    }
+
+    /** Human-readable names of the ritual parts that are missing at the given head position. */
+    private static java.util.List<String> missingStructureParts(Level world, BlockPos headPos) {
+        int hx = headPos.getX();
+        int hy = headPos.getY();
+        int hz = headPos.getZ();
+        java.util.List<String> missing = new java.util.ArrayList<>();
+
+        if (!isFence(world, hx, hy - 1, hz)) missing.add("fence under the head");
+        if (!isOre(world, hx, hy - 2, hz)) missing.add("ore block under the fence");
+
+        int by = hy - 2;
+        if (!isSoulSand(world, hx - 1, by, hz - 1) || !isSoulSand(world, hx + 1, by, hz - 1)
+                || !isSoulSand(world, hx - 1, by, hz + 1) || !isSoulSand(world, hx + 1, by, hz + 1)) {
+            missing.add("soul sand corners");
+        }
+        if (!isStair(world, hx, by, hz - 1) || !isStair(world, hx - 1, by, hz)
+                || !isStair(world, hx + 1, by, hz) || !isStair(world, hx, by, hz + 1)) {
+            missing.add("stair edges");
+        }
+        int my = hy - 1;
+        if (!isFlower(world, hx - 1, my, hz - 1) || !isFlower(world, hx + 1, my, hz - 1)
+                || !isFlower(world, hx - 1, my, hz + 1) || !isFlower(world, hx + 1, my, hz + 1)) {
+            missing.add("flowers on the corners");
+        }
+        return missing;
     }
 
     private static boolean checkIncompleteStructure(Level world, BlockPos headPos) {

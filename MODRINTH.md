@@ -30,6 +30,8 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Configurable item lore:** dropped heads, Revive Skull and Extra Life lore are message keys on all platforms.
 - **Perf & fixes:** username index on the players table; `/deathlist <player>` shows the name instead of a UUID.
 - **Join status reminder:** opt-in `main.join-status-message` shows returning players their lives/grace/dead status on every join, on all platforms.
+- **`/psadmin version`:** quick version/mode/database report on all platforms.
+- **Smarter ritual feedback:** an incomplete revival structure now lists the missing parts by name (`revival-structure-missing` message).
 
 ---
 

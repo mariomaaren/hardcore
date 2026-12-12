@@ -681,6 +681,7 @@ messages:
 
   # Sent when a player head is placed on an incomplete revival structure
   revival-structure-incomplete: "&cThe revival structure is incomplete! &7Ore block, fence on top, soul sand corners, stair edges, flowers, then the head."
+  revival-structure-missing: "&cMissing: &e%parts%"
 
   # Sent to admins when they use /psadmin revive <player>
   revive-admin-success: "&a%player% &7has been revived. &aLives: %lives%"

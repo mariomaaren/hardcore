@@ -247,8 +247,48 @@ public class RevivalStructureListener implements Listener {
         if (isInTagList(world, hx, hy - 1, hz, "fence-blocktag")
                 && isInTagList(world, hx, hy - 2, hz, "ore-blocktag")) {
             placer.sendMessage(MessageUtil.get("revival-structure-incomplete"));
+            java.util.List<String> missing = missingStructureParts(headBlock);
+            if (!missing.isEmpty()) {
+                placer.sendMessage(MessageUtil.get("revival-structure-missing",
+                        "parts", String.join("&7, &e", missing)));
+            }
             playErrorEffect(headBlock);
         }
+    }
+
+    /** Human-readable names of the ritual parts that are missing at the given head block. */
+    java.util.List<String> missingStructureParts(Block headBlock) {
+        int hx = headBlock.getX();
+        int hy = headBlock.getY();
+        int hz = headBlock.getZ();
+        World world = headBlock.getWorld();
+        java.util.List<String> missing = new java.util.ArrayList<>();
+
+        if (!isInTagList(world, hx, hy - 1, hz, "fence-blocktag")) missing.add("fence under the head");
+        if (!isInTagList(world, hx, hy - 2, hz, "ore-blocktag")) missing.add("ore block under the fence");
+
+        int by = hy - 2;
+        if (!isInTagList(world, hx - 1, by, hz - 1, "soul-sand-blocktag")
+                || !isInTagList(world, hx + 1, by, hz - 1, "soul-sand-blocktag")
+                || !isInTagList(world, hx - 1, by, hz + 1, "soul-sand-blocktag")
+                || !isInTagList(world, hx + 1, by, hz + 1, "soul-sand-blocktag")) {
+            missing.add("soul sand corners");
+        }
+        if (!isInTagList(world, hx, by, hz - 1, "stair-blocktag")
+                || !isInTagList(world, hx - 1, by, hz, "stair-blocktag")
+                || !isInTagList(world, hx + 1, by, hz, "stair-blocktag")
+                || !isInTagList(world, hx, by, hz + 1, "stair-blocktag")) {
+            missing.add("stair edges");
+        }
+
+        int my = hy - 1;
+        if (!isInTagList(world, hx - 1, my, hz - 1, "flower-blocktag")
+                || !isInTagList(world, hx + 1, my, hz - 1, "flower-blocktag")
+                || !isInTagList(world, hx - 1, my, hz + 1, "flower-blocktag")
+                || !isInTagList(world, hx + 1, my, hz + 1, "flower-blocktag")) {
+            missing.add("flowers on the corners");
+        }
+        return missing;
     }
 
     private static void sendError(Player player, String colorizedMessage) {

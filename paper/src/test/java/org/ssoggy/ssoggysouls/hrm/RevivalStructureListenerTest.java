@@ -111,4 +111,16 @@ class RevivalStructureListenerTest {
     void wrongStairIsNotRitual() {
         assertFalse(listener.isRitualStructure(headBlockWith(Map.of("10,63,9", Material.STONE))));
     }
+
+    @Test
+    void missingPartsListsWhatIsMissing() {
+        // Complete structure: nothing missing
+        assertTrue(listener.missingStructureParts(headBlockWith(Map.of())).isEmpty());
+        // One corner flower removed + stairs replaced with stone
+        java.util.List<String> missing = listener.missingStructureParts(
+                headBlockWith(Map.of("9,64,9", Material.AIR, "10,63,9", Material.STONE)));
+        assertTrue(missing.contains("flowers on the corners"), missing.toString());
+        assertTrue(missing.contains("stair edges"), missing.toString());
+        assertFalse(missing.contains("soul sand corners"), missing.toString());
+    }
 }
