@@ -101,7 +101,18 @@ class MessageKeyParityTest {
     @Test
     void sharedUxKeysExistOnAllPlatforms() throws Exception {
         String[] sharedKeys = {"limbo-reminder", "title-life-lost", "title-last-life",
-                "title-final-death", "title-revived", "revival-structure-incomplete"};
+                "title-final-death", "title-revived", "revival-structure-incomplete",
+                "revival-structure-missing", "first-join-welcome",
+                "admin-info-online", "admin-info-offline",
+                "admin-info-grace", "admin-info-first-join", "admin-grace-remaining",
+                "admin-grace-disabled", "admin-grace-expired", "admin-version",
+                "deathlist-header", "deathlist-header-target", "deathlist-empty",
+                "head-lore-fallen", "head-lore-place", "head-lore-revive",
+                "skull-item-lore-desc", "skull-item-lore-use", "extralife-lore-use",
+                "extralife-lore-consumed", "skull-menu-title", "skull-menu-status",
+                "skull-menu-died", "skull-menu-click",
+                "trust-usage", "trust-self", "ghostmode-updated", "head-placed-down",
+                "update-available", "update-download"};
 
         Path paper = moduleDir("paper");
         YamlConfiguration cfg = new YamlConfiguration();
