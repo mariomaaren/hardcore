@@ -61,13 +61,17 @@ public class BlockEvents implements Listener {
                 Player destroyed = skullOwner.getPlayer();
                 RPStatic.DEAD_LOCATIONS.remove(uuid); // Track ghost location by DEAD_HOLDERS (carried head)
                 RPStatic.DEAD_HOLDERS.put(uuid, destroyer.getUniqueId());
+                // YAML file write: keep it off the main thread (block event)
                 String table = uuid.toString();
-                RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHPOS);
-                RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHTIME);
-                RPStatic.DEAD_STORAGE.setValue(table, KEY_DEATHHOLDER, destroyer.getUniqueId().toString());
-                // Always flush so the deathpos/deathtime removals persist even when the
-                // holder value was unchanged.
-                RPStatic.DEAD_STORAGE.saveConfig();
+                String holderId = destroyer.getUniqueId().toString();
+                Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+                    RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHPOS);
+                    RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHTIME);
+                    RPStatic.DEAD_STORAGE.setValue(table, KEY_DEATHHOLDER, holderId);
+                    // Always flush so the deathpos/deathtime removals persist even when the
+                    // holder value was unchanged.
+                    RPStatic.DEAD_STORAGE.saveConfig();
+                });
 
                 world.spawnParticle(Particle.SOUL, event.getBlock().getLocation().add(0.5, 1 , 0.5), 1, 0, 0, 0, 0.01);
 
@@ -114,20 +118,28 @@ public class BlockEvents implements Listener {
                 if (!ownerPlayer.isOnline() || GAMEMODESENUM.getPlayerGameMode(ownerPlayer) != GAMEMODESENUM.GHOSTMODE) {
                     RPStatic.DEAD_LOCATIONS.remove(uuid);
                     RPStatic.DEAD_HOLDERS.remove(uuid);
-                    RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHHOLDER);
-                    RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHPOS);
-                    RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHTIME);
-                    RPStatic.DEAD_STORAGE.saveConfig();
+                    // YAML file write: keep it off the main thread
+                    Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+                        RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHHOLDER);
+                        RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHPOS);
+                        RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHTIME);
+                        RPStatic.DEAD_STORAGE.saveConfig();
+                    });
                     return;
                 }
 
-                RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHHOLDER);
                 RPStatic.DEAD_HOLDERS.remove(uuid);
                 RPStatic.DEAD_LOCATIONS.put(uuid, Pair.of(location, now));
-                RPStatic.DEAD_STORAGE.setValue(uuidString, KEY_DEATHPOS,
-                        location.getBlockX() + "$" + location.getBlockY() + "$" + location.getBlockZ() + "$" + world.getName());
-                RPStatic.DEAD_STORAGE.setValue(uuidString, KEY_DEATHTIME, now.toString());
-                RPStatic.DEAD_STORAGE.saveConfig();
+                // YAML file write: keep it off the main thread
+                String deathPosValue = location.getBlockX() + "$" + location.getBlockY() + "$"
+                        + location.getBlockZ() + "$" + world.getName();
+                String deathTimeValue = now.toString();
+                Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+                    RPStatic.DEAD_STORAGE.removeValue(uuidString, KEY_DEATHHOLDER);
+                    RPStatic.DEAD_STORAGE.setValue(uuidString, KEY_DEATHPOS, deathPosValue);
+                    RPStatic.DEAD_STORAGE.setValue(uuidString, KEY_DEATHTIME, deathTimeValue);
+                    RPStatic.DEAD_STORAGE.saveConfig();
+                });
             }, 1L);
 
         }

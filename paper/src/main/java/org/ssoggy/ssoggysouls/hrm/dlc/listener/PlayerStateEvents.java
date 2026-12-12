@@ -98,13 +98,18 @@ public class PlayerStateEvents implements Listener {
         Instant now = Instant.now();
         UUID uuid = player.getUniqueId();
         RPStatic.DEAD_LOCATIONS.put(uuid, Pair.of(deathPos, now));
-        boolean changed = RPStatic.DEAD_STORAGE.setValueIfChanged(uuid.toString(), KEY_DEATHPOS,
-                deathPos.getBlockX() + "$" + deathPos.getBlockY() + "$" + deathPos.getBlockZ() + "$"
-                        + deathPos.getWorld().getName());
-        changed |= RPStatic.DEAD_STORAGE.setValueIfChanged(uuid.toString(), KEY_DEATHTIME, now.toString());
-        if (changed) {
-            RPStatic.DEAD_STORAGE.saveConfig();
-        }
+        // Persist off the main thread: this is a YAML file write during the death event
+        final String uuidStr = uuid.toString();
+        final String deathPosValue = deathPos.getBlockX() + "$" + deathPos.getBlockY() + "$" + deathPos.getBlockZ() + "$"
+                + deathPos.getWorld().getName();
+        final String deathTimeValue = now.toString();
+        Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+            boolean changed = RPStatic.DEAD_STORAGE.setValueIfChanged(uuidStr, KEY_DEATHPOS, deathPosValue);
+            changed |= RPStatic.DEAD_STORAGE.setValueIfChanged(uuidStr, KEY_DEATHTIME, deathTimeValue);
+            if (changed) {
+                RPStatic.DEAD_STORAGE.saveConfig();
+            }
+        });
 
         RPStats stats = new RPStats(uuid);
         stats.incrementStat(STATSENUM.DEATHS, 1);
@@ -203,16 +208,19 @@ public class PlayerStateEvents implements Listener {
             GAMEMODESENUM.setPlayerGameMode(player, GAMEMODESENUM.SURVIVAL);
             RPStatic.DEAD_LOCATIONS.remove(uuid);
             RPStatic.DEAD_HOLDERS.remove(uuid);
+            // YAML file write: keep it off the main thread
             String uuidStr = uuid.toString();
-            boolean c1 = RPStatic.DEAD_STORAGE.hasValue(uuidStr, KEY_DEATHPOS);
-            boolean c2 = RPStatic.DEAD_STORAGE.hasValue(uuidStr, KEY_DEATHTIME);
-            boolean c3 = RPStatic.DEAD_STORAGE.hasValue(uuidStr, KEY_DEATHHOLDER);
-            if (c1 || c2 || c3) {
-                RPStatic.DEAD_STORAGE.removeValue(uuidStr, KEY_DEATHPOS);
-                RPStatic.DEAD_STORAGE.removeValue(uuidStr, KEY_DEATHTIME);
-                RPStatic.DEAD_STORAGE.removeValue(uuidStr, KEY_DEATHHOLDER);
-                RPStatic.DEAD_STORAGE.saveConfig();
-            }
+            Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+                boolean c1 = RPStatic.DEAD_STORAGE.hasValue(uuidStr, KEY_DEATHPOS);
+                boolean c2 = RPStatic.DEAD_STORAGE.hasValue(uuidStr, KEY_DEATHTIME);
+                boolean c3 = RPStatic.DEAD_STORAGE.hasValue(uuidStr, KEY_DEATHHOLDER);
+                if (c1 || c2 || c3) {
+                    RPStatic.DEAD_STORAGE.removeValue(uuidStr, KEY_DEATHPOS);
+                    RPStatic.DEAD_STORAGE.removeValue(uuidStr, KEY_DEATHTIME);
+                    RPStatic.DEAD_STORAGE.removeValue(uuidStr, KEY_DEATHHOLDER);
+                    RPStatic.DEAD_STORAGE.saveConfig();
+                }
+            });
         });
     }
 }

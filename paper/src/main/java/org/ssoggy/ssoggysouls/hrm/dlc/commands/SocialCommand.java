@@ -99,7 +99,9 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                 SocialContext ctx = new SocialContext(cmdSender, output, social, player, targetPlayer, playerUUID, targetPlayerUUID);
 
                 if (tryRelationship(ctx, args)) {
-                    social.saveChanges();
+                    // YAML file write: keep it off the main thread
+                    org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                            .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, social::saveChanges);
                 } else {
                     showTrustList(output, social, targetPlayerUUID);
                 }
@@ -153,7 +155,8 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                     break;
             }
             if (changed) {
-                ctx.social.saveChanges();
+                org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                        .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, ctx.social::saveChanges);
             }
             return true;
         } catch (IllegalArgumentException ignore) {
