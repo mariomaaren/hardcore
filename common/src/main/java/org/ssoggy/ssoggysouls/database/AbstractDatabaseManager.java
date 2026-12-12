@@ -460,7 +460,24 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
             ps.executeUpdate();
             ensureLastSeenColumn(conn);
             ensureGraceUntilColumn(conn);
+            ensureUsernameIndex(conn, safeTableName);
             plugin.debug("Table '" + tableName + "' verified/created.");
+        }
+    }
+
+    /**
+     * Indexes the username column so name lookups (/pstatus <name>, /revive <name>, admin
+     * commands) don't full-scan the players table. Best-effort: "already exists" errors
+     * (e.g. MySQL lacks CREATE INDEX IF NOT EXISTS) are ignored.
+     */
+    private void ensureUsernameIndex(Connection conn, String safeTableName) {
+        String indexSql = "CREATE INDEX IF NOT EXISTS idx_" + safeTableName + "_username ON " + safeTableName + "(username)";
+        try (PreparedStatement ps = SqlSafety.prepareStatement(conn, indexSql)) {
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (e.getMessage() == null || !e.getMessage().toLowerCase().contains("already exists")) {
+                plugin.debug("Could not create username index (continuing without it): " + e.getMessage());
+            }
         }
     }
 
