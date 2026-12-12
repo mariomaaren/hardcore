@@ -9,6 +9,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
+import org.ssoggy.ssoggysouls.util.UpdateChecker;
 import org.ssoggy.ssoggysouls.hrm.HeadDropListener;
 import org.ssoggy.ssoggysouls.hrm.dlc.util.GhostState;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcDeaths;
@@ -63,6 +64,7 @@ public class ServerLifecycleListener {
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();
+        UpdateChecker.notifyPlayerIfUpdateAvailable(player);
         UUID uuid = player.getUUID();
         String name = player.getScoreboardName();
         MinecraftServer server = player.level().getServer();

@@ -99,6 +99,9 @@ public class SSoggySoulsMod implements ModInitializer, PluginContext {
             // Intentional fire-and-forget: run a one-time startup update check; no retained instance needed.
             new UpdateChecker().checkForUpdates();
         }
+        // In-game update notice for OPs on join (console banner is easy to miss)
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                UpdateChecker.notifyPlayerIfUpdateAvailable(handler.getPlayer()));
         LOGGER.info("SSoggySouls Fabric loaded successfully!");
     }
 

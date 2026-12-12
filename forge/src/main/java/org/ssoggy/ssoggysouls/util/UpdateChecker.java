@@ -23,7 +23,9 @@ public class UpdateChecker {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
 
-    private final String currentVersion;
+    private static String currentVersion;
+    // Set when a newer release exists; read by the in-game join notification
+    private static volatile String pendingUpdateVersion;
 
     public UpdateChecker() {
         this.currentVersion = ModList.getModContainerById(SSoggySoulsMod.MODID)
@@ -103,7 +105,25 @@ public class UpdateChecker {
         }
     }
 
+    /**  the newer version found on the last check, or null if up to date */
+    public static String getPendingUpdateVersion() {
+        return pendingUpdateVersion;
+    }
+
+    /**
+     * In-game update notice for OPs (the console banner is easy to miss on a busy server).
+     */
+    public static void notifyPlayerIfUpdateAvailable(net.minecraft.server.level.ServerPlayer player) {
+        String latest = pendingUpdateVersion;
+        if (latest == null || !player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return;
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§e§lSSoggySouls update available: §av" + latest + " §7(current: §f" + currentVersion + "§7)"));
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7Download: §b§nhttps://modrinth.com/project/Pb03qu6T"));
+    }
+
     private void showUpdateNotification(String latestVersion) {
+        pendingUpdateVersion = latestVersion;
         if (SSoggySoulsMod.LOGGER.isInfoEnabled()) {
             SSoggySoulsMod.LOGGER.info("");
             SSoggySoulsMod.LOGGER.info(BORDER_TOP);
