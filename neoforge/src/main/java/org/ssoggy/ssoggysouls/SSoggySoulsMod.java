@@ -32,6 +32,8 @@ import org.ssoggy.ssoggysouls.util.SchedulerManager;
 
 @Mod(SSoggySoulsMod.MODID)
 public class SSoggySoulsMod implements PluginContext {
+    // Holds the periodic update-check scheduler so it is not garbage-collected
+    private static java.util.concurrent.ScheduledExecutorService updateCheckerExecutor;
 
     public static final String MODID = "ssoggysouls";
     public static final Logger LOGGER = LogUtils.getLogger();
@@ -100,7 +102,15 @@ public class SSoggySoulsMod implements PluginContext {
         }
 
         if (ConfigManager.getConfig().isCheckForUpdates()) {
-            new UpdateChecker().checkForUpdates();
+            // Startup check + re-check every 6h so long-running servers learn about new
+            // releases without a restart. Daemon thread dies with the JVM.
+            updateCheckerExecutor = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "SSoggySouls-UpdateChecker");
+                t.setDaemon(true);
+                return t;
+            });
+            updateCheckerExecutor.scheduleAtFixedRate(() -> new UpdateChecker().checkForUpdates(),
+                    0L, 6L, java.util.concurrent.TimeUnit.HOURS);
         }
     }
 

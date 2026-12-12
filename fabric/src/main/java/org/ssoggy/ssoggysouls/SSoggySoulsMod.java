@@ -34,6 +34,8 @@ import org.ssoggy.ssoggysouls.util.UpdateChecker;
  * It initializes on both dedicated servers and singleplayer (integrated server).
  */
 public class SSoggySoulsMod implements ModInitializer, PluginContext {
+    // Holds the periodic update-check scheduler so it is not garbage-collected
+    private static java.util.concurrent.ScheduledExecutorService updateCheckerExecutor;
 
     public static final String MOD_ID = "ssoggysouls";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -96,8 +98,15 @@ public class SSoggySoulsMod implements ModInitializer, PluginContext {
         }
 
         if (ConfigManager.getConfig().isCheckForUpdates()) {
-            // Intentional fire-and-forget: run a one-time startup update check; no retained instance needed.
-            new UpdateChecker().checkForUpdates();
+            // Startup check + re-check every 6h so long-running servers learn about new
+            // releases without a restart. Daemon thread dies with the JVM.
+            updateCheckerExecutor = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "SSoggySouls-UpdateChecker");
+                t.setDaemon(true);
+                return t;
+            });
+            updateCheckerExecutor.scheduleAtFixedRate(() -> new UpdateChecker().checkForUpdates(),
+                    0L, 6L, java.util.concurrent.TimeUnit.HOURS);
         }
         // In-game update notice for OPs on join (console banner is easy to miss)
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->

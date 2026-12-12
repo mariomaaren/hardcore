@@ -839,7 +839,7 @@ ______________________________________________________________________
 ## Advanced Options
 
 ```yaml
-check-for-updates: true          # Check for new versions (GitHub releases); OPs also get an in-game notice on join
+check-for-updates: true          # Check for new versions (GitHub releases) at startup and every 6h; OPs also get an in-game notice on join
 
 hardcore-hearts: true            # Display hardcore hearts cosmetically
 

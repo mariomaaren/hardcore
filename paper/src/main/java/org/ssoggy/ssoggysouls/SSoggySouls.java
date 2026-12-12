@@ -152,6 +152,10 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         if (getConfig().getBoolean("check-for-updates", true)) {
             updateChecker = new UpdateChecker(this);
             updateChecker.checkForUpdates();
+            // Re-check every 6h so long-running servers learn about new releases without a restart
+            long intervalTicks = 6L * 60L * 60L * 20L;
+            getServer().getScheduler().runTaskTimerAsynchronously(
+                    this, updateChecker::checkForUpdates, intervalTicks, intervalTicks);
         }
     }
 
