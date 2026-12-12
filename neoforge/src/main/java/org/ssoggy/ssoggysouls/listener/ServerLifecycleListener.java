@@ -194,7 +194,15 @@ public class ServerLifecycleListener {
         }
 
         int remaining = 0;
+        boolean inReviveCooldown = data != null && isInReviveCooldown(uuid);
+        if (inReviveCooldown) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(uuid);
+                if (p != null) p.sendSystemMessage(MessageUtil.get("death-cooldown"));
+            });
+        }
         if (data == null
+                || inReviveCooldown
                 || data.isInGracePeriod(ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod()))) {
             data = null;
         } else {
@@ -308,4 +316,24 @@ public class ServerLifecycleListener {
                     net.minecraft.world.effect.MobEffects.DARKNESS, GHOST_MODE_DARKNESS_DURATION_TICKS, 0, false, false));
         }
     }
+    // Post-revive protection: deaths within reviveCooldownSeconds of a revive cost no life
+    private static final java.util.Map<UUID, Long> REVIVE_COOLDOWNS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void grantReviveCooldown(UUID uuid) {
+        int seconds = ConfigManager.getConfig().getReviveCooldownSeconds();
+        if (seconds > 0) {
+            REVIVE_COOLDOWNS.put(uuid, System.currentTimeMillis() + seconds * 1000L);
+        }
+    }
+
+    public static boolean isInReviveCooldown(UUID uuid) {
+        Long until = REVIVE_COOLDOWNS.get(uuid);
+        if (until == null) return false;
+        if (System.currentTimeMillis() >= until) {
+            REVIVE_COOLDOWNS.remove(uuid);
+            return false;
+        }
+        return true;
+    }
+
 }

@@ -503,6 +503,7 @@ public class CommandRegistration {
                 MainServerListener.setGhostModeAttributes(targetPlayer, false);
                 targetPlayer.sendSystemMessage(MessageUtil.get("revive-success"));
             }
+            MainServerListener.grantReviveCooldown(targetData.getUuid());
         });
     }
 

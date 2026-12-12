@@ -192,6 +192,7 @@ public class ConfigManager {
             messages.put("limbo-welcome-visitor", "§eWelcome to Limbo as a visitor!");
             messages.put("limbo-welcome-dead", "§cWelcome to Limbo. You are dead!");
             messages.put("limbo-cannot-leave", "§cYou are trapped in Limbo. Only revival can free you.");
+            messages.put("death-cooldown", "§aRevive protection active! §7No life lost.");
             messages.put("limbo-visit-going", "§7Traveling to Limbo...");
             messages.put("limbo-visit-already-dead", "§cYou are already dead! You'll be sent to Limbo automatically.");
             messages.put("limbo-visit-single-server", "§cThis server has no Limbo to visit (single-server mode).");

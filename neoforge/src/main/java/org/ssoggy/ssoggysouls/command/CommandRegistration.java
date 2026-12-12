@@ -180,6 +180,7 @@ public class CommandRegistration {
                 targetPlayer.setGameMode(GameType.SURVIVAL);
                 ServerLifecycleListener.setGhostModeAttributes(targetPlayer, false);
                 targetPlayer.sendSystemMessage(MessageUtil.get("revive-success"));
+            ServerLifecycleListener.grantReviveCooldown(targetData.getUuid());
             }
         });
     }
