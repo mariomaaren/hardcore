@@ -72,8 +72,14 @@ public class CommandRegistration {
                     PlayerData data = db.getPlayer(player.getUUID());
                     source.getServer().execute(() -> {
                         if (data != null) {
+                            long graceMillis = org.ssoggy.ssoggysouls.util.ConfigManager.parseGracePeriod(
+                                    org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getGracePeriod());
                             if (data.isDead()) {
                                 source.sendSuccess(() -> MessageUtil.get("status-self-dead"), false);
+                            } else if (data.isInGracePeriod(graceMillis)) {
+                                source.sendSuccess(() -> MessageUtil.get("status-self-grace",
+                                        LIVES, data.getLives(),
+                                        "time_remaining", data.getGraceTimeRemaining(graceMillis)), false);
                             } else {
                                 source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives()), false);
                             }
@@ -99,6 +105,8 @@ public class CommandRegistration {
                             return;
                         }
 
+                        long graceMillis = org.ssoggy.ssoggysouls.util.ConfigManager.parseGracePeriod(
+                                org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().getGracePeriod());
                         if (data.isDead()) {
                             source.getServer().execute(() ->
                                 source.sendSuccess(() -> MessageUtil.get("status-other-dead",
@@ -106,6 +114,12 @@ public class CommandRegistration {
                                         "time", data.getLastDeath() > 0
                                                 ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
                                                 : MessageUtil.getRawString("admin-info-never")), false));
+                        } else if (data.isInGracePeriod(graceMillis)) {
+                            source.getServer().execute(() ->
+                                source.sendSuccess(() -> MessageUtil.get("status-other-grace",
+                                        PLAYER, data.getUsername(),
+                                        LIVES, data.getLives(),
+                                        "time_remaining", data.getGraceTimeRemaining(graceMillis)), false));
                         } else {
                             source.getServer().execute(() ->
                                 source.sendSuccess(() -> MessageUtil.get("status-other-alive",

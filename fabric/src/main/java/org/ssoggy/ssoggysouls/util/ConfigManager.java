@@ -287,6 +287,8 @@ public class ConfigManager {
             messages.put("status-not-found", "§cPlayer §e%player% §cnot found.");
             messages.put("status-other-dead", "§e%player% §cis dead §8(died %time%)§7. §8(/revive %player%)");
             messages.put("status-self-dead", "§cYou are currently dead. §7Ask an admin to §e/revive §7you.");
+            messages.put("status-self-grace", "§7You have §e%lives% §7lives. §bGrace period: §e%time_remaining%§b remaining.");
+            messages.put("status-other-grace", "§e%player% §7has §e%lives% §7lives. §bGrace period: §e%time_remaining%§b remaining.");
             messages.put("status-other-alive", "§e%player% §7has §e%lives% §7lives.");
             messages.put("revive-not-found", "§cPlayer §e%player% §cnot found.");
             messages.put("revive-already-alive", "§e%player% §cis already alive.");
