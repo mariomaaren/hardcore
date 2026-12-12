@@ -143,15 +143,15 @@ Set a player's life count to a specific value.
 
 # Give a player 5 lives
 
-/psadmin lives YourUsername 5
+/psadmin lives set YourUsername 5
 
 # Set player to 1 life
 
-/psadmin lives NewPlayer 1
+/psadmin lives set NewPlayer 1
 
 # Reset to 0 lives (final death: spectator or Limbo, per main.death-mode)
 
-/psadmin lives TestPlayer 0
+/psadmin lives set TestPlayer 0
 
 ```
 
@@ -575,15 +575,15 @@ Output: NewPlayer has 2 lives. Grace period: 23h 45m remaining.
 
 # Give a player extra lives
 
-/psadmin lives Player 5
+/psadmin lives set Player 5
 
 # Give max lives
 
-/psadmin lives Player 5
+/psadmin lives set Player 5
 
 # Set to 1 life (critical)
 
-/psadmin lives Player 1
+/psadmin lives set Player 1
 
 # Emergency: set to 0 (final death, per main.death-mode)
 
@@ -597,15 +597,15 @@ Output: NewPlayer has 2 lives. Grace period: 23h 45m remaining.
 
 # Set 48-hour grace for new player
 
-/psadmin grace NewPlayer 48
+/psadmin grace set NewPlayer 48h
 
 # Extended grace (72 hours = 3 days)
 
-/psadmin grace LongGrace 72
+/psadmin grace set LongGrace 72h
 
 # Remove grace period
 
-/psadmin grace Player 0
+/psadmin grace remove Player
 
 # Check remaining grace
 
@@ -762,7 +762,7 @@ Monitor new players' grace periods:
 
 # Extend grace if needed
 
-/psadmin grace NewPlayer 48
+/psadmin grace set NewPlayer 48h
 
 ```
 

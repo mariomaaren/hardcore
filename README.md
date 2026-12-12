@@ -189,7 +189,7 @@ New players get some time to learn before deaths start counting.
 - Only counts when online (pauses when offline)
 - Deaths during grace don't cost lives
 - Shows remaining time in messages
-- Admins can set custom grace with `/psadmin grace <player> <hours>`
+- Admins can set custom grace with `/psadmin grace set <player> <time>` (e.g. `24h`, `1h30m`); if the player already has an active grace period you'll be asked to overwrite, stack, or cancel via `/psadmin confirm`
 
 **Formats:**
 
@@ -597,10 +597,10 @@ Variables you can use:
 /psadmin revive YourUsername
 
 # Give a player extra lives
-/psadmin lives YourUsername 5
+/psadmin lives set YourUsername 5
 
 # Set a 48-hour grace period
-/psadmin grace NewPlayer 48
+/psadmin grace set NewPlayer 48h
 
 # Force-kill a player for testing
 /psadmin kill TestPlayer
@@ -692,7 +692,7 @@ This security check can be disabled with `limbo-op-security-check: false` in con
 
 - Check grace period is configured: `grace-period: "24h"` (not `"0"`)
 - Grace period counts only online time - verify with `/pstatus <player>`
-- If player joined before enabling grace, use `/psadmin grace <player> <hours>` to set manually
+- If player joined before enabling grace, use `/psadmin grace set <player> <time>` to set manually
 
 ### Admin commands not working on Limbo server
 

@@ -366,9 +366,9 @@ ______________________________________________________________________
 # From server console
 
 psadmin revive PlayerName
-psadmin lives PlayerName 5
+psadmin lives set PlayerName 5
 psadmin info PlayerName
-psadmin grace PlayerName 48
+psadmin grace set PlayerName 48h
 
 ```
 
@@ -559,7 +559,7 @@ ______________________________________________________________________
 - [ ] If player joined before grace was enabled, manually set:
 
   ```bash
-  /psadmin grace PlayerName 48
+  /psadmin grace set PlayerName 48h
 
 ```
 
