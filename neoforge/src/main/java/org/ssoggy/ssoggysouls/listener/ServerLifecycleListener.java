@@ -214,12 +214,21 @@ public class ServerLifecycleListener {
         if (data == null || inReviveCooldown || inGrace) {
             data = null;
         } else {
-            remaining = data.decrementLife();
-            db.savePlayer(data);
-            new DlcStats(uuid).incrementStat(DlcStat.DEATHS, 1);
-            if (killer != null) {
-                DlcNames.cache(killer.getUUID(), killer.getScoreboardName());
-                new DlcStats(killer.getUUID()).incrementStat(DlcStat.KILLS, 1);
+            // Atomic guarded decrement: a concurrent revive (from Limbo) wins over this
+            // death instead of a full-row save clobbering it.
+            long deathTime = System.currentTimeMillis();
+            remaining = db.decrementLifeIfAlive(uuid, deathTime);
+            if (remaining < 0) {
+                data = null; // already dead or revived concurrently: no life lost
+            } else {
+                data.setLives(remaining);
+                data.setDead(remaining <= 0);
+                data.setLastDeath(deathTime);
+                new DlcStats(uuid).incrementStat(DlcStat.DEATHS, 1);
+                if (killer != null) {
+                    DlcNames.cache(killer.getUUID(), killer.getScoreboardName());
+                    new DlcStats(killer.getUUID()).incrementStat(DlcStat.KILLS, 1);
+                }
             }
         }
 

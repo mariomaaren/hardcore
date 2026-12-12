@@ -58,8 +58,10 @@ public class RPStatic {
         RPStatic.PLUGIN_HMODE = plugin.getServer().isHardcore();
 
         RPStatic.DEAD_STORAGE = new RPStorage(plugin, "deaths.yml");
-        RPStatic.DEAD_HOLDERS = new HashMap<>();
-        RPStatic.DEAD_LOCATIONS = new HashMap<>();
+        // Concurrent: revive/social commands touch these from async tasks while
+        // block events touch them on the main thread
+        RPStatic.DEAD_HOLDERS = new java.util.concurrent.ConcurrentHashMap<>();
+        RPStatic.DEAD_LOCATIONS = new java.util.concurrent.ConcurrentHashMap<>();
         loadPersistedDeaths();
 
         RPStatic.BLOCK_TAGS = new HashMap<>();

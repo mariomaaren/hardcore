@@ -367,6 +367,41 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
     }
 
     @Override
+    public int decrementLifeIfAlive(UUID uuid, long deathTimeMs) {
+        // Single conditional UPDATE. In SET, column references use the pre-update row
+        // values in both SQLite and MySQL, so is_dead is computed from the old lives count.
+        String sql = UPDATE + tableName
+                + " SET lives = MAX(lives - 1, 0), is_dead = (lives - 1 <= 0), last_death = ?"
+                + " WHERE uuid = ? AND is_dead = FALSE";
+        try (Connection conn = getDataSource().getConnection();
+                PreparedStatement ps = SqlSafety.prepareStatement(conn, sql)) {
+            ps.setLong(1, deathTimeMs);
+            ps.setString(2, uuid.toString());
+            if (ps.executeUpdate() == 0) {
+                return -1; // no row, or already dead/revived concurrently
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, e, () -> "Failed to decrement life for " + uuid);
+            return -1;
+        }
+        String select = "SELECT lives FROM " + tableName + " WHERE uuid = ?";
+        try (Connection conn = getDataSource().getConnection();
+                PreparedStatement ps = SqlSafety.prepareStatement(conn, select)) {
+            ps.setString(1, uuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    int lives = rs.getInt(1);
+                    deathStatusCache.put(uuid, lives <= 0);
+                    return lives;
+                }
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, e, () -> "Failed to read lives after decrement for " + uuid);
+        }
+        return -1;
+    }
+
+    @Override
     public void invalidateDeathStatusCache(UUID uuid) {
         deathStatusCache.remove(uuid);
     }

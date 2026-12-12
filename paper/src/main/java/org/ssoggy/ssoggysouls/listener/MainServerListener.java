@@ -50,7 +50,7 @@ public class MainServerListener implements Listener {
     private final Set<UUID> deathResultPending = ConcurrentHashMap.newKeySet();
     // Players who clicked respawn before their death outcome was known
     private final Set<UUID> respawnedBeforeResult = ConcurrentHashMap.newKeySet();
-    private final Map<UUID, BukkitTask> hybridPendingTransfers = new HashMap<>();
+    private final Map<UUID, BukkitTask> hybridPendingTransfers = new ConcurrentHashMap<>();
     private final Map<UUID, Long> reviveCooldowns = new ConcurrentHashMap<>();
 
     public MainServerListener(SSoggySouls plugin, MainReviveCheckTask mainReviveCheckTask) {
@@ -380,9 +380,20 @@ public class MainServerListener implements Listener {
             return;
         }
 
-        int remainingLives = data.decrementLife();
-        db.savePlayer(data);
-        
+        // Atomic guarded decrement: if the player was revived concurrently (e.g. from the
+        // Limbo server), the revive wins and this death must not clobber it with a full-row save.
+        long deathTime = System.currentTimeMillis();
+        int remainingLives = db.decrementLifeIfAlive(uuid, deathTime);
+        if (remainingLives < 0) {
+            plugin.debug(player.getName() + " death ignored (already dead or revived concurrently)");
+            applyDeathOutcome(player, uuid, false);
+            restoreIfAccidentalSpectator(player, uuid);
+            return;
+        }
+        data.setLives(remainingLives);
+        data.setDead(remainingLives <= 0);
+        data.setLastDeath(deathTime);
+
         if (plugin.isDebugMode()) {
             plugin.debug(player.getName() + " died. Lives remaining: " + remainingLives
                     + ", isDead: " + data.isDead());
