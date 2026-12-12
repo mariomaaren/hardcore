@@ -43,7 +43,7 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
         if (args.length == 0 && !(cmdSender instanceof Player)) {
             RPCommandOutput usage = new RPCommandOutput();
             usage.success = COMMANDOUTPUTENUM.FALSE;
-            usage.message = "Usage: /ghostmode <player>";
+            usage.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ghostmode-usage");
             cmdSender.sendRichMessage(usage.toString());
             return true;
         }
@@ -57,9 +57,8 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
             Bukkit.getScheduler().runTask(RPStatic.CLIENT, () -> {
                 if (playerArg.getPlayer() instanceof Player onlinePlayer) {
                     result.success = COMMANDOUTPUTENUM.TRUE;
-                    result.message = "Updated "
-                            + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(onlinePlayer.getName())
-                            + " gamemode to GhostMode!";
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ghostmode-updated",
+                            "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(onlinePlayer.getName()));
                     GAMEMODESENUM.setPlayerGameMode(onlinePlayer, GAMEMODESENUM.GHOSTMODE);
                 }
 

@@ -44,7 +44,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
 
     public void executeFail(CommandSender cmdSender, RPCommandOutput cmdOutput) {
         cmdOutput.success = COMMANDOUTPUTENUM.FALSE;
-        cmdOutput.message = "Please use <click:suggest_command:'/trust '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/trust \\<action\\> [player]</gray></hover></click>";
+        cmdOutput.message = MessageUtil.getRaw("trust-usage");
         cmdSender.sendRichMessage(cmdOutput.toString());
     }
 
@@ -174,19 +174,19 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                              SOCIALENUM currentRelation, SOCIALENUM theirRelation) {
         if (ctx.playerUUID.equals(ctx.targetPlayerUUID)) {
             ctx.output.success = COMMANDOUTPUTENUM.FALSE;
-            ctx.output.message = "You cannot target yourself";
+            ctx.output.message = MessageUtil.getRaw("trust-self");
             return false;
         }
         boolean changed = false;
         if (currentRelation == SOCIALENUM.BLOCKED) {
             ctx.output.success = COMMANDOUTPUTENUM.INFO;
-            ctx.output.message = "You already blocked " + targetName(ctx.targetPlayer); // easter egg: You tryna double-block this dude?
+            ctx.output.message = MessageUtil.getRaw("trust-already-blocked", "player", targetName(ctx.targetPlayer)); // easter egg: You tryna double-block this dude?
         } else {
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.BLOCKED);
             if (theirRelation.isTrustworthy()) {
                 changed |= targetSocial.setRelationTo(ctx.playerUUID, SOCIALENUM.UNTRUSTED);
             } // Unbind both players
-            ctx.output.message = "You have blocked " + targetName(ctx.targetPlayer);
+            ctx.output.message = MessageUtil.getRaw("trust-blocked", "player", targetName(ctx.targetPlayer));
         }
         return changed;
     }
@@ -197,13 +197,13 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         boolean changed = false;
         if (currentRelation == SOCIALENUM.UNTRUSTED) {
             output.success = COMMANDOUTPUTENUM.INFO;
-            output.message = "You have no relations with " + targetName(targetPlayer);
+            output.message = MessageUtil.getRaw("trust-none", "player", targetName(targetPlayer));
         } else {
             changed |= social.setRelationTo(targetPlayerUUID, null); // Ensures that you don't get stray "Untrusted" values (saves memory)
             if (theirRelation == SOCIALENUM.FRIENDS) {
                 changed |= targetSocial.setRelationTo(playerUUID, SOCIALENUM.TRUSTED);
             }
-            output.message = "You no longer trust " + targetName(targetPlayer);
+            output.message = MessageUtil.getRaw("trust-revoked", "player", targetName(targetPlayer));
         }
         return changed;
     }
@@ -212,38 +212,38 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                              SOCIALENUM currentRelation, SOCIALENUM theirRelation) {
         if (ctx.playerUUID.equals(ctx.targetPlayerUUID)) {
             ctx.output.success = COMMANDOUTPUTENUM.FALSE;
-            ctx.output.message = "You cannot target yourself";
+            ctx.output.message = MessageUtil.getRaw("trust-self");
             return false;
         }
 
         boolean changed = false;
         if (currentRelation.isTrustworthy()) { // Already Trusted
             ctx.output.success = COMMANDOUTPUTENUM.INFO;
-            ctx.output.message = "You have already entrusted " + targetName(ctx.targetPlayer);
+            ctx.output.message = MessageUtil.getRaw("trust-already", "player", targetName(ctx.targetPlayer));
         } else if (theirRelation == SOCIALENUM.BLOCKED) { // They Blocked you
             ctx.output.success = COMMANDOUTPUTENUM.FALSE;
-            ctx.output.message = "Player has you blocked.";
+            ctx.output.message = MessageUtil.getRaw("trust-blocked-you");
         } else if (theirRelation == SOCIALENUM.TRUSTED) { // Make Players Allies
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.FRIENDS);
             changed |= targetSocial.setRelationTo(ctx.playerUUID, SOCIALENUM.FRIENDS);
-            ctx.output.message = "You are now friends with " + targetName(ctx.targetPlayer);
+            ctx.output.message = MessageUtil.getRaw("trust-friends", "player", targetName(ctx.targetPlayer));
 
             if (ctx.targetPlayer.getPlayer() instanceof Player targetOnline) {
                 RPCommandOutput targetMessage = new RPCommandOutput();
                 targetMessage.success = COMMANDOUTPUTENUM.TRUE;
-                targetMessage.message =  "You are now friends with " + ctx.player.getName();
+                targetMessage.message =  MessageUtil.getRaw("trust-friends", "player", ctx.player.getName());
                 targetOnline.sendRichMessage(targetMessage.toString());
             }
         } else { // Trust Player
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.TRUSTED);
-            ctx.output.message = "You have now entrusted " + targetName(ctx.targetPlayer);
+            ctx.output.message = MessageUtil.getRaw("trust-granted", "player", targetName(ctx.targetPlayer));
         }
         return changed;
     }
 
     private void showTrustList(RPCommandOutput output, RPSocial social, UUID targetPlayerUUID) {
         output.success = COMMANDOUTPUTENUM.RAW;
-        output.message = "\n<green>--- Trust List ---</green>\n";
+        output.message = MessageUtil.getRaw("trust-list-header");
 
         social.getRelationsToAll((k, v) -> targetPlayerUUID == null || k.equals(targetPlayerUUID)).forEach((k, v) -> {
             String name = RPUtil.getUsernameFromCache(k);
@@ -251,7 +251,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
             String safeName = name != null
                     ? net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(name)
                     : k.toString();
-            output.message += "- " + safeName + ": " + v + "\n";
+            output.message += MessageUtil.getRaw("trust-list-entry", "player", safeName, "relation", v);
             // Future: Make them glow locally when this command is ran
         });
     }
