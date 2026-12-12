@@ -43,7 +43,7 @@ The Fabric version of SSoggySouls uses a `ssoggysouls.json` file for configurati
 
 **Location:** `config/ssoggysouls.json`
 
-> **Note:** Configuration options are mostly identical to the Bukkit version but use JSON format. You can edit this file manually while the server is stopped.
+> **Note:** Configuration options mirror the Bukkit version but use JSON format with camelCase keys — e.g. Paper's `hrm.drop-heads` is `"dropHeads": true` here, `lives.default` is `"defaultLives"`, `database.type` is `"databaseType"`. You can edit this file manually while the server is stopped.
 
 ______________________________________________________________________
 
