@@ -37,7 +37,7 @@ public final class TabFooterUtil {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 Player online = Bukkit.getPlayer(uuid);
                 if (online == null || !online.isOnline() || !plugin.isTabLivesFooterEnabled()) return;
-                online.setPlayerListFooter(footer(plugin, data.getLives(), data.isDead()));
+                online.setPlayerListFooter(footer(plugin, data.getLives(), data.isDead(), data.getDeaths()));
             });
         });
     }
@@ -53,10 +53,10 @@ public final class TabFooterUtil {
         }
     }
 
-    private static String footer(SSoggySouls plugin, int lives, boolean dead) {
+    private static String footer(SSoggySouls plugin, int lives, boolean dead, int deaths) {
         String raw = dead
-                ? MessageUtil.getNoPrefix("tab-footer-dead")
-                : MessageUtil.getNoPrefix("tab-footer-alive", "lives", lives, "max", plugin.getMaxLives());
+                ? MessageUtil.getNoPrefix("tab-footer-dead", "deaths", deaths)
+                : MessageUtil.getNoPrefix("tab-footer-alive", "lives", lives, "max", plugin.getMaxLives(), "deaths", deaths);
         // legacy String overload takes section-sign color codes directly
         return MessageUtil.colorize(raw);
     }

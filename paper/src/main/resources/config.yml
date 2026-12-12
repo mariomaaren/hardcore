@@ -639,8 +639,8 @@ messages:
   hybrid-bossbar-title: "&c&l☠ Revive window — &e%time% &cleft"
 
   # Tab-list footer with your own lives (main.tab-lives-footer: true) — Paper only
-  tab-footer-alive: "&8☠ &7Lives: &e%lives%&8/&e%max%"
-  tab-footer-dead: "&4&l☠ &4Dead &8— &7waiting for a revive"
+  tab-footer-alive: "&8☠ &7Lives: &e%lives%&8/&e%max% &8(&7%deaths% deaths&8)"
+  tab-footer-dead: "&4&l☠ &4Dead &8— &7waiting for a revive &8(&7%deaths% deaths&8)"
 
   # Sent when player dies during grace period (protected from death)
   death-grace-period: "&aGrace period active! &7No life lost. &e%time_remaining% &7remaining."

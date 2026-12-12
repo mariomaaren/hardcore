@@ -381,7 +381,7 @@ main:
 
 ```
 
-The `tab-lives-footer` footer text is customizable via the `tab-footer-alive` / `tab-footer-dead` messages (Paper only — the loaders have no per-player tab footer).
+The `tab-lives-footer` footer text is customizable via the `tab-footer-alive` / `tab-footer-dead` messages (Paper only — the loaders have no per-player tab footer). Both support `%lives%`, `%max%` and `%deaths%`.
 
 > **SQLite single-server note:** SQLite always uses spectator mode. Use MySQL with a proxy/Limbo server for `hybrid` or `limbo`.
 
