@@ -781,7 +781,9 @@ messages:
   adminlog-footer: "&6&l══════════════════════"
   adminlog-copy-hint: "&7Click to copy log entry"
 
-  # --- DLC (RevivalPlus) command output (MiniMessage format) ---
+  # --- DLC (RevivalPlus) command output ---
+  # NOTE: keys in this block use MiniMessage tags (<red>, <click:...>, ...), not & codes,
+  # because /trust, /deathlist, /ghostmode and /revivalconfig render through MiniMessage.
   usage-autofill-hint-mm: "<gray>Click to auto-fill this command</gray>"
   trust-usage: "Please use <click:suggest_command:'/trust '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/trust \\<action\\> [player]</gray></hover></click>"
   trust-self: "You cannot target yourself"
