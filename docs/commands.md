@@ -46,7 +46,9 @@ Check your or another player's lives, death status (including when they died), a
 
 ```text
 
-YourUsername - Lives: 2 - Status: Alive
+/pstatus            -> You have 2 lives remaining.
+/pstatus Steve      -> Steve is dead (died Dec 12, 18:30). (/revive Steve)
+/pstatus NewPlayer  -> NewPlayer has 2 lives. Grace period: 23h 45m remaining.
 
 ```
 
@@ -533,17 +535,17 @@ ______________________________________________________________________
 # Check your own status
 
 /pstatus
-Output: You - Lives: 2 - Status: Alive
+Output: You have 2 lives remaining.
 
 # Check another player
 
 /pstatus Steve
-Output: Steve - Lives: 1 - Status: Dead
+Output: Steve is dead (died Dec 12, 18:30). (/revive Steve)
 
 # A new player with grace period
 
 /pstatus NewPlayer
-Output: NewPlayer - Lives: 2 - Status: Alive (Grace: 23h 45m remaining)
+Output: NewPlayer has 2 lives. Grace period: 23h 45m remaining.
 
 ```
 
