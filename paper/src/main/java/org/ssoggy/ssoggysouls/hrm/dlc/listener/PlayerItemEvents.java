@@ -52,13 +52,17 @@ public class PlayerItemEvents implements Listener {
 
                     RPStatic.DEAD_LOCATIONS.remove(skullUuid);
                     RPStatic.DEAD_HOLDERS.put(skullUuid, playerUuid);
+                    // YAML file write: keep it off the main thread (pickup event)
                     String table = skullUuid.toString();
-                    RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHPOS);
-                    RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHTIME);
-                    RPStatic.DEAD_STORAGE.setValue(table, KEY_DEATHHOLDER, playerUuid.toString());
-                    // Always flush: the deathpos/deathtime removals must persist even
-                    // when the holder value was already the same.
-                    RPStatic.DEAD_STORAGE.saveConfig();
+                    String holderId = playerUuid.toString();
+                    org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+                        RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHPOS);
+                        RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHTIME);
+                        RPStatic.DEAD_STORAGE.setValue(table, KEY_DEATHHOLDER, holderId);
+                        // Always flush: the deathpos/deathtime removals must persist even
+                        // when the holder value was already the same.
+                        RPStatic.DEAD_STORAGE.saveConfig();
+                    });
                 }
             }
         }

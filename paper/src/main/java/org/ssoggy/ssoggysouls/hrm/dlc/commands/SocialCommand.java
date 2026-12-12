@@ -74,8 +74,14 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
 
         // "/trust info" with no target: list every relation
         if (failArgs) {
-            showTrustList(output, new RPSocial(playerUUID), null);
-            cmdSender.sendRichMessage(output.toString());
+            // Username resolution can hit the Mojang API on a cache miss — never on the main thread
+            org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                    .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, () -> {
+                showTrustList(output, new RPSocial(playerUUID), null);
+                org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                        .runTask(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT,
+                                () -> cmdSender.sendRichMessage(output.toString()));
+            });
             return true;
         }
 

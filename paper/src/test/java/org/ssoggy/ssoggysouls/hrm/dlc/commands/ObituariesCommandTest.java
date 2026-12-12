@@ -46,6 +46,7 @@ class ObituariesCommandTest {
     private ObituariesCommand cmd;
     private Command command;
     private MockedStatic<TabCompleteUtil> tabCompleteUtilMock;
+    private MockedStatic<org.bukkit.Bukkit> bukkitMock;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -53,6 +54,10 @@ class ObituariesCommandTest {
         mockPlugin = mock(JavaPlugin.class);
         Server mockServer = mock(Server.class);
         when(mockPlugin.getServer()).thenReturn(mockServer);
+        // The command hops async->main to send; run both immediately in tests
+        bukkitMock = Mockito.mockStatic(org.bukkit.Bukkit.class);
+        org.bukkit.scheduler.BukkitScheduler scheduler = org.ssoggy.ssoggysouls.util.TestSchedulers.immediate();
+        bukkitMock.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
         when(mockPlugin.getDataFolder()).thenReturn(tempDir);
         when(mockPlugin.getLogger()).thenReturn(Logger.getLogger("test"));
         config = new YamlConfiguration();
@@ -68,6 +73,7 @@ class ObituariesCommandTest {
     @AfterEach
     void tearDown() {
         if (tabCompleteUtilMock != null) tabCompleteUtilMock.close();
+        if (bukkitMock != null) bukkitMock.close();
         if (RPStatic.DEAD_STORAGE != null) RPStatic.DEAD_STORAGE.shutdown();
         if (RPStatic.STATS_STORAGE != null) RPStatic.STATS_STORAGE.shutdown();
         if (RPStatic.SOCIAL_STORAGE != null) RPStatic.SOCIAL_STORAGE.shutdown();

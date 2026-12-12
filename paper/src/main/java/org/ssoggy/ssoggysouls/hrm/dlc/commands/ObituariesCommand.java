@@ -81,6 +81,18 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
             }
         }
 
+        final UUID finalTargetFilter = targetFilter;
+        final Player finalPlayer = player;
+        // Username resolution can hit the Mojang API on a cache miss — never on the main thread
+        org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+            RPCommandOutput result = buildDeathList(finalPlayer, finalTargetFilter);
+            org.bukkit.Bukkit.getScheduler().runTask(RPStatic.CLIENT,
+                    () -> cmdSender.sendRichMessage(result.toString()));
+        });
+        return true;
+    }
+
+    private static RPCommandOutput buildDeathList(Player player, UUID targetFilter) {
         RPCommandOutput result = new RPCommandOutput();
         FileConfiguration config = RPStatic.CLIENT.getConfig();
 
@@ -127,7 +139,8 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
                         .append("</bold></gold>")
                         .append("</hover></click>")
                         .append("<gray> in the </gray><gold><bold>")
-                        .append(worldName).append("</bold></gold>");
+                        .append(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(worldName))
+                        .append("</bold></gold>");
             }
         }
 
@@ -138,9 +151,7 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
             result.success = COMMANDOUTPUTENUM.TRUE;
             result.message = deathListBuilder.toString();
         }
-
-        cmdSender.sendRichMessage(result.toString());
-        return true;
+        return result;
     }
 
     @Override
