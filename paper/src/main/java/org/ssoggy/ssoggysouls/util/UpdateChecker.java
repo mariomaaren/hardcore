@@ -28,6 +28,8 @@ public class UpdateChecker {
     private final Plugin plugin;
     private final String currentVersion;
     private final HttpClient httpClient;
+    // Set when a newer release exists; read by the in-game join notification
+    private volatile String pendingUpdateVersion;
 
     public UpdateChecker(Plugin plugin) {
         this(plugin, DEFAULT_HTTP_CLIENT);
@@ -108,7 +110,13 @@ public class UpdateChecker {
         }
     }
 
+    /** @return the newer version found on the last check, or null if up to date / check failed */
+    public String getPendingUpdateVersion() {
+        return pendingUpdateVersion;
+    }
+
     private void showUpdateNotification(String latestVersion) {
+        pendingUpdateVersion = latestVersion;
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             plugin.getLogger().info("");
             plugin.getLogger().info(BORDER_TOP);

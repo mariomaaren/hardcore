@@ -51,6 +51,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
     private DatabaseManager databaseManager;
     private boolean isLimboServer;
     private boolean debugMode;
+    private UpdateChecker updateChecker;
     private String databaseType;
 
     // Store listeners to call refresh methods on config reload
@@ -146,8 +147,29 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         logStartupBanner();
 
         if (getConfig().getBoolean("check-for-updates", true)) {
-            new UpdateChecker(this).checkForUpdates();
+            updateChecker = new UpdateChecker(this);
+            updateChecker.checkForUpdates();
         }
+    }
+
+    /**
+     * Notifies OPs/admins in-game when a newer release exists (the console banner is
+     * easy to miss on a busy server).
+     */
+    @EventHandler
+    public void onJoinNotifyUpdate(org.bukkit.event.player.PlayerJoinEvent event) {
+        if (updateChecker == null) return;
+        String latest = updateChecker.getPendingUpdateVersion();
+        if (latest == null) return;
+        org.bukkit.entity.Player player = event.getPlayer();
+        if (!player.isOp() && !player.hasPermission("ssoggysouls.admin")) return;
+        player.sendMessage(MessageUtil.colorize(
+                "&e&lSSoggySouls update available: &av" + latest + " &7(current: &f" + getPluginMeta().getVersion() + "&7)"));
+        player.sendMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                .deserialize("&7Download: &b&nhttps://modrinth.com/project/Pb03qu6T")
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.openUrl("https://modrinth.com/project/Pb03qu6T"))
+                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                        net.kyori.adventure.text.Component.text("Click to open the Modrinth page", net.kyori.adventure.text.format.NamedTextColor.GRAY))));
     }
 
     private void setupConfigFile() {

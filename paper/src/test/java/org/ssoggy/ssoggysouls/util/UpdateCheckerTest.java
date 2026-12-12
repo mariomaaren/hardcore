@@ -158,5 +158,23 @@ class UpdateCheckerTest {
         updateChecker.checkForUpdates();
 
         verify(logger).info("║              ⚡ UPDATE AVAILABLE ⚡                           ║");
+        assertEquals("1.1.0", updateChecker.getPendingUpdateVersion(),
+                "pending update version should be exposed for the in-game join notification");
+    }
+
+    @Test
+    void testPendingUpdateVersionNullWhenUpToDate() {
+        UpdateChecker updateChecker = new UpdateChecker(plugin, httpClient);
+        HttpResponse<String> response = mock(HttpResponse.class);
+        when(response.statusCode()).thenReturn(200);
+        when(response.body()).thenReturn("{\"tag_name\":\"v1.0.0\"}");
+        CompletableFuture<HttpResponse<String>> future = CompletableFuture.completedFuture(response);
+
+        when(httpClient.sendAsync(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn((CompletableFuture) future);
+
+        updateChecker.checkForUpdates();
+
+        org.junit.jupiter.api.Assertions.assertNull(updateChecker.getPendingUpdateVersion());
     }
 }
