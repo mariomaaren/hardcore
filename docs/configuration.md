@@ -650,11 +650,13 @@ lose-inventory: false                 # Do players drop inventory upon hardcore 
 restrict-menu-access: true            # Can ghosts open menus?
 creative-players-drop-heads: false    # Do creative players drop heads?
 keep-structure-base: true             # Does structure remain after revival?
-head-effects: true                    # Slowness/Health Boost/Resistance when wearing heads?
+head-wearing-effects: true            # Slowness/Health Boost/Resistance when wearing heads?
 head-burns-in-lava: false             # Do heads burn? (If false, placed as block)
 ritual-lightning-strike: true         # Strike lightning on revival?
 ritual-totem-effect: true             # Show totem animation on revival?
 ghost-mode-particles: false           # Show Dragon Breath particles for ghosts?
+death-sound: true                     # Dramatic sound when you lose your final life
+revive-sound: true                    # Sound when you are revived
 
 # -- TIMERS --
 trusted-obituary-after: 60            # Minutes until death is visible to 'trusted' in /deathlist
