@@ -197,7 +197,25 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
                     """);
         } else {
-            saveDefaultConfig();
+            // Existing config: add keys that are new in this version (saveDefaultConfig
+            // alone never merges new keys into existing files, which would leave new
+            // message/option keys missing after an upgrade).
+            mergeMissingConfigDefaults();
+        }
+    }
+
+    private void mergeMissingConfigDefaults() {
+        try (java.io.InputStream in = getResource("config.yml")) {
+            if (in == null) return;
+            org.bukkit.configuration.file.YamlConfiguration defaults = org.bukkit.configuration.file.YamlConfiguration
+                    .loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            org.bukkit.configuration.file.FileConfiguration cfg = getConfig();
+            if (org.ssoggy.ssoggysouls.util.ConfigMergeUtil.addMissingKeys(cfg, defaults, "")) {
+                saveConfig();
+                getLogger().info("Added missing default config keys introduced by this version.");
+            }
+        } catch (Exception e) {
+            getLogger().warning("Could not merge default config keys: " + e.getMessage());
         }
     }
 
