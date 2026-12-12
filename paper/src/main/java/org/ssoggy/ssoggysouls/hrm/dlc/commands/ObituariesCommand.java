@@ -83,17 +83,18 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
         }
 
         final UUID finalTargetFilter = targetFilter;
+        final String finalTargetName = args.length >= 1 ? args[0].trim() : "";
         final Player finalPlayer = player;
         // Username resolution can hit the Mojang API on a cache miss — never on the main thread
         org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
-            RPCommandOutput result = buildDeathList(finalPlayer, finalTargetFilter);
+            RPCommandOutput result = buildDeathList(finalPlayer, finalTargetFilter, finalTargetName);
             org.bukkit.Bukkit.getScheduler().runTask(RPStatic.CLIENT,
                     () -> cmdSender.sendRichMessage(result.toString()));
         });
         return true;
     }
 
-    private static RPCommandOutput buildDeathList(Player player, UUID targetFilter) {
+    private static RPCommandOutput buildDeathList(Player player, UUID targetFilter, String targetName) {
         RPCommandOutput result = new RPCommandOutput();
         FileConfiguration config = RPStatic.CLIENT.getConfig();
 
@@ -102,7 +103,7 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
         long publicAfterMin = getObituaryDelayMinutes(config, "public-obituary-after", DEFAULT_PUBLIC_OBITUARY_DELAY_MINUTES);
 
         String headerText = targetFilter != null
-                ? MessageUtil.getRaw("deathlist-header-target", "player", targetFilter.toString())
+                ? MessageUtil.getRaw("deathlist-header-target", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(targetName))
                 : MessageUtil.getRaw("deathlist-header");
         StringBuilder deathListBuilder = new StringBuilder(headerText);
         for (Map.Entry<UUID, Pair<Location, Instant>> death : RPStatic.DEAD_LOCATIONS.entrySet()) {
