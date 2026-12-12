@@ -717,6 +717,7 @@ messages:
   admin-info-uuid: "&7UUID: &f%uuid%"
   admin-info-uuid-copy-hint: "&7Click to copy UUID"
   admin-info-lives: "&7Lives: &e%lives% &7/ &e%max%"
+  admin-info-status: "&7Status: %status%"
   admin-info-dead: "&4Dead"
   admin-info-alive: "&aAlive"
   admin-info-online: "&7Online: %status%"

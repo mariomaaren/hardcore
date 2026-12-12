@@ -548,7 +548,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         send(sender, MessageUtil.get("admin-info-lives", "lives", data.getLives(), "max", plugin.getMaxLives()));
-        send(sender, MessageUtil.colorize("&7Status: " + MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
+        send(sender, MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
     }
 
     private void sendInfoDetails(CommandSender sender, PlayerData data) {

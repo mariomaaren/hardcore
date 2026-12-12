@@ -201,6 +201,7 @@ public class ConfigManager {
             messages.put("adminlog-empty", "§cNo admin logs found.");
             messages.put("adminlog-copy-hint", "Click to copy log entry");
             messages.put("revive-broadcast", "§e%player% revived %target%!");
+            messages.put("revive-not-dead", "§c%player% is not dead!");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");
