@@ -731,7 +731,7 @@ public class MainServerListener implements Listener {
         }
     }
 
-    private void grantReviveCooldown(UUID uuid) {
+    public void grantReviveCooldown(UUID uuid) {
         int seconds = plugin.getReviveCooldownSeconds();
         if (seconds > 0) {
             reviveCooldowns.put(uuid, System.currentTimeMillis() + (seconds * 1000L));

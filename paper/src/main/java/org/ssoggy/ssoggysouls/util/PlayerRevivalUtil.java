@@ -70,6 +70,10 @@ public final class PlayerRevivalUtil {
                 target.sendMessage(MessageUtil.get("revive-success"));
                 org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-revived");
                 org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(target);
+                // Post-revive protection (loaders already did this in /revive; Paper only
+                // granted it on HRM-detected revives, leaving admin revives unprotected)
+                plugin.getMainServerListener().grantReviveCooldown(target.getUniqueId());
+                org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, target.getUniqueId());
 
                 if (plugin.isLimboServer()) {
                     scheduleTransfer(plugin, target);

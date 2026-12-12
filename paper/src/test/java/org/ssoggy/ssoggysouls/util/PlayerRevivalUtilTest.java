@@ -67,6 +67,7 @@ class PlayerRevivalUtilTest {
         testDir.mkdirs();
         when(plugin.getDataFolder()).thenReturn(testDir);
         when(plugin.getLogger()).thenReturn(logger);
+        when(plugin.getMainServerListener()).thenReturn(mock(org.ssoggy.ssoggysouls.listener.MainServerListener.class));
 
         RPStatic.CLIENT = plugin;
 
