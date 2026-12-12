@@ -267,7 +267,7 @@ ______________________________________________________________________
 
 ### `/psadmin reset <player>`
 
-Reset a player to defaults: restore default lives count and clear any custom grace period.
+Reset a player to defaults: restore default lives count, clear any custom grace period, and zero the death counter.
 
 **Permission:** `ssoggysouls.admin`\
 

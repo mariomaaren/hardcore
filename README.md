@@ -567,7 +567,7 @@ Variables you can use:
 | `/psadmin kill <player>` | Force-kill a player (sets lives to 0; final-death mode applies) | `ssoggysouls.admin` |
 | `/psadmin grace set <player> <time>` | Set custom grace period (e.g. `1h30m`, `24h`) | `ssoggysouls.admin` |
 | `/psadmin grace remove <player>` | Remove a player's grace period | `ssoggysouls.admin` |
-| `/psadmin reset <player>` | Reset player to defaults (default lives, clear grace) | `ssoggysouls.admin` |
+| `/psadmin reset <player>` | Reset player to defaults (default lives, clear grace, zero deaths) | `ssoggysouls.admin` |
 | `/psadmin info <player>` | View detailed player data (UUID, lives, status, online, grace, first join, last death) | `ssoggysouls.admin` |
 | `/psadmin reload` | Reload configuration from disk | `ssoggysouls.admin` |
 | `/psadmin debug [on|off]` | Toggle debug logging (persisted, admin-logged) | `ssoggysouls.admin` |
