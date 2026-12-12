@@ -95,7 +95,7 @@ public class AdminLogCommand implements CommandExecutor {
     private void displayLogEntries(CommandSender sender, Deque<String> lastLines) {
         sender.sendMessage(MessageUtil.colorize("&6&l══ Admin Action Log ══"));
         if (lastLines.isEmpty()) {
-            sender.sendMessage(MessageUtil.colorize("&7(Empty)"));
+            sender.sendMessage(MessageUtil.get("adminlog-empty-log"));
         } else {
             for (String line : lastLines) {
                 String rawFormatted = formatLogLine(line);

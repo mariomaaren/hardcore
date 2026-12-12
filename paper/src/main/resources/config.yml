@@ -713,6 +713,7 @@ messages:
   death-location: "<gray><italic>You died at <click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'>%coords%</hover></click> in %world%</italic></gray>"
   adminlog-no-permission: "&cYou don't have permission to view the admin log."
   adminlog-empty: "&eNo admin log file found. No admin actions have been recorded yet."
+  adminlog-empty-log: "&7(Empty)"
   admin-log-read-error: "&cFailed to read admin logs. Check console."
   admin-grace-cancelled: "&7Grace period operation cancelled."
   admin-info-header: "&6&l══ Player Info ══"
