@@ -54,7 +54,11 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
             if (data == null) {
                 message = MessageUtil.get("revive-player-not-found", KEY_PLAYER, name);
             } else if (data.isDead()) {
-                message = MessageUtil.get("status-dead", KEY_PLAYER, data.getUsername());
+                message = MessageUtil.get("status-dead",
+                        KEY_PLAYER, data.getUsername(),
+                        "time", data.getLastDeath() > 0
+                                ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
+                                : MessageUtil.getRaw("admin-info-never"));
             } else if (data.isInGracePeriod(plugin.getGracePeriodMillis())) {
                 message = MessageUtil.get("status-grace",
                         KEY_PLAYER, data.getUsername(),

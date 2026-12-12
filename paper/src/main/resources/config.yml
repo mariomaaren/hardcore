@@ -684,13 +684,14 @@ messages:
 
   # Sent when player not found in database
   revive-player-not-found: "&cPlayer '%player%' not found in the database."
+  player-not-found: "<red>Could not find player '%player%'."
 
   # --- Status Messages ---
   # Status command output for alive player
   status-alive: "&a%player% &7- Lives: &e%lives% &7- Status: &aAlive"
 
   # Status command output for dead player
-  status-dead: "&c%player% &7- Lives: &c0 &7- Status: &4Dead (Limbo) &8— &7/revive %player%"
+  status-dead: "&c%player% &7- Lives: &c0 &7- Status: &4Dead (Limbo) &8— &7/revive %player% &8(&7died %time%&8)"
 
   # Status command output for player with grace period
   status-grace: "&a%player% &7- Lives: &e%lives% &7- &bGrace period: %time_remaining%"

@@ -22,7 +22,7 @@ Player commands are available to all players by default or with minimal permissi
 
 ### `/pstatus [player]`
 
-Check your or another player's lives, death status, and grace period remaining.
+Check your or another player's lives, death status (including when they died), and grace period remaining.
 
 **Permission:** `ssoggysouls.status` (default: true)\
 

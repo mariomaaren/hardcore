@@ -146,11 +146,13 @@ class StatusCommandTest {
         PlayerData data = mock(PlayerData.class);
         when(data.getUsername()).thenReturn("DeadPlayer");
         when(data.isDead()).thenReturn(true);
+        when(data.getLastDeath()).thenReturn(1_700_000_000_000L);
         when(db.getPlayerByName("DeadPlayer")).thenReturn(data);
 
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[]{"DeadPlayer"});
         assertTrue(result);
-        verify(sender).sendMessage(MessageUtil.get("status-dead", "player", "DeadPlayer"));
+        String time = new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(1_700_000_000_000L));
+        verify(sender).sendMessage(MessageUtil.get("status-dead", "player", "DeadPlayer", "time", time));
     }
 
     @Test

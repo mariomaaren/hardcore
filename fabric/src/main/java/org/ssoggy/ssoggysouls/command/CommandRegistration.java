@@ -438,7 +438,11 @@ public class CommandRegistration {
                     PlayerData data = db.getPlayer(player.getUUID());
                     source.getServer().execute(() -> {
                         if (data != null) {
-                            source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives()), false);
+                            if (data.isDead()) {
+                                source.sendSuccess(() -> MessageUtil.get("status-self-dead"), false);
+                            } else {
+                                source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives()), false);
+                            }
                         } else {
                             source.sendFailure(MessageUtil.get("status-not-found", PLAYER, player.getScoreboardName()));
                         }
@@ -463,7 +467,11 @@ public class CommandRegistration {
 
                         if (data.isDead()) {
                             source.getServer().execute(() ->
-                                source.sendSuccess(() -> MessageUtil.get("status-other-dead", PLAYER, data.getUsername()), false));
+                                source.sendSuccess(() -> MessageUtil.get("status-other-dead",
+                                        PLAYER, data.getUsername(),
+                                        "time", data.getLastDeath() > 0
+                                                ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
+                                                : MessageUtil.getRawString("admin-info-never")), false));
                         } else {
                             source.getServer().execute(() ->
                                 source.sendSuccess(() -> MessageUtil.get("status-other-alive",

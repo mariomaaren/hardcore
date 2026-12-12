@@ -65,8 +65,8 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
 
                 if (result.success == COMMANDOUTPUTENUM.NULL) {
                     result.success = COMMANDOUTPUTENUM.FALSE;
-                    result.message = "Could not find player '"
-                            + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(targetName) + "'.";
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("player-not-found", "player",
+                            net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(targetName));
                 }
 
                 cmdSender.sendRichMessage(result.toString()); // feedback
