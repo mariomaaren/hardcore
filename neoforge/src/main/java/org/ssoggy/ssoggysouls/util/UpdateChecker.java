@@ -119,10 +119,8 @@ public class UpdateChecker {
     public static void notifyPlayerIfUpdateAvailable(net.minecraft.server.level.ServerPlayer player) {
         String latest = pendingUpdateVersion;
         if (latest == null || !player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return;
-        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                "§e§lSSoggySouls update available: §av" + latest + " §7(current: §f" + currentVersion + "§7)"));
-        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                "§7Download: §b§nhttps://modrinth.com/project/Pb03qu6T"));
+        player.sendSystemMessage(MessageUtil.get("update-available", "version", latest, "current", currentVersion));
+        player.sendSystemMessage(MessageUtil.get("update-download"));
     }
 
     private void showUpdateNotification(String latestVersion) {

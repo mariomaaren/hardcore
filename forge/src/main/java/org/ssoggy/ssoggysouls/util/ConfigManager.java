@@ -217,6 +217,9 @@ public class ConfigManager {
             messages.put("security-limbo-op-deop-hint", "Click to prepare /deop");
             messages.put("security-limbo-op-perm-hint", "Click to copy config key");
             messages.put("copy-coords-hint", "Click to copy coordinates");
+            messages.put("update-available", "§e§lSSoggySouls update available: §av%version% §7(current: §f%current%§7)");
+            messages.put("update-download", "§7Download: §b§nhttps://modrinth.com/project/Pb03qu6T");
+            messages.put("update-download-hint", "Click to open the Modrinth page");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");

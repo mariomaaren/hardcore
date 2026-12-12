@@ -165,13 +165,14 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         if (latest == null) return;
         org.bukkit.entity.Player player = event.getPlayer();
         if (!player.isOp() && !player.hasPermission("ssoggysouls.admin")) return;
-        player.sendMessage(MessageUtil.colorize(
-                "&e&lSSoggySouls update available: &av" + latest + " &7(current: &f" + getPluginMeta().getVersion() + "&7)"));
+        player.sendMessage(MessageUtil.get("update-available",
+                "version", latest, "current", getPluginMeta().getVersion()));
         player.sendMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
-                .deserialize("&7Download: &b&nhttps://modrinth.com/project/Pb03qu6T")
+                .deserialize(MessageUtil.getRaw("update-download"))
                 .clickEvent(net.kyori.adventure.text.event.ClickEvent.openUrl("https://modrinth.com/project/Pb03qu6T"))
                 .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
-                        net.kyori.adventure.text.Component.text("Click to open the Modrinth page", net.kyori.adventure.text.format.NamedTextColor.GRAY))));
+                        net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                .deserialize(MessageUtil.getRaw("update-download-hint")))));
     }
 
     private void setupConfigFile() {
