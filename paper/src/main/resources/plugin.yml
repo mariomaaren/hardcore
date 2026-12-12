@@ -38,7 +38,7 @@ commands:
 
   psadmin:
     description: SSoggySouls admin commands
-    usage: /psadmin <subcommand> [args]  (lives|grace|kill|revive|reset|info|reload|debug|confirm)
+    usage: /psadmin <subcommand> [args]  (lives|grace|kill|revive|reset|info|reload|debug|confirm|version)
     aliases: [psa]
     permission: ssoggysouls.admin
     permission-message: "&cYou don't have permission to use this command."
