@@ -617,6 +617,9 @@ messages:
   # Message sent to dead player trying to leave Limbo
   limbo-cannot-leave: "&cYou are trapped in Limbo. Only revival can free you."
 
+  # Action-bar reminder shown periodically while trapped in Limbo (every 15s)
+  limbo-reminder: "&c&l☠ &cYou are dead — waiting for a revive... &7(ritual or &e/psadmin revive&7)"
+
   # Welcome message for alive visitors to Limbo
   limbo-visitor-welcome: "&7Welcome to &4Limbo&7! Use &e/leavelimbo &7or &e/hub &7to return to Main."
 

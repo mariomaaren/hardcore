@@ -21,6 +21,10 @@ public class LimboCheckTask extends BukkitRunnable {
     private final SSoggySouls plugin;
     private final Set<UUID> trackedPlayers = ConcurrentHashMap.newKeySet();
 
+    // Last action-bar reminder per dead player, so the Limbo wait doesn't feel like a soft-lock
+    private final java.util.Map<UUID, Long> lastReminder = new ConcurrentHashMap<>();
+    private static final long REMINDER_INTERVAL_MS = 15_000L;
+
     public LimboCheckTask(SSoggySouls plugin) {
         this.plugin = plugin;
     }
@@ -31,6 +35,7 @@ public class LimboCheckTask extends BukkitRunnable {
 
     public void removePlayer(UUID uuid) {
         trackedPlayers.remove(uuid);
+        lastReminder.remove(uuid);
     }
 
     @Override
@@ -38,10 +43,14 @@ public class LimboCheckTask extends BukkitRunnable {
         // Clean up offline players or those already back in survival
         trackedPlayers.removeIf(uuid -> {
             Player p = Bukkit.getPlayer(uuid);
-            return p == null || p.getGameMode() == org.bukkit.GameMode.SURVIVAL;
+            boolean gone = p == null || p.getGameMode() == org.bukkit.GameMode.SURVIVAL;
+            if (gone) lastReminder.remove(uuid);
+            return gone;
         });
 
         if (trackedPlayers.isEmpty()) return;
+
+        sendReminders();
 
         // Avoid string concatenation overhead unless debug is enabled
         if (plugin.isDebugMode()) {
@@ -55,6 +64,20 @@ public class LimboCheckTask extends BukkitRunnable {
                 Bukkit.getScheduler().runTask(plugin, () -> releaseAll(toRelease));
             }
         });
+    }
+
+    /** Periodically shows dead players an action-bar reminder that they're waiting for a revive. */
+    private void sendReminders() {
+        long now = System.currentTimeMillis();
+        for (UUID uuid : trackedPlayers) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p == null || !p.isOnline()) continue;
+            Long last = lastReminder.get(uuid);
+            if (last != null && now - last < REMINDER_INTERVAL_MS) continue;
+            lastReminder.put(uuid, now);
+            p.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                    .legacyAmpersand().deserialize(MessageUtil.getRaw("limbo-reminder")));
+        }
     }
 
     private List<UUID> findRevivedPlayers(Set<UUID> onlinePlayers) {
@@ -75,6 +98,7 @@ public class LimboCheckTask extends BukkitRunnable {
     private void releaseAll(List<UUID> uuids) {
         for (UUID uuid : uuids) {
             trackedPlayers.remove(uuid);
+            lastReminder.remove(uuid);
             Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.isOnline()) {
                 releasePlayer(player);

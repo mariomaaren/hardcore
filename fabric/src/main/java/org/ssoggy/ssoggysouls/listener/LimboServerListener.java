@@ -49,6 +49,8 @@ public class LimboServerListener {
     private static final Set<UUID> DEAD_PLAYERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final int DEAD_CACHE_REFRESH_TICKS = 100;
     private static final int VOID_CHECK_TICKS = 20;
+    // Action-bar reminder for dead players, every 15s
+    private static final int REMINDER_TICKS = 300;
 
     private static boolean isCachedDead(UUID uuid) {
         return DEAD_PLAYERS.contains(uuid);
@@ -89,6 +91,9 @@ public class LimboServerListener {
         if (tick % VOID_CHECK_TICKS == 0) {
             rescueFromVoid(server);
         }
+        if (tick % REMINDER_TICKS == 0) {
+            sendReminders(server);
+        }
         if (db != null && tick % DEAD_CACHE_REFRESH_TICKS == 0) {
             java.util.List<UUID> online = server.getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).toList();
             if (online.isEmpty()) return;
@@ -121,6 +126,15 @@ public class LimboServerListener {
      * A dead Limbo player was revived (from Main, /revive, or the DB): put them back
      * in survival and send them to the Main server, like the Paper LimboCheckTask does.
      */
+    /** Action-bar reminder so dead players know they are waiting for a revive, not soft-locked. */
+    private static void sendReminders(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (isCachedDead(player.getUUID())) {
+                player.sendSystemMessage(MessageUtil.getNoPrefix("limbo-reminder"), true);
+            }
+        }
+    }
+
     private static void releaseRevivedPlayers(MinecraftServer server, java.util.List<UUID> revived) {
         for (UUID uuid : revived) {
             ServerPlayer player = server.getPlayerList().getPlayer(uuid);
