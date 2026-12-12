@@ -99,7 +99,7 @@ class StatusCommandTest {
     void testConsoleNoArgsUsage() {
         CommandSender sender = mock(CommandSender.class);
         boolean result = cmd.onCommand(sender, command, "pstatus", new String[0]);
-        assertFalse(result);
+        assertTrue(result);
         commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /pstatus <player>", "/pstatus "));
     }
 

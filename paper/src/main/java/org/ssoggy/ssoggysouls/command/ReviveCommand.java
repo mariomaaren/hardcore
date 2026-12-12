@@ -46,7 +46,7 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
 
         if (args.length != 1) {
             CommandUtil.sendInteractiveUsage(sender, "&cUsage: /revive <player>", "/revive ");
-            return false;
+            return true;
         }
 
         String targetName = args[0];
@@ -74,10 +74,13 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(MessageUtil.get("revive-admin-success",
                         KEY_PLAYER, data.getUsername(),
                         "lives", livesToRestore));
-                restoreOnlineSpectator(data);
+                // In-game work (scheduler, world scans, Bukkit API) must run on the main thread
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    restoreOnlineSpectator(data);
 
-                // Remove any dropped player head items from all worlds
-                plugin.removeDroppedHeads(data.getUuid());
+                    // Remove any dropped player head items from all worlds
+                    plugin.removeDroppedHeads(data.getUuid());
+                });
             } else {
                 sender.sendMessage(MessageUtil.colorize(
                         "&cFailed to revive " + data.getUsername() + ". Check console for errors."));
@@ -95,7 +98,22 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command,
                                        String alias, String[] args) {
         if (args.length == 1) {
-            return TabCompleteUtil.getOnlinePlayerNames(args[0]);
+            // Dead players are usually in spectator mode — suggest them first so the
+            // most likely revive targets show up at the top of the tab list.
+            List<String> dead = new java.util.ArrayList<>();
+            List<String> others = new java.util.ArrayList<>();
+            String prefix = args[0] == null ? "" : args[0];
+            for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
+                String name = p.getName();
+                if (name == null || !name.regionMatches(true, 0, prefix, 0, prefix.length())) continue;
+                if (p.getGameMode() == org.bukkit.GameMode.SPECTATOR) {
+                    dead.add(name);
+                } else {
+                    others.add(name);
+                }
+            }
+            dead.addAll(others);
+            return dead;
         }
         return Collections.emptyList();
     }

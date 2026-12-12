@@ -121,6 +121,11 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
     }
 
     private void executeGameruleCMD(String who, String where, RPCommandOutput result) {
+        if (!RPStatic.CONFIG_RULES.containsKey(where)) {
+            result.success = COMMANDOUTPUTENUM.FALSE;
+            result.message = "Invalid gamerule: " + where;
+            return;
+        }
         boolean whoBool = Boolean.parseBoolean(who);
         result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setConfigRule(where, whoBool));
         result.message = "Set " + where + " to " + whoBool;

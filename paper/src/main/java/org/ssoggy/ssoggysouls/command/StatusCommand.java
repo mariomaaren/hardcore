@@ -42,7 +42,7 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
             targetName = player.getName();
         } else {
             CommandUtil.sendInteractiveUsage(sender, "&cUsage: /pstatus <player>", "/pstatus ");
-            return false;
+            return true;
         }
 
         final String name = targetName;

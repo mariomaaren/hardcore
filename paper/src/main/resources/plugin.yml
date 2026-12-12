@@ -45,8 +45,9 @@ commands:
   adminlog:
     description: View the admin action log in-game
     usage: /adminlog [lines]
-    permission: ssoggysouls.adminlog
-    permission-message: "&cYou don't have permission to view the admin log."
+    # No permission node here on purpose: access is decided in AdminLogCommand based on
+    # OP, ssoggysouls.adminlog, admin-log.allow-all-players, or admin-log.trusted-viewers
+    # (a plugin.yml permission would block non-OPs before that config is ever consulted).
 
   limbo:
     description: Visit the Limbo world as a living player
@@ -63,7 +64,7 @@ commands:
     permission-message: "&cYou don't have permission to use this command."
 
   revivalconfig:
-    description: Configuration command for the RevivalPlusPlugin.
+    description: Configure the built-in RevivalPlus (HRM DLC) options in-game
     permission: 'revivalplus.commands'
     usage: /revivalconfig <type:STRUCTURE/GAMERULE/TIMER> <setting:blocktag/configrule> <option:structoption/boolean/number> [blockid:block]
   
@@ -73,7 +74,7 @@ commands:
     usage: /trust <action:trustoption/info> [target:player]
   
   deathlist:
-    description: Shows the avaliable public death locations on the server.
+    description: Shows the available public death locations on the server.
     permission: 'ssoggysouls.deathlist'
     usage: /deathlist [target:player]
     aliases: [obituaries]

@@ -47,9 +47,9 @@ ______________________________________________________________________
 
 ## Forge & NeoForge Mod Configuration
 
-The Forge and NeoForge versions of SSoggySouls use either a `ssoggysouls.toml` or `ssoggysouls.json` file for configuration, depending on your version.
+The Forge and NeoForge versions of SSoggySouls use a `ssoggysouls.json` file for configuration.
 
-**Location:** `config/ssoggysouls.toml` (or `.json`)
+**Location:** `config/ssoggysouls.json`
 
 > **Note:** Configuration options are designed to be consistent across all versions (Bukkit, Fabric, Forge, and NeoForge). You can edit these files manually while the server is stopped.
 >
@@ -276,7 +276,7 @@ lives:
 
   on-revive: 1                    # Lives restored when revived
 
-  grace-period: "24h"             # New player protection period
+  grace-period: "0"              # New player protection period ("24h", "2h30m", "90m"; "0" = disabled)
 
   revive-cooldown-seconds: 30     # Post-revival death protection
 
@@ -324,7 +324,7 @@ How many lives a dead player gets back when revived. Options:
 ### Grace Period
 
 ```yaml
-grace-period: "24h"
+grace-period: "0"     # "0" = disabled (the default); e.g. "24h" protects new players for a day
 
 ```
 
@@ -478,7 +478,7 @@ limbo:
 # --- FABRIC ONLY (ssoggysouls.json) ---
 #  "limboSpawnWorld": "minecraft:overworld",
 #  "limboSpawnX": 0.5,
-#  "limboSpawnY": 65.0,
+#  "limboSpawnY": 100.0,
 #  "limboSpawnZ": 0.5,
 #  "limboSpawnYaw": 0.0,
 #  "limboSpawnPitch": 0.0
@@ -663,13 +663,14 @@ revive-resistance-ticks: 100          # Ticks of Resistance given after revive (
 revive-glowing-ticks: 100             # Ticks of Glowing given after revive
 
 # -- STRUCTURE BLOCK TAGS --
-# Customize the blocks used for the revival structure
+# Customize the blocks used for the revival structure.
+# Defaults (classic HRM ritual): soul sand corners, wither roses, a beacon-base
+# block in the center, any fence, any stairs — see config.yml for full lists.
 soul-sand-blocktag:
-  - "CRYING_OBSIDIAN"
-  - "OBSIDIAN"
+  - "SOUL_SAND"
+  - "SOUL_SOIL"
 flower-blocktag:
-  - "SOUL_TORCH"
-  - "REDSTONE_TORCH"
+  - "WITHER_ROSE"
 # ... (see config.yml for full lists)
 ```
 
@@ -832,7 +833,7 @@ ______________________________________________________________________
 ## Advanced Options
 
 ```yaml
-check-for-updates: true          # Check for new versions on Modrinth
+check-for-updates: true          # Check for new versions (GitHub releases)
 
 hardcore-hearts: true            # Display hardcore hearts cosmetically
 
@@ -847,7 +848,7 @@ check-for-updates: true
 
 ```
 
-When enabled, the plugin checks Modrinth on startup for newer versions and displays update notices in console.
+When enabled, the plugin checks the GitHub releases API on startup for newer versions and displays update notices in console (downloads are on Modrinth).
 
 ### Hardcore Hearts
 

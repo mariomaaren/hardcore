@@ -44,7 +44,7 @@ public class BlockEvents implements Listener {
     private static final String KEY_DEATHTIME = "deathtime";
     private static final String KEY_DEATHHOLDER = "deathholder";
 
-    @EventHandler
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOW, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         BlockState state = event.getBlock().getState();
         if (state instanceof Skull skull) {
@@ -77,7 +77,7 @@ public class BlockEvents implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOW, ignoreCancelled = true)
     public void onBlockPlaced(BlockPlaceEvent event) {
         Block block = event.getBlock();
         if (block.getType() != Material.PLAYER_HEAD) return;

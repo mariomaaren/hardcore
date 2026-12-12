@@ -82,7 +82,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         // Keep the typed casing: offline-mode UUIDs are derived from the exact name
         String targetName = args[1].trim();
         Player onlineTarget = Bukkit.getPlayerExact(targetName);
-        OfflinePlayer targetPlayer = onlineTarget != null ? onlineTarget : cmdSender.getServer().getOfflinePlayer(targetName);
+        OfflinePlayer targetPlayer = onlineTarget != null ? onlineTarget : org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(targetName);
         UUID targetPlayerUUID = targetPlayer.getUniqueId();
         RPUtil.addUsernameToCache(playerUUID);
 

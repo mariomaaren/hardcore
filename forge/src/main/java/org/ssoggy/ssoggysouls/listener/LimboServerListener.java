@@ -86,18 +86,42 @@ public class LimboServerListener {
             java.util.List<UUID> online = server.getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).toList();
             if (online.isEmpty()) return;
             CompletableFuture.runAsync(() -> {
+                java.util.List<UUID> revived = new java.util.ArrayList<>();
                 for (UUID uuid : online) {
                     long writesSeen = CACHE_WRITES.getOrDefault(uuid, 0L);
                     try {
                         // A successful read with no record is a visitor; only a failed read keeps
                         // the last known status (otherwise a fail-closed join would stick forever)
                         PlayerData data = db.getPlayerStrict(uuid);
-                        applyRefreshedDead(uuid, data != null && data.isDead(), writesSeen);
+                        boolean dead = data != null && data.isDead();
+                        boolean wasDead = isCachedDead(uuid);
+                        applyRefreshedDead(uuid, dead, writesSeen);
+                        if (wasDead && !dead) {
+                            revived.add(uuid);
+                        }
                     } catch (java.sql.SQLException e) {
                         // keep the last known status
                     }
                 }
+                if (!revived.isEmpty()) {
+                    server.execute(() -> releaseRevivedPlayers(server, revived));
+                }
             });
+        }
+    }
+
+    /**
+     * A dead Limbo player was revived (from Main, /revive, or the DB): put them back
+     * in survival and send them to the Main server, like the Paper LimboCheckTask does.
+     */
+    private static void releaseRevivedPlayers(MinecraftServer server, java.util.List<UUID> revived) {
+        for (UUID uuid : revived) {
+            ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+            if (player == null) continue;
+            org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.info("Releasing {} from Limbo!", player.getScoreboardName());
+            player.setGameMode(GameType.SURVIVAL);
+            player.sendSystemMessage(MessageUtil.get("revive-success"));
+            org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToMain(player);
         }
     }
 
@@ -174,6 +198,8 @@ public class LimboServerListener {
         });
     }
 
+    // Note: on Forge's EventBus 7, boolean-returning listeners on a CancellableEventBus
+    // cancel the event by returning true — no setCanceled call exists anymore.
     @SubscribeEvent
     public static boolean onCommand(CommandEvent event) {
         if (db == null) return false;
@@ -229,10 +255,18 @@ public class LimboServerListener {
         player.getFoodData().setSaturation(20f);
 
         ConfigManager.ModConfig cfg = ConfigManager.getConfig();
-        Identifier worldId = Identifier.parse(cfg.getLimboSpawnWorld());
-        ServerLevel world = player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, worldId));
+        Identifier worldId = Identifier.tryParse(cfg.getLimboSpawnWorld());
+        ServerLevel world = worldId == null ? null
+                : player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, worldId));
         if (world != null) {
             player.teleportTo(world, cfg.getLimboSpawnX(), cfg.getLimboSpawnY(), cfg.getLimboSpawnZ(), java.util.Set.of(), cfg.getLimboSpawnYaw(), cfg.getLimboSpawnPitch(), true);
+        } else {
+            // Malformed or missing limbo world: fall back to the overworld spawn instead of crashing
+            org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn(
+                    "Limbo spawn world '{}' is invalid or not loaded; using overworld spawn.", cfg.getLimboSpawnWorld());
+            net.minecraft.core.BlockPos spawn = player.level().getServer().getRespawnData().pos();
+            player.teleportTo(player.level().getServer().overworld(), spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+                    java.util.Set.of(), player.getYRot(), player.getXRot(), true);
         }
 
         player.sendSystemMessage(MessageUtil.get("limbo-welcome-dead"));

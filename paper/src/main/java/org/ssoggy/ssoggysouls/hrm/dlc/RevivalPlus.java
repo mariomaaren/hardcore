@@ -58,6 +58,7 @@ public final class RevivalPlus {
         shutdownStorage(RPStatic.STATS_STORAGE);
         shutdownStorage(RPStatic.SOCIAL_STORAGE);
         shutdownStorage(RPStatic.USERNAME_CACHE);
+        org.ssoggy.ssoggysouls.hrm.dlc.enums.GAMEMODESENUM.shutdownStorage();
     }
 
     private static void shutdownStorage(RPStorage storage) {

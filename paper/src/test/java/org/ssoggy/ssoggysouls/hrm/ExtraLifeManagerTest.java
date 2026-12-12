@@ -219,6 +219,65 @@ class ExtraLifeManagerTest {
     }
 
     /**
+     * Verifies a malformed shape (wrong row lengths) falls back to the default
+     * shape instead of throwing and breaking plugin enable.
+     */
+    @Test
+    void testRegisterRecipe_invalidShapeFallsBack() {
+        when(config.getString("extra-life.recipe.row1", "GEG")).thenReturn("TOOLONGROW");
+        when(config.getString("extra-life.recipe.row2", "ENE")).thenReturn("ENE");
+        when(config.getString("extra-life.recipe.row3", "GEG")).thenReturn("G");
+        when(config.getConfigurationSection("extra-life.recipe.ingredients")).thenReturn(null);
+
+        try (MockedConstruction<ItemStack> mockedItem = mockConstruction(ItemStack.class);
+             MockedConstruction<ShapedRecipe> mockedRecipe = mockConstruction(ShapedRecipe.class, (mock, context) -> {
+                 when(mock.shape(any(String[].class))).thenReturn(mock);
+                 when(mock.setIngredient(anyChar(), any(Material.class))).thenReturn(mock);
+             })) {
+            manager.registerRecipe();
+
+            assertEquals(1, mockedRecipe.constructed().size());
+            ShapedRecipe recipeMock = mockedRecipe.constructed().get(0);
+
+            verify(recipeMock).shape("GEG", "ENE", "GEG");
+            verify(logger).log(eq(Level.WARNING), contains("Invalid extra-life recipe shape"), any(Object[].class));
+            mockedBukkit.verify(() -> Bukkit.addRecipe(recipeMock));
+        }
+    }
+
+    /**
+     * Verifies a shape character without a configured ingredient gets STONE plus a
+     * warning instead of producing a broken recipe.
+     */
+    @Test
+    void testRegisterRecipe_missingIngredientGetsStoneFallback() {
+        when(config.getString("extra-life.recipe.row1", "GEG")).thenReturn("GXG");
+        when(config.getString("extra-life.recipe.row2", "ENE")).thenReturn("ENE");
+        when(config.getString("extra-life.recipe.row3", "GEG")).thenReturn("GEG");
+
+        ConfigurationSection section = mock(ConfigurationSection.class);
+        when(config.getConfigurationSection("extra-life.recipe.ingredients")).thenReturn(section);
+        when(section.getKeys(false)).thenReturn(Set.of("G", "E", "N"));
+        when(section.getString("G", "STONE")).thenReturn("GOLD_BLOCK");
+        when(section.getString("E", "STONE")).thenReturn("EMERALD");
+        when(section.getString("N", "STONE")).thenReturn("NETHER_STAR");
+
+        try (MockedConstruction<ItemStack> mockedItem = mockConstruction(ItemStack.class);
+             MockedConstruction<ShapedRecipe> mockedRecipe = mockConstruction(ShapedRecipe.class, (mock, context) -> {
+                 when(mock.shape(any(String[].class))).thenReturn(mock);
+                 when(mock.setIngredient(anyChar(), any(Material.class))).thenReturn(mock);
+             })) {
+            manager.registerRecipe();
+
+            ShapedRecipe recipeMock = mockedRecipe.constructed().get(0);
+            verify(recipeMock).shape("GXG", "ENE", "GEG");
+            verify(recipeMock).setIngredient('X', Material.STONE);
+            verify(logger).log(eq(Level.WARNING), contains("no ingredient"), any(Object.class));
+            mockedBukkit.verify(() -> Bukkit.addRecipe(recipeMock));
+        }
+    }
+
+    /**
      * Verifies recipe removal uses the extra-life recipe key.
      */
     @Test

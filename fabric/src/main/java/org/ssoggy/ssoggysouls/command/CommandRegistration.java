@@ -257,13 +257,17 @@ public class CommandRegistration {
     private static void registerAdminLogCommand(CommandDispatcher<CommandSourceStack> dispatcher, SSoggySoulsMod plugin) {
         dispatcher.register(Commands.literal("adminlog")
             .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
-            .executes(context -> {
-                CommandSourceStack source = context.getSource();
+            .executes(context -> executeAdminLog(plugin, context.getSource(), 15))
+            .then(Commands.argument("lines", IntegerArgumentType.integer(1, 100))
+                .executes(context -> executeAdminLog(plugin, context.getSource(), IntegerArgumentType.getInteger(context, "lines"))))
+        );
+    }
 
-                CompletableFuture.runAsync(() -> {
+    private static int executeAdminLog(SSoggySoulsMod plugin, CommandSourceStack source, int lines) {
+        CompletableFuture.runAsync(() -> {
                     File logFile = plugin.getDataFolder().toPath().resolve(AdminLogger.LOG_FILE_NAME).toFile();
                     org.ssoggy.ssoggysouls.command.action.AdminLogAction.AdminLogResult result =
-                        org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, 15);
+                        org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, lines);
 
                     source.getServer().execute(() -> {
                         switch (result.type) {
@@ -289,10 +293,8 @@ public class CommandRegistration {
                                 }
                             }
                         }
-                    });
-                }, DB_EXECUTOR);
-                return 1;
-            })
-        );
+                });
+        }, DB_EXECUTOR);
+        return 1;
     }
 }

@@ -265,13 +265,18 @@ public class CommandRegistration {
     private static void registerAdminLogCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("adminlog")
             .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
-            .executes(context -> {
-                CommandSourceStack source = context.getSource();
+            .executes(context -> executeAdminLog(context.getSource(), 15))
+            .then(Commands.argument("lines", IntegerArgumentType.integer(1, 100))
+                .executes(context -> executeAdminLog(context.getSource(), IntegerArgumentType.getInteger(context, "lines"))))
+        );
+    }
 
-                CompletableFuture.runAsync(() -> {
+    private static int executeAdminLog(CommandSourceStack source, int lines) {
+        {
+            CompletableFuture.runAsync(() -> {
                     File logFile = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve(SSoggySoulsMod.MODID).resolve(AdminLogger.LOG_FILE_NAME).toFile();
                     org.ssoggy.ssoggysouls.command.action.AdminLogAction.AdminLogResult result =
-                        org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, 15);
+                        org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, lines);
 
                     source.getServer().execute(() -> {
                         switch (result.type) {
@@ -298,11 +303,10 @@ public class CommandRegistration {
                             }
                         }
                     });
-                });
+            });
+        }
 
-                return 1;
-            })
-        );
+        return 1;
     }
 
 }

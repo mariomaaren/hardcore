@@ -39,7 +39,7 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         RPCommandOutput result = new RPCommandOutput();
-        OfflinePlayer playerArg = Bukkit.getOfflinePlayer(args.length == 0 ? cmdSender.getName() : args[0]);
+        OfflinePlayer playerArg = org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(args.length == 0 ? cmdSender.getName() : args[0]);
 
         if (playerArg.getPlayer() instanceof Player onlinePlayer) {
             result.success = COMMANDOUTPUTENUM.TRUE;

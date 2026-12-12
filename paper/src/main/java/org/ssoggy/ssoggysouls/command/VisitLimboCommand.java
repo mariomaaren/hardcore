@@ -30,6 +30,11 @@ public class VisitLimboCommand implements CommandExecutor {
     }
 
     private void handleVisit(Player player) {
+        // Single-server (SQLite) setups have no Limbo server to travel to
+        if (plugin.isSingleServerMode()) {
+            player.sendMessage(MessageUtil.get("limbo-visit-single-server"));
+            return;
+        }
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
 

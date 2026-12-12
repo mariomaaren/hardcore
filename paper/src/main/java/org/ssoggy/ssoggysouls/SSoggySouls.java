@@ -269,7 +269,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         mainServerListener = new MainServerListener(this, mainReviveCheckTask);
         getServer().getPluginManager().registerEvents(mainServerListener, this);
 
-        int intervalSeconds = getConfig().getInt("limbo.check-interval-seconds", 3);
+        int intervalSeconds = Math.max(1, getConfig().getInt("limbo.check-interval-seconds", 3));
         long intervalTicks = intervalSeconds * 20L;
         mainReviveCheckTask.runTaskTimer(this, 60L, intervalTicks);
         getLogger().log(Level.INFO, "Main revive check task started (every {0}s).", intervalSeconds);
@@ -311,7 +311,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         limboServerListener = new LimboServerListener(this, limboCheckTask);
         getServer().getPluginManager().registerEvents(limboServerListener, this);
 
-        int intervalSeconds = getConfig().getInt("limbo.check-interval-seconds", 3);
+        int intervalSeconds = Math.max(1, getConfig().getInt("limbo.check-interval-seconds", 3));
         long intervalTicks = intervalSeconds * 20L;
         limboCheckTask.runTaskTimer(this, 60L, intervalTicks);
         getLogger().log(Level.INFO, "Limbo check task started (every {0}s).", intervalSeconds);
@@ -426,6 +426,13 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         if (limboServerListener != null) {
             limboServerListener.refreshLimboSpawnCache();
         }
+
+        // Refresh DLC (RevivalPlus) blocktags/rules/timers too, so /psadmin reload picks
+        // up hrm.* edits without a restart. RPStatic.CLIENT is only set once the DLC
+        // has been enabled, hence the guard (first load happens before that).
+        if (org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT != null) {
+            org.ssoggy.ssoggysouls.hrm.dlc.util.RPConfig.init();
+        }
     }
 
     private String resolveDeathMode(String configuredMode) {
@@ -464,7 +471,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
             if (millis >= 0) {
                 return millis;
             }
-            getLogger().log(Level.WARNING, "Invalid grace-period format: {0}. Using default of 24h.", gracePeriodStr);
+            getLogger().log(Level.WARNING, "Invalid grace-period format: {0}. Treating as disabled (0).", gracePeriodStr);
         }
 
         // Fall back to old format (hours as integer) for backward compatibility
@@ -473,8 +480,8 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
             return hours * 3600_000L;
         }
 
-        // Default to 24 hours
-        return 24 * 3600_000L;
+        // No grace configured: disabled (matches the shipped config default "0")
+        return 0L;
     }
 
     private void loadLimboSpawn() {

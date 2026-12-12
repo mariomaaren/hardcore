@@ -85,6 +85,13 @@ class SetLivesCommandTest {
             runnable.run();
             return null;
         }).when(scheduler).runTaskAsynchronously(eq(plugin), any(Runnable.class));
+
+        // Execute main-thread tasks synchronously too (in-game effects are scheduled there)
+        doAnswer(invocation -> {
+            Runnable runnable = invocation.getArgument(1);
+            runnable.run();
+            return null;
+        }).when(scheduler).runTask(eq(plugin), any(Runnable.class));
     }
 
     @AfterEach
@@ -135,9 +142,9 @@ class SetLivesCommandTest {
         boolean resultOne = setLivesCommand.onCommand(sender, command, "psetlives", new String[]{"PlayerName"});
         boolean resultThree = setLivesCommand.onCommand(sender, command, "psetlives", new String[]{"PlayerName", "3", "extra"});
 
-        assertFalse(resultZero);
-        assertFalse(resultOne);
-        assertFalse(resultThree);
+        assertTrue(resultZero);
+        assertTrue(resultOne);
+        assertTrue(resultThree);
 
         commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(
                 eq(sender),
@@ -152,7 +159,7 @@ class SetLivesCommandTest {
 
         boolean result = setLivesCommand.onCommand(sender, command, "psetlives", args);
 
-        assertFalse(result, "Command should return false for invalid number format");
+        assertTrue(result, "Command should return true for invalid number format");
         commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(
                 eq(sender),
                 eq("&cInvalid number: invalid_number"),
@@ -166,7 +173,7 @@ class SetLivesCommandTest {
 
         boolean result = setLivesCommand.onCommand(sender, command, "psetlives", args);
 
-        assertFalse(result, "Command should return false for negative lives");
+        assertTrue(result, "Command should return true for negative lives");
         commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(
                 eq(sender),
                 eq("&cLives cannot be negative."),
@@ -180,7 +187,7 @@ class SetLivesCommandTest {
 
         boolean result = setLivesCommand.onCommand(sender, command, "psetlives", args);
 
-        assertFalse(result, "Command should return false when exceeding max lives");
+        assertTrue(result, "Command should return true when exceeding max lives");
         commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(
                 eq(sender),
                 eq("&cMaximum lives: 10"),
@@ -228,6 +235,10 @@ class SetLivesCommandTest {
         when(db.getPlayerByName("DeadUser")).thenReturn(data);
         when(sender.getName()).thenReturn("AdminUser");
 
+        Player onlineTarget = mock(Player.class);
+        when(onlineTarget.isOnline()).thenReturn(true);
+        bukkitMock.when(() -> Bukkit.getPlayer(targetUuid)).thenReturn(onlineTarget);
+
         try (MockedStatic<PlayerRevivalUtil> revivalUtilMock = Mockito.mockStatic(PlayerRevivalUtil.class)) {
             boolean result = setLivesCommand.onCommand(sender, command, "psetlives", new String[]{"DeadUser", "3"});
 
@@ -239,15 +250,46 @@ class SetLivesCommandTest {
     }
 
     @Test
+    void testSetLivesToZeroKillsAlivePlayer() {
+        UUID targetUuid = UUID.randomUUID();
+        PlayerData data = mock(PlayerData.class);
+        when(data.getUuid()).thenReturn(targetUuid);
+        when(data.getUsername()).thenReturn("AliveUser");
+        when(data.isDead()).thenReturn(false);
+        when(db.getPlayerByName("AliveUser")).thenReturn(data);
+        when(sender.getName()).thenReturn("AdminUser");
+
+        Player onlineTarget = mock(Player.class);
+        when(onlineTarget.isOnline()).thenReturn(true);
+        bukkitMock.when(() -> Bukkit.getPlayer(targetUuid)).thenReturn(onlineTarget);
+
+        try (MockedStatic<org.ssoggy.ssoggysouls.util.DeathTransitionUtil> deathMock =
+                     Mockito.mockStatic(org.ssoggy.ssoggysouls.util.DeathTransitionUtil.class)) {
+            boolean result = setLivesCommand.onCommand(sender, command, "psetlives", new String[]{"AliveUser", "0"});
+
+            assertTrue(result);
+            verify(db).setLives(targetUuid, 0);
+            deathMock.verify(() -> org.ssoggy.ssoggysouls.util.DeathTransitionUtil.applyDeathTransition(plugin, onlineTarget));
+        }
+    }
+
+    @Test
     void testOnTabComplete() {
         tabCompleteUtilMock.when(() -> TabCompleteUtil.getOnlinePlayerNames("Tar"))
                 .thenReturn(Collections.singletonList("TargetUser"));
+        tabCompleteUtilMock.when(() -> TabCompleteUtil.filterStartsWith(any(), eq("")))
+                .thenReturn(Arrays.asList("1", "2", "3", "5"));
+        tabCompleteUtilMock.when(() -> TabCompleteUtil.filterStartsWith(any(), eq("5")))
+                .thenReturn(Collections.singletonList("5"));
 
         List<String> arg1Completions = setLivesCommand.onTabComplete(sender, command, "psetlives", new String[]{"Tar"});
         assertEquals(Collections.singletonList("TargetUser"), arg1Completions);
 
         List<String> arg2Completions = setLivesCommand.onTabComplete(sender, command, "psetlives", new String[]{"TargetUser", ""});
         assertEquals(Arrays.asList("1", "2", "3", "5"), arg2Completions);
+
+        List<String> arg2Filtered = setLivesCommand.onTabComplete(sender, command, "psetlives", new String[]{"TargetUser", "5"});
+        assertEquals(Collections.singletonList("5"), arg2Filtered);
 
         List<String> arg3Completions = setLivesCommand.onTabComplete(sender, command, "psetlives", new String[]{"TargetUser", "1", "extra"});
         assertEquals(Collections.emptyList(), arg3Completions);

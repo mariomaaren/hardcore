@@ -63,6 +63,8 @@ public class GhostModeEvents {
         }
     }
 
+    // Note: on Forge's EventBus 7, boolean-returning listeners on a CancellableEventBus
+    // cancel the event by returning true — there is no setCanceled method anymore.
     @SubscribeEvent
     public static boolean onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return false;

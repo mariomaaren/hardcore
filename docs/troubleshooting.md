@@ -227,7 +227,7 @@ ______________________________________________________________________
 
 ```yaml
 lives:
-  grace-period: "24h"  # NOT "0" which disables it
+  grace-period: "24h"  # "0" disables grace entirely (that is the default)
 
 ```
 
@@ -257,7 +257,7 @@ For players who joined before enabling grace period:
 
 ```text
 
-/psadmin grace <player> 24
+/psadmin grace set <player> 24h
 
 ```
 
@@ -738,19 +738,17 @@ hrm:
 
 ```
 
-#### - Use Correct Recipe (Shapeless)
+#### - Use Correct Recipe (Shaped)
 
-Place anywhere in crafting grid:
+Arrange in this exact pattern in the 3x3 grid:
 
-- 4 Obsidian
+- Row 1: Obsidian, Ghast Tear, Obsidian
 
-- 2 Ghast Tear
+- Row 2: Totem of Undying, Any Skull/Head, Totem of Undying
 
-- 2 Totem of Undying
+- Row 3: Obsidian, Ghast Tear, Obsidian
 
-- 1 Any Skull/Head
-
-**Note:** Order doesn't matter (shapeless recipe).
+**Note:** It is a shaped recipe - the arrangement matters.
 
 #### - Restart Server
 

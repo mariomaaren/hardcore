@@ -153,4 +153,15 @@ public enum GAMEMODESENUM {
             // section might not exist yet
         }
     }
+
+    /** Shuts down the backing storage executor. Called on plugin disable to avoid leaking a thread per reload. */
+    public static void shutdownStorage() {
+        try {
+            if (storage != null) {
+                storage.shutdown();
+            }
+        } catch (Exception ignored) {
+            // best effort during shutdown
+        }
+    }
 }

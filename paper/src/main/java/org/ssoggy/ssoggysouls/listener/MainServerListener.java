@@ -256,6 +256,29 @@ public class MainServerListener implements Listener {
         }
     }
 
+    /**
+     * Restores a spectator to survival after their revival was detected in the DB
+     * (e.g. by MainReviveCheckTask). Silent so it is not mistaken for an external
+     * HRM revive, and grants the revive cooldown so the restored life isn't lost
+     * to an immediate second death.
+     */
+    public void restoreSpectatorSilently(Player player) {
+        UUID uuid = player.getUniqueId();
+        setGameModeSilently(player, GameMode.SURVIVAL);
+        grantReviveCooldown(uuid);
+        hybridWindowUsed.remove(uuid);
+        cancelHybridTransfer(uuid);
+    }
+
+    /**
+     * Adds a player to the revive-check tracking set, for players who were put into
+     * spectator outside the normal death flow (e.g. /psadmin kill or lives set to 0),
+     * so a later DB-side revive still restores them.
+     */
+    public void trackSpectatorForReviveCheck(UUID uuid) {
+        mainReviveCheckTask.addSpectator(uuid);
+    }
+
     @EventHandler(priority = EventPriority.NORMAL)
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();

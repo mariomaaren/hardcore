@@ -3,6 +3,7 @@ package org.ssoggy.ssoggysouls.hrm;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 import org.bukkit.Bukkit;
@@ -41,6 +42,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -165,6 +167,64 @@ class ReviveSkullManagerTest {
 
             assertNotNull(result);
             verify(result, never()).setItemMeta(any());
+        }
+    }
+
+    @Test
+    void testOpenMenu_exactMultipleOfNineHasNoEmptyRow() {
+        org.bukkit.entity.Player player = mock(org.bukkit.entity.Player.class);
+        org.bukkit.inventory.Inventory inv = mock(org.bukkit.inventory.Inventory.class);
+        mockedBukkit.when(() -> Bukkit.createInventory(any(), any(Integer.class), any(Component.class)))
+                .thenReturn(inv);
+
+        java.util.List<org.ssoggy.ssoggysouls.model.PlayerData> dead = new java.util.ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            dead.add(org.ssoggy.ssoggysouls.model.PlayerData.createNew(UUID.randomUUID(), "Dead" + i, 0));
+        }
+
+        org.bukkit.inventory.meta.SkullMeta skullMeta = mock(org.bukkit.inventory.meta.SkullMeta.class);
+        try (MockedConstruction<ItemStack> mockedItem = mockConstruction(ItemStack.class, (mock, context) -> {
+            when(mock.getItemMeta()).thenReturn(skullMeta);
+        })) {
+            manager.openMenu(player, dead);
+        }
+
+        // 9 dead players = exactly one row, not two rows with a trailing empty one
+        ArgumentCaptor<Integer> slotsCaptor = ArgumentCaptor.forClass(Integer.class);
+        mockedBukkit.verify(() -> Bukkit.createInventory(any(), slotsCaptor.capture(), any(Component.class)));
+        assertEquals(9, slotsCaptor.getValue());
+        verify(player).openInventory(inv);
+    }
+
+    @Test
+    void testOpenMenu_roundsUpAndCapsAt54() {
+        org.bukkit.entity.Player player = mock(org.bukkit.entity.Player.class);
+        org.bukkit.inventory.Inventory inv = mock(org.bukkit.inventory.Inventory.class);
+        mockedBukkit.when(() -> Bukkit.createInventory(any(), any(Integer.class), any(Component.class)))
+                .thenReturn(inv);
+
+        org.bukkit.inventory.meta.SkullMeta skullMeta = mock(org.bukkit.inventory.meta.SkullMeta.class);
+        try (MockedConstruction<ItemStack> mockedItem = mockConstruction(ItemStack.class, (mock, context) -> {
+            when(mock.getItemMeta()).thenReturn(skullMeta);
+        })) {
+            java.util.List<org.ssoggy.ssoggysouls.model.PlayerData> dead = new java.util.ArrayList<>();
+            for (int i = 0; i < 10; i++) {
+                dead.add(org.ssoggy.ssoggysouls.model.PlayerData.createNew(UUID.randomUUID(), "Dead" + i, 0));
+            }
+            manager.openMenu(player, dead);
+
+            ArgumentCaptor<Integer> slotsCaptor = ArgumentCaptor.forClass(Integer.class);
+            mockedBukkit.verify(() -> Bukkit.createInventory(any(), slotsCaptor.capture(), any(Component.class)));
+            assertEquals(18, slotsCaptor.getValue());
+
+            // 60 dead players would need 7 rows — capped at 54 (6 rows)
+            dead.clear();
+            for (int i = 0; i < 60; i++) {
+                dead.add(org.ssoggy.ssoggysouls.model.PlayerData.createNew(UUID.randomUUID(), "Dead" + i, 0));
+            }
+            manager.openMenu(player, dead);
+            mockedBukkit.verify(() -> Bukkit.createInventory(any(), slotsCaptor.capture(), any(Component.class)), times(2));
+            assertEquals(54, slotsCaptor.getValue());
         }
     }
 

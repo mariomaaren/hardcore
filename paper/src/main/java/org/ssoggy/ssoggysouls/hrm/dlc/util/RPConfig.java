@@ -53,12 +53,45 @@ public class RPConfig {
         return DEFAULT_FENCES;
     }
 
+    private static final Set<Material> DEFAULT_STAIRS = Set.of(
+            Material.OAK_STAIRS, Material.SPRUCE_STAIRS, Material.BIRCH_STAIRS,
+            Material.JUNGLE_STAIRS, Material.ACACIA_STAIRS, Material.DARK_OAK_STAIRS,
+            Material.MANGROVE_STAIRS, Material.CHERRY_STAIRS, Material.BAMBOO_STAIRS,
+            Material.CRIMSON_STAIRS, Material.WARPED_STAIRS, Material.STONE_STAIRS,
+            Material.COBBLESTONE_STAIRS, Material.BRICK_STAIRS, Material.NETHER_BRICK_STAIRS,
+            Material.QUARTZ_STAIRS, Material.SANDSTONE_STAIRS, Material.RED_SANDSTONE_STAIRS,
+            Material.PRISMARINE_STAIRS, Material.PURPUR_STAIRS, Material.COBBLED_DEEPSLATE_STAIRS,
+            Material.POLISHED_BLACKSTONE_STAIRS, Material.END_STONE_BRICK_STAIRS,
+            Material.RED_NETHER_BRICK_STAIRS, Material.BLACKSTONE_STAIRS,
+            Material.POLISHED_DEEPSLATE_STAIRS,
+            Material.CUT_COPPER_STAIRS, Material.WAXED_CUT_COPPER_STAIRS
+    );
+
+    private static Set<Material> getStairBlockTagValues() {
+        try {
+            if (org.bukkit.Bukkit.getServer() != null && Tag.STAIRS != null) {
+                Set<Material> values = Tag.STAIRS.getValues();
+                if (values != null && !values.isEmpty()) {
+                    return values;
+                }
+            }
+        } catch (Throwable ignored) {
+            // Unbootstrapped Bukkit runtime in unit tests
+        }
+        return DEFAULT_STAIRS;
+    }
+
+    // Defaults match the classic HRM ritual structure documented in the README:
+    // soul sand corners, wither roses, a beacon-base block in the middle, any fence,
+    // and any stairs on the edges. All of these are configurable via the hrm.* blocktag
+    // lists in config.yml (or in-game with /revivalconfig structure).
     private static final HashMap<String, Set<Material>> defaultBlockTag = new HashMap<>(Map.ofEntries(
-            Map.entry("soul-sand-blocktag", Set.of(Material.CRYING_OBSIDIAN, Material.OBSIDIAN)),
-            Map.entry("flower-blocktag", Set.of(Material.SOUL_TORCH, Material.REDSTONE_TORCH)),
-            Map.entry("ore-blocktag", Set.of(Material.ENCHANTING_TABLE)),
+            Map.entry("soul-sand-blocktag", Set.of(Material.SOUL_SAND, Material.SOUL_SOIL)),
+            Map.entry("flower-blocktag", Set.of(Material.WITHER_ROSE)),
+            Map.entry("ore-blocktag", Set.of(Material.BEACON, Material.GOLD_BLOCK, Material.IRON_BLOCK,
+                    Material.DIAMOND_BLOCK, Material.EMERALD_BLOCK, Material.NETHERITE_BLOCK)),
             Map.entry("fence-blocktag", getFenceBlockTagValues()),
-            Map.entry("stair-blocktag", Set.of(Material.MAGMA_BLOCK)))
+            Map.entry("stair-blocktag", getStairBlockTagValues()))
     );
     private static final HashMap<String, Boolean> defaultConfigRules = new HashMap<>(Map.ofEntries(
             Map.entry("lose-inventory", false),

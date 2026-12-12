@@ -78,10 +78,19 @@ public class RPUtil {
         }
     }
 
+    /**
+     * Resolves a player by name without a blocking Mojang profile lookup when possible:
+     * uses the server's offline-player cache first and only falls back to a lookup.
+     */
+    public static org.bukkit.OfflinePlayer resolveOfflinePlayer(String name) {
+        org.bukkit.OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(name);
+        return cached != null ? cached : Bukkit.getOfflinePlayer(name);
+    }
+
     public static ItemStack createSkullWithName(@NotNull String name) {
         ItemStack skullHead = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta)skullHead.getItemMeta();
-        meta.setOwningPlayer(Bukkit.getOfflinePlayer(name));
+        meta.setOwningPlayer(resolveOfflinePlayer(name));
         meta.lore(List.of(Component.text("Used to revive this player")));
         skullHead.setItemMeta(meta);
         return skullHead;
@@ -92,7 +101,7 @@ public class RPUtil {
         sBlock.setType(Material.PLAYER_HEAD);
         Skull sBlockState = (Skull) sBlock.getState();
 
-        sBlockState.setOwningPlayer(Bukkit.getOfflinePlayer(name));
+        sBlockState.setOwningPlayer(resolveOfflinePlayer(name));
         sBlockState.update(true);
         return sBlock;
     }

@@ -7,6 +7,8 @@ title: Commands Reference
 
 Complete list of all SSoggySouls commands for players and administrators, with examples and permission requirements.
 
+> **Note:** `/psadmin`, `/setlimbospawn`, `/limbo`, and `/leavelimbo` are currently only available on the Paper/Spigot/Purpur plugin builds. The Fabric/Forge/NeoForge builds are in an early testing phase and register `/pstatus`, `/revive`, `/psetlives`, `/adminlog` plus the `/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig` DLC commands.
+
 ## Table of Contents
 
 1. [Player Commands](#player-commands)
@@ -208,9 +210,9 @@ Force-kill a player by setting their lives to 0 and sending them to Limbo immedi
 
 ______________________________________________________________________
 
-### `/psadmin grace <player> <hours>`
+### `/psadmin grace <set|remove> <player> [time]`
 
-Set or modify a player's grace period manually.
+Set or remove a player's grace period manually.
 
 **Permission:** `ssoggysouls.admin`\
 
@@ -222,23 +224,30 @@ Set or modify a player's grace period manually.
 
 # Set a new player to have 48 hours of grace
 
-/psadmin grace NewPlayer 48
+/psadmin grace set NewPlayer 48h
 
 # Give extended grace (72 hours = 3 days)
 
-/psadmin grace PlayerName 72
+/psadmin grace set PlayerName 72h
+
+# Mixed formats work too
+
+/psadmin grace set PlayerName 1h30m
 
 # Remove grace period
 
-/psadmin grace PlayerName 0
+/psadmin grace remove PlayerName
 
 ```
 
 **Format Options:**
 
-- Number only (e.g., `24`) = hours
+- `"24h"`, `"2h30m"`, `"90m"`, `"30s"` — combined units
 
-- Can be 0 to disable grace entirely
+- Number only (e.g., `48`) = hours
+
+- If the player already has an active grace period, you get a clickable
+  confirm prompt (`/psadmin confirm overwrite|stack|cancel`)
 
 ______________________________________________________________________
 
@@ -394,6 +403,85 @@ Set the Limbo server spawn location to your current position. Must be executed o
 - All dead players will spawn here upon transfer to Limbo
 
 - Can be run multiple times to update location
+
+______________________________________________________________________
+
+### `/revivalconfig <structure|gamerule|timer|reload> ...`
+
+Configure the built-in RevivalPlus (HRM DLC) mechanics in-game: ritual structure
+block tags, gamerules, and timers. Changes are written to `config.yml` under `hrm.*`.
+
+**Permission:** `revivalplus.commands`\
+
+**Aliases:** None
+
+**Usage:**
+
+```bash
+
+# Show the blocks in a structure tag
+
+/revivalconfig structure soul-sand-blocktag
+
+# Add a block to a structure tag
+
+/revivalconfig structure soul-sand-blocktag add CRYING_OBSIDIAN
+
+# Toggle a gamerule
+
+/revivalconfig gamerule ritual-lightning-strike false
+
+# Set a timer (ticks/minutes depending on the key)
+
+/revivalconfig timer revive-resistance-ticks 200
+
+# Reload all DLC settings from config.yml
+
+/revivalconfig reload
+
+```
+
+______________________________________________________________________
+
+### `/trust <action> [player]`
+
+Manage who can see your death location in `/deathlist`.
+
+**Permission:** `ssoggysouls.trust` (default: true)\
+
+**Aliases:** None
+
+**Usage:**
+
+```bash
+
+/trust add FriendName
+
+/trust remove FriendName
+
+/trust list
+
+```
+
+______________________________________________________________________
+
+### `/deathlist [player]`
+
+Show death locations that have become public (or visible to you via trust/friends).
+
+**Permission:** `ssoggysouls.deathlist` (default: true)\
+
+**Aliases:** `/obituaries`
+
+______________________________________________________________________
+
+### `/ghostmode [player]`
+
+Toggle ghost mode for a dead player (lets them roam as a ghost near their death point).
+
+**Permission:** `revivalplus.commands`\
+
+**Aliases:** None
 
 ______________________________________________________________________
 
@@ -559,6 +647,10 @@ ______________________________________________________________________
 | `ssoggysouls.status`   | Check player status          | true    | `/pstatus`                                |
 | `ssoggysouls.visit`    | Visit Limbo as living player | true    | `/limbo`, `/leavelimbo`, `/hub`           |
 | `ssoggysouls.bypass`   | Bypass all death mechanics   | false   | (Passive - no commands)                   |
+| `ssoggysouls.trust`    | Manage death-location trust  | true    | `/trust`                                  |
+| `ssoggysouls.deathlist` | View public death locations | true    | `/deathlist`, `/obituaries`               |
+| `ssoggysouls.bypass-limbo-op-security` | Let Limbo OPs use admin commands | false | (Passive)                   |
+| `revivalplus.commands`  | DLC in-game configuration    | op      | `/revivalconfig`, `/ghostmode`             |
 
 ### Setting Permissions (Example)
 

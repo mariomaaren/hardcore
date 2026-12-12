@@ -93,7 +93,7 @@ Build a 3x3x3 beacon-ish structure to bring people back:
 - **Bottom (3x3):**
   - 4 Soul Sand at corners
   - 4 Stairs at edges (any stairs)
-  - 1 Ore block in middle (Gold/Diamond/Emerald/whatever)
+  - 1 beacon-base block in the middle (Gold/Iron/Diamond/Emerald/Netherite block, or a Beacon)
 - **Middle:**
   - 4 Wither Roses on the Soul Sand corners
   - 1 Fence on the ore block
@@ -104,7 +104,7 @@ Build a 3x3x3 beacon-ish structure to bring people back:
 
 - Auto-detects when done (saves to database)
 - Can keep or destroy the structure after (`hrm.leave-structure-base`)
-- Works with any ore block (make it harder/easier/prettier)
+- Every part of the structure is configurable via the `hrm.*-blocktag` lists in `config.yml` (or in-game with `/revivalconfig structure`)
 - Shows feedback when it works
 
 Can disable in `config.yml` (`hrm.structure-revive: false`)
@@ -115,7 +115,7 @@ Can disable in `config.yml` (`hrm.structure-revive: false`)
 
 Makes getting dead player heads way easier.
 
-**Recipe (shapeless):**
+**Recipe (shaped):**
 
 | | | |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ New players get some time to learn before deaths start counting.
 
 **How it works:**
 
-- Configurable grace time (default 24 hours, set to `"0"` to disable)
+- Configurable grace time (default `"0"` = disabled; set e.g. `"24h"` to protect new players)
 - Only counts when online (pauses when offline)
 - Deaths during grace don't cost lives
 - Shows remaining time in messages
@@ -452,7 +452,7 @@ lives:
   default: 2                      # Starting lives for new players
   max-lives: 5                    # Maximum lives cap
   on-revive: 1                    # Lives restored on revival
-  grace-period: "24h"             # New player protection (0 to disable)
+  grace-period: "0"              # New player protection ("24h", "2h30m", "90m"; "0" disables)
   revive-cooldown-seconds: 30     # Post-revival death protection
 ```
 
@@ -519,7 +519,7 @@ Use `/setlimbospawn` in-game to set this automatically.
 #### Additional Options
 
 ```yaml
-check-for-updates: true          # Check for new versions on Modrinth
+check-for-updates: true          # Check for new versions (GitHub releases)
 hardcore-hearts: true            # Display hardcore hearts cosmetically
 debug: false                     # Enable debug logging (dev only)
 ```
@@ -563,12 +563,17 @@ Variables you can use:
 | `/psadmin lives <player> <amount>` | Set a player's life count | `ssoggysouls.admin` |
 | `/psadmin revive <player>` | Revive a dead player (same as `/revive`) | `ssoggysouls.admin` |
 | `/psadmin kill <player>` | Force-kill a player (sets lives to 0, sends to Limbo) | `ssoggysouls.admin` |
-| `/psadmin grace <player> <hours>` | Set custom grace period for a player | `ssoggysouls.admin` |
+| `/psadmin grace set <player> <time>` | Set custom grace period (e.g. `1h30m`, `24h`) | `ssoggysouls.admin` |
+| `/psadmin grace remove <player>` | Remove a player's grace period | `ssoggysouls.admin` |
 | `/psadmin reset <player>` | Reset player to defaults (default lives, clear grace) | `ssoggysouls.admin` |
 | `/psadmin info <player>` | View detailed player data (UUID, lives, death state, timestamps) | `ssoggysouls.admin` |
 | `/psadmin reload` | Reload configuration from disk | `ssoggysouls.admin` |
 | `/psetlives <player> <amount>` | Legacy command - set player's lives (use `/psadmin lives` instead) | `ssoggysouls.admin` |
-| `/revivalconfig` | Advanced in-game menu to configure DLC revival mechanics | `ssoggysouls.admin` |
+| `/revivalconfig` | Configure DLC revival mechanics in-game (structure/gamerule/timer) | `revivalplus.commands` |
+| `/adminlog [lines]` | View the admin action log (default last 15 lines) | `ssoggysouls.adminlog` or `admin-log` whitelist |
+| `/trust <action> [player]` | Manage who can see your death location | `ssoggysouls.trust` (default: true) |
+| `/deathlist [player]` | Show public death locations (alias: `/obituaries`) | `ssoggysouls.deathlist` (default: true) |
+| `/ghostmode [player]` | Toggle ghost mode for dead players | `revivalplus.commands` |
 | `/setlimbospawn` | Set Limbo spawn to your current location | `ssoggysouls.admin` |
 
 **Aliases:** `/psadmin` can also be used as `/psa`
@@ -615,6 +620,10 @@ Variables you can use:
 | `ssoggysouls.status` | Can check player status | true |
 | `ssoggysouls.visit` | Can visit Limbo as a living player | true |
 | `ssoggysouls.bypass` | Bypass all death mechanics | false |
+| `ssoggysouls.adminlog` | View the admin action log | op |
+| `ssoggysouls.trust` | Manage trust list for death locations | true |
+| `ssoggysouls.deathlist` | View public death locations | true |
+| `revivalplus.commands` | Use `/revivalconfig` and `/ghostmode` | op |
 | `ssoggysouls.bypass-limbo-op-security` | Allow OPs to use admin commands on Limbo server | false |
 
 ### Limbo OP Security
@@ -736,7 +745,7 @@ If issues persist:
 
 ## Update Checking
 
-SSoggySouls includes automatic update checking via Modrinth:
+SSoggySouls includes automatic update checking via the GitHub releases API (downloads stay on Modrinth):
 
 - Checks for new versions on plugin startup
 - Displays update notifications in console

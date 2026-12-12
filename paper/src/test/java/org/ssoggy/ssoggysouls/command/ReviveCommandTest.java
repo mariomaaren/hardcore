@@ -83,6 +83,13 @@ class ReviveCommandTest {
             runnable.run();
             return null;
         }).when(scheduler).runTaskAsynchronously(eq(plugin), any(Runnable.class));
+
+        // Run main-thread tasks immediately too (post-revive effects are scheduled there)
+        doAnswer(invocation -> {
+            Runnable runnable = invocation.getArgument(1);
+            runnable.run();
+            return null;
+        }).when(scheduler).runTask(eq(plugin), any(Runnable.class));
     }
 
     @AfterEach
@@ -122,7 +129,7 @@ class ReviveCommandTest {
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[0]);
-        assertFalse(result);
+        assertTrue(result);
         commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /revive <player>", "/revive "));
     }
 
@@ -195,11 +202,17 @@ class ReviveCommandTest {
 
     @Test
     void testTabComplete() {
-        tabCompleteUtilMock.when(() -> TabCompleteUtil.getOnlinePlayerNames("de"))
-                .thenReturn(List.of("DeadUser"));
+        // Dead (spectator) players should be suggested first, then everyone else
+        org.bukkit.entity.Player dead = mock(org.bukkit.entity.Player.class);
+        when(dead.getName()).thenReturn("DeadUser");
+        when(dead.getGameMode()).thenReturn(org.bukkit.GameMode.SPECTATOR);
+        org.bukkit.entity.Player alive = mock(org.bukkit.entity.Player.class);
+        when(alive.getName()).thenReturn("AliveUser");
+        when(alive.getGameMode()).thenReturn(org.bukkit.GameMode.SURVIVAL);
+        bukkitMock.when(Bukkit::getOnlinePlayers).thenReturn(List.of(alive, dead));
 
-        List<String> result1 = cmd.onTabComplete(sender, command, "revive", new String[]{"de"});
-        assertEquals(List.of("DeadUser"), result1);
+        List<String> result1 = cmd.onTabComplete(sender, command, "revive", new String[]{""});
+        assertEquals(List.of("DeadUser", "AliveUser"), result1);
 
         List<String> result2 = cmd.onTabComplete(sender, command, "revive", new String[]{"de", "extra"});
         assertEquals(Collections.emptyList(), result2);

@@ -93,7 +93,21 @@ database:
   password: "CHANGE_ME_SECURE_PASSWORD"
 
   # Connection pool size (simultaneous DB connections, 5 is fine for most servers)
+  # [CONFIG] Ignored when type is "sqlite" (SQLite uses max-pool-size below instead)
   pool-size: 5
+
+  # SSL mode for the MySQL JDBC connection (ignored when type is "sqlite")
+  # Common values:
+  #   "VERIFY_IDENTITY" = full TLS verification (default; needs a trusted certificate)
+  #   "VERIFY_CA"       = verify the server certificate but not the hostname
+  #   "REQUIRED"        = encrypt, but don't verify the certificate
+  #   "DISABLED"        = no TLS (only for local/trusted networks!)
+  # Self-signed certificates on self-hosted MySQL usually need "REQUIRED" or "DISABLED".
+  ssl-mode: "VERIFY_IDENTITY"
+
+  # Max simultaneous SQLite connections (only used when type is "sqlite")
+  # SQLite writes are serialized, so 1 is fine for almost everyone
+  max-pool-size: 1
 
   # Table name where player data is stored (don't change unless you know what you're doing)
   table-name: "hardcore_players"
@@ -214,6 +228,8 @@ lives:
   #   "24h"    = 24 hours
   #   "2h30m"  = 2 hours 30 minutes
   #   "90m"    = 90 minutes
+  #   "30s"    = 30 seconds
+  #   "24"     = 24 hours (a bare number is treated as hours)
   #   "0"      = Disabled (no grace period)
   #
   # Recommended: "24h" (give new players 1 full day to learn the server)
@@ -393,9 +409,9 @@ hrm:
   head-wearing-effects: true
 
   # Enable crafting recipe for Revive Skull
-  # Revive Skull = craftable item to select dead player heads for revival
-  # Recipe: G E G / E N E / G E G
-  #   G = Gold Block, E = Emerald, N = Nether Star
+  # Revive Skull = craftable item to open the dead-player menu
+  # Recipe (shaped): O G O / T S T / O G O
+  #   O = Obsidian, G = Ghast Tear, T = Totem of Undying, S = any skull/head
   # [CONFIG] SINGLE SERVER: Configure as desired
   # [CONFIG] DUAL SERVER: Keep the same on both servers
   revive-skull-recipe: true
@@ -411,6 +427,8 @@ hrm:
   lose-inventory: false
 
   # Can ghosts (dead players) open menus and inventories?
+  # (Enforced on the Fabric/Forge/NeoForge builds; on Paper ghosts are in spectator
+  # mode, which already blocks container interaction.)
   restrict-menu-access: true
 
   # Do creative mode players drop heads when killed?
@@ -423,6 +441,7 @@ hrm:
   head-effects: true
 
   # Do dropped player heads burn in lava? (If false, they are placed as blocks instead)
+  # (On Paper this maps to hrm.head-place-as-block / hrm.head-fireproof above.)
   head-burns-in-lava: false
 
   # Does lightning strike the structure when a player is revived?
@@ -455,14 +474,26 @@ hrm:
 
   # -- STRUCTURE BLOCK TAGS --
   # The blocks required for different parts of the revival structure.
+  # Defaults describe the classic HRM ritual (see README): soul sand corners,
+  # wither roses on them, a beacon-base block in the middle, a fence on top of
+  # that, and stairs on the edges. Edit these lists (or use /revivalconfig
+  # structure <tag> add/remove <block>) to customize the structure.
+  # Corner blocks (below the flowers):
   soul-sand-blocktag:
-    - "CRYING_OBSIDIAN"
-    - "OBSIDIAN"
+    - "SOUL_SAND"
+    - "SOUL_SOIL"
+  # "Flower" blocks placed on the corners, next to the fence:
   flower-blocktag:
-    - "SOUL_TORCH"
-    - "REDSTONE_TORCH"
+    - "WITHER_ROSE"
+  # Center block of the bottom layer (below the fence):
   ore-blocktag:
-    - "ENCHANTING_TABLE"
+    - "BEACON"
+    - "GOLD_BLOCK"
+    - "IRON_BLOCK"
+    - "DIAMOND_BLOCK"
+    - "EMERALD_BLOCK"
+    - "NETHERITE_BLOCK"
+  # Block the player head is placed on:
   fence-blocktag:
     - "OAK_FENCE"
     - "SPRUCE_FENCE"
@@ -476,8 +507,36 @@ hrm:
     - "CRIMSON_FENCE"
     - "WARPED_FENCE"
     - "NETHER_BRICK_FENCE"
+  # Edge blocks of the bottom layer:
   stair-blocktag:
-    - "MAGMA_BLOCK"
+    - "OAK_STAIRS"
+    - "SPRUCE_STAIRS"
+    - "BIRCH_STAIRS"
+    - "JUNGLE_STAIRS"
+    - "ACACIA_STAIRS"
+    - "DARK_OAK_STAIRS"
+    - "MANGROVE_STAIRS"
+    - "CHERRY_STAIRS"
+    - "BAMBOO_STAIRS"
+    - "CRIMSON_STAIRS"
+    - "WARPED_STAIRS"
+    - "STONE_STAIRS"
+    - "COBBLESTONE_STAIRS"
+    - "BRICK_STAIRS"
+    - "NETHER_BRICK_STAIRS"
+    - "QUARTZ_STAIRS"
+    - "SANDSTONE_STAIRS"
+    - "RED_SANDSTONE_STAIRS"
+    - "PRISMARINE_STAIRS"
+    - "PURPUR_STAIRS"
+    - "BLACKSTONE_STAIRS"
+    - "POLISHED_BLACKSTONE_STAIRS"
+    - "COBBLED_DEEPSLATE_STAIRS"
+    - "POLISHED_DEEPSLATE_STAIRS"
+    - "RED_NETHER_BRICK_STAIRS"
+    - "END_STONE_BRICK_STAIRS"
+    - "CUT_COPPER_STAIRS"
+    - "WAXED_CUT_COPPER_STAIRS"
 
 
 # ───────────────────────────────────────────────────────────────────────────────
@@ -568,6 +627,9 @@ messages:
 
   # Message when trying to visit Limbo but already dead
   limbo-visit-already-dead: "&cYou are already dead! You'll be sent to Limbo automatically."
+
+  # Message when trying to visit Limbo on a single-server (SQLite) setup
+  limbo-visit-single-server: "&cThis server has no Limbo to visit (single-server mode)."
 
   # Message shown when a command can only be used by players
   command-only-players: "&cOnly players can use this command."

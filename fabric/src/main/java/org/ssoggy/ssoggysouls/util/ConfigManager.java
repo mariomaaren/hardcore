@@ -125,6 +125,7 @@ public class ConfigManager {
         // --- DLC / Ghost Mode ---
         private boolean loseInventory = false;
         private boolean ghostModeParticles = false;
+        @com.google.gson.annotations.SerializedName("spectatorHeadrestrictRadius")
         private int spectatorHeadRestrictRadius = 16;
         private boolean restrictMenuAccess = true;
         private boolean creativePlayersDropHeads = false;
@@ -149,15 +150,15 @@ public class ConfigManager {
 
         // --- Structure Block Tags ---
         @SerializedName("soulSandBlocktag")
-        private java.util.List<String> soulSandBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("CRYING_OBSIDIAN", "OBSIDIAN"));
+        private java.util.List<String> soulSandBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("SOUL_SAND", "SOUL_SOIL"));
         @SerializedName("flowerBlocktag")
-        private java.util.List<String> flowerBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("SOUL_TORCH", "REDSTONE_TORCH"));
+        private java.util.List<String> flowerBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("WITHER_ROSE"));
         @SerializedName("oreBlocktag")
-        private java.util.List<String> oreBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("ENCHANTING_TABLE"));
+        private java.util.List<String> oreBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("BEACON", "GOLD_BLOCK", "IRON_BLOCK", "DIAMOND_BLOCK", "EMERALD_BLOCK", "NETHERITE_BLOCK"));
         @SerializedName("fenceBlocktag")
         private java.util.List<String> fenceBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("OAK_FENCE", "SPRUCE_FENCE", "BIRCH_FENCE", "JUNGLE_FENCE", "ACACIA_FENCE", "DARK_OAK_FENCE", "MANGROVE_FENCE", "CHERRY_FENCE", "BAMBOO_FENCE", "CRIMSON_FENCE", "WARPED_FENCE", "NETHER_BRICK_FENCE"));
         @SerializedName("stairBlocktag")
-        private java.util.List<String> stairBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("MAGMA_BLOCK"));
+        private java.util.List<String> stairBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("OAK_STAIRS", "SPRUCE_STAIRS", "BIRCH_STAIRS", "JUNGLE_STAIRS", "ACACIA_STAIRS", "DARK_OAK_STAIRS", "MANGROVE_STAIRS", "CHERRY_STAIRS", "BAMBOO_STAIRS", "CRIMSON_STAIRS", "WARPED_STAIRS", "STONE_STAIRS", "COBBLESTONE_STAIRS", "BRICK_STAIRS", "NETHER_BRICK_STAIRS", "QUARTZ_STAIRS", "SANDSTONE_STAIRS", "RED_SANDSTONE_STAIRS", "PRISMARINE_STAIRS", "PURPUR_STAIRS", "BLACKSTONE_STAIRS", "POLISHED_BLACKSTONE_STAIRS", "COBBLED_DEEPSLATE_STAIRS", "POLISHED_DEEPSLATE_STAIRS", "RED_NETHER_BRICK_STAIRS", "END_STONE_BRICK_STAIRS", "CUT_COPPER_STAIRS", "WAXED_CUT_COPPER_STAIRS"));
 
         // --- Debug ---
         private boolean debug = false;

@@ -2,6 +2,7 @@ package org.ssoggy.ssoggysouls.hrm;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -129,9 +130,10 @@ public class ReviveSkullManager implements Listener {
         });
     }
 
-    private void openMenu(Player player, List<PlayerData> deadPlayers) {
-        int slots = Math.min(54, ((deadPlayers.size() / 9) + 1) * 9);
-        slots = Math.max(9, slots);
+    // package-private for tests
+    void openMenu(Player player, List<PlayerData> deadPlayers) {
+        // Round up to full rows so a multiple of 9 doesn't add a trailing empty row
+        int slots = Math.max(9, Math.min(54, ((deadPlayers.size() + 8) / 9) * 9));
         Inventory inv = Bukkit.createInventory(null, slots, MENU_TITLE);
 
         int maxItems = Math.min(deadPlayers.size(), slots);
@@ -149,10 +151,16 @@ public class ReviveSkullManager implements Listener {
         if (meta != null) {
             meta.setOwningPlayer(Bukkit.getOfflinePlayer(data.getUuid()));
             meta.displayName(Component.text(data.getUsername(), NamedTextColor.RED));
-            meta.lore(List.of(
-                    Component.text("Status: ", NamedTextColor.GRAY).append(Component.text("Dead", NamedTextColor.DARK_RED)),
-                    Component.empty(),
-                    Component.text("Click to receive their head", NamedTextColor.YELLOW)));
+            List<Component> lore = new java.util.ArrayList<>(List.of(
+                    Component.text("Status: ", NamedTextColor.GRAY).append(Component.text("Dead", NamedTextColor.DARK_RED))));
+            if (data.getLastDeath() > 0) {
+                lore.add(Component.text("Died: ", NamedTextColor.GRAY).append(Component.text(
+                        new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath())),
+                        NamedTextColor.DARK_GRAY)));
+            }
+            lore.add(Component.empty());
+            lore.add(Component.text("Click to receive their head", NamedTextColor.YELLOW));
+            meta.lore(lore);
             head.setItemMeta(meta);
         }
         return head;
@@ -174,7 +182,27 @@ public class ReviveSkullManager implements Listener {
         if (owner == null) return;
 
         Player player = (Player) event.getWhoClicked();
+        UUID ownerUuid = owner.getUniqueId();
 
+        // Re-check on the DB thread: the player may have been revived between opening
+        // the menu and clicking, in which case handing out their head makes no sense.
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            boolean stillDead = plugin.getDatabaseManager().isPlayerDead(ownerUuid);
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) return;
+                if (!stillDead) {
+                    player.sendMessage(MessageUtil.colorize(
+                            "&c" + (owner.getName() != null ? owner.getName() : "That player")
+                                    + " has already been revived."));
+                    player.closeInventory();
+                    return;
+                }
+                giveHead(player, owner);
+            });
+        });
+    }
+
+    private static void giveHead(Player player, OfflinePlayer owner) {
         ItemStack headItem = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta headMeta = (SkullMeta) headItem.getItemMeta();
         if (headMeta != null) {
@@ -191,6 +219,8 @@ public class ReviveSkullManager implements Listener {
         player.closeInventory();
         player.sendMessage(MessageUtil.colorize(
                 "\u0026aReceived \u0026e" + owner.getName() + "\u0026a's head."));
+        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ITEM_PICKUP,
+                org.bukkit.SoundCategory.PLAYERS, 0.6f, 1.4f);
     }
 
     @EventHandler

@@ -11,13 +11,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
 
 
 
@@ -29,7 +27,6 @@ import org.ssoggy.ssoggysouls.util.CommandUtil;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.PermissionUtil;
 import org.ssoggy.ssoggysouls.util.PlayerRevivalUtil;
-import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
 import org.ssoggy.ssoggysouls.util.TabCompleteUtil;
 import org.ssoggy.ssoggysouls.util.TimeUtil;
 import org.ssoggy.ssoggysouls.util.AdminLogger;
@@ -436,67 +433,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     }
 
     private void applyDeathTransition(Player target) {
-        if (!target.isOnline()) return;
-
-        // Already on Limbo: apply the same dead state a dead player gets on join
-        if (plugin.isLimboServer() && plugin.getLimboServerListener() != null) {
-            plugin.getLimboServerListener().markDead(target);
-            return;
-        }
-
-        if (plugin.isSingleServerMode()) {
-            target.setGameMode(GameMode.SPECTATOR);
-            target.sendMessage(MessageUtil.get("death-now-spectator"));
-            return;
-        }
-
-        String deathMode = plugin.getDeathMode();
-        switch (deathMode) {
-            case SSoggySouls.MODE_SPECTATOR -> {
-                target.setGameMode(GameMode.SPECTATOR);
-                target.sendMessage(MessageUtil.get("death-now-spectator"));
-            }
-            case SSoggySouls.MODE_HYBRID -> {
-                target.setGameMode(GameMode.SPECTATOR);
-                // Use hybrid-specific warning message with timeout info (consistent with normal death flow)
-                int timeout = plugin.getHybridTimeoutSeconds();
-                String timeoutStr = formatTime(timeout);
-                target.sendMessage(MessageUtil.get("death-hybrid-warning",
-                        "timeout", timeoutStr));
-
-                // Schedule the hybrid timeout and register it for proper cancellation
-                UUID targetUuid = target.getUniqueId();
-                BukkitTask task = Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    // Remove from tracking when task executes
-                    plugin.getMainServerListener().cancelHybridTransfer(targetUuid);
-                    if (target.isOnline()) {
-                        target.sendMessage(MessageUtil.get("death-sent-to-limbo"));
-                        ServerTransferUtil.sendToLimbo(target);
-                    }
-                }, plugin.getHybridTimeoutSeconds() * 20L);
-
-                // Register task with MainServerListener so it can be cancelled if player is revived
-                plugin.getMainServerListener().registerHybridTransfer(targetUuid, task);
-            }
-            default -> {
-                target.sendMessage(MessageUtil.get("death-sent-to-limbo"));
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (target.isOnline()) {
-                        ServerTransferUtil.sendToLimbo(target);
-                    }
-                }, plugin.getSendToLimboDelayTicks());
-            }
-        }
-    }
-
-    private static String formatTime(int seconds) {
-        if (seconds >= 3600) {
-            return (seconds / 3600) + "h " + ((seconds % 3600) / 60) + "m";
-        }
-        if (seconds >= 60) {
-            return (seconds / 60) + "m " + (seconds % 60) + "s";
-        }
-        return seconds + "s";
+        org.ssoggy.ssoggysouls.util.DeathTransitionUtil.applyDeathTransition(plugin, target);
     }
 
     private void handleRevive(CommandSender sender, String[] args) {

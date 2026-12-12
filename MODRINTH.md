@@ -31,7 +31,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 **Revival Ritual:**
 Build a 3x3x3 beacon-like structure:
 
-- **Bottom:** 4 Soul Sand corners, 4 Stairs at edges, 1 Ore block in the center.
+- **Bottom:** 4 Soul Sand corners, 4 Stairs at edges, 1 beacon-base block in the center (Gold/Iron/Diamond/Emerald/Netherite block or Beacon). All parts are configurable via the `hrm.*-blocktag` lists in the config.
 - **Middle:** 4 Wither Roses on the Soul Sand, 1 Fence on the ore.
 - **Top:** Place the dead player's head on the fence to trigger a revival.
 

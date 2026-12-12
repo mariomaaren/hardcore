@@ -76,7 +76,14 @@ public class MainReviveCheckTask extends BukkitRunnable {
         for (UUID uuid : uuids) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.isOnline()) {
-                player.setGameMode(GameMode.SURVIVAL);
+                // Silent restore + revive cooldown instead of a raw setGameMode, so the
+                // change isn't picked up as an external HRM revive and the player is
+                // protected from instantly losing the life they were just given.
+                if (plugin.getMainServerListener() != null) {
+                    plugin.getMainServerListener().restoreSpectatorSilently(player);
+                } else {
+                    player.setGameMode(GameMode.SURVIVAL);
+                }
                 player.sendMessage(MessageUtil.get("revive-success"));
                 plugin.getLogger().log(Level.INFO,
                         "Restored {0} from spectator to survival (revived in DB).",

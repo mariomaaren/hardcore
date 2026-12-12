@@ -104,4 +104,32 @@ class MainReviveCheckTaskTest {
 
         verify(mockPlayer).setGameMode(GameMode.SURVIVAL);
     }
+
+    @Test
+    void testRevivedSpectatorUsesSilentRestoreWhenListenerPresent() {
+        MainReviveCheckTask task = new MainReviveCheckTask(plugin);
+        UUID uuid = UUID.randomUUID();
+
+        org.ssoggy.ssoggysouls.listener.MainServerListener listener =
+                mock(org.ssoggy.ssoggysouls.listener.MainServerListener.class);
+        when(plugin.getMainServerListener()).thenReturn(listener);
+
+        Player mockPlayer = mock(Player.class);
+        when(mockPlayer.getUniqueId()).thenReturn(uuid);
+        when(mockPlayer.isOnline()).thenReturn(true);
+        when(mockPlayer.getName()).thenReturn("SpectatorUser");
+        when(mockPlayer.getGameMode()).thenReturn(GameMode.SPECTATOR);
+        when(mockPlayer.hasPermission(anyString())).thenReturn(false);
+        mockedBukkit.when(() -> Bukkit.getPlayer(uuid)).thenReturn(mockPlayer);
+
+        task.addSpectator(uuid);
+
+        when(db.arePlayersDead(any())).thenReturn(Map.of(uuid, false));
+        task.run();
+
+        // Silent restore (not a raw setGameMode that the gamemode listener would
+        // misread as an external HRM revive) — includes the revive cooldown.
+        verify(listener).restoreSpectatorSilently(mockPlayer);
+        verify(mockPlayer, never()).setGameMode(any());
+    }
 }

@@ -116,7 +116,7 @@ ______________________________________________________________________
 
 ### Q: How long is the grace period?
 
-**A:** The grace period is **configurable** (default: 24 hours).
+**A:** The grace period is **configurable** (default: `"0"` = disabled; set e.g. `"24h"` to protect new players for a day).
 
 **Important:** The timer counts **only when you're online** (pauses when you log off).
 
@@ -255,31 +255,23 @@ Once the head is placed, the plugin auto-detects and revives the player!
 
 ______________________________________________________________________
 
-### Q: What ore block should I use?
+### Q: What center block should I use for the ritual?
 
-**A:** Any ore block works! Choose for:
+**A:** Any beacon-base block works (these are what the structure detects): Gold Block, Iron Block, Diamond Block, Emerald Block, Netherite Block, or a Beacon. Choose for:
 
-- **Difficulty** - Diamond = harder, Iron = easier
+- **Difficulty** - Diamond/Netherite = harder, Gold/Iron = easier
 
 - **Aesthetics** - Pick your favorite color
 
 - **Availability** - Use what you have most of
 
-Common choices:
-
-- Gold Ore = gold color, easy to find
-
-- Diamond Ore = blue, harder to find
-
-- Emerald Ore = green, matches nature theme
-
-- Any other ore works fine too!
+The block list is configurable via `hrm.ore-blocktag` in `config.yml`.
 
 ______________________________________________________________________
 
 ### Q: How do I get the Revive Skull?
 
-**A:** Craft it with this recipe (shapeless):
+**A:** Craft it with this shaped recipe:
 
 |                  |                |                  |
 | ---------------- | -------------- | ---------------- |

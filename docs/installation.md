@@ -255,7 +255,7 @@ The Forge and NeoForge versions are installed similarly to the Bukkit version, b
 ### Installation Steps
 
 1. Place `SSoggySouls-Forge-X.X.X.jar` or `SSoggySouls-NeoForge-X.X.X.jar` into the `mods/` folder.
-2. Start the server to generate `config/ssoggysouls.toml` (or `ssoggysouls.json` depending on build).
+2. Start the server to generate `config/ssoggysouls.json`.
 3. Stop the server and configure as needed.
 
 > **Note:** Fabric, Forge, and NeoForge versions are currently in an early testing phase. Expect frequent updates and please report any bugs you find!
