@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.ssoggy.ssoggysouls.SSoggySouls;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
+import org.ssoggy.ssoggysouls.model.PlayerData;
+import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.task.MainReviveCheckTask;
 
 import java.util.UUID;
@@ -110,6 +112,44 @@ class MainServerListenerTest {
         when(respawn.getPlayer()).thenReturn(player);
         listener.onPlayerRespawn(respawn);
         verify(player, never()).sendMessage(contains(org.ssoggy.ssoggysouls.util.MessageUtil.get("death-sent-to-limbo")));
+    }
+
+    @Test
+    void returningJoinSendsStatusWhenEnabled() throws java.sql.SQLException {
+        DatabaseManager db = plugin.getDatabaseManager();
+        PlayerData data = mock(PlayerData.class);
+        when(data.getUsername()).thenReturn("Tester");
+        when(data.getLastSeen()).thenReturn(0L);
+        when(data.isDead()).thenReturn(false);
+        when(data.isInGracePeriod(0L)).thenReturn(false);
+        when(data.getLives()).thenReturn(3);
+        when(db.getPlayerStrict(uuid)).thenReturn(data);
+        when(plugin.isJoinStatusMessage()).thenReturn(true);
+        when(plugin.getGracePeriodMillis()).thenReturn(0L);
+
+        PlayerJoinEvent join = mock(PlayerJoinEvent.class);
+        when(join.getPlayer()).thenReturn(player);
+        listener.onPlayerJoin(join);
+
+        verify(player).sendMessage(MessageUtil.get("status-alive", "player", "Tester", "lives", 3));
+    }
+
+    @Test
+    void returningJoinSkipsStatusWhenDisabled() throws java.sql.SQLException {
+        DatabaseManager db = plugin.getDatabaseManager();
+        PlayerData data = mock(PlayerData.class);
+        when(data.getUsername()).thenReturn("Tester");
+        when(data.getLastSeen()).thenReturn(0L);
+        when(data.isDead()).thenReturn(false);
+        when(db.getPlayerStrict(uuid)).thenReturn(data);
+        when(plugin.isJoinStatusMessage()).thenReturn(false);
+        when(plugin.getGracePeriodMillis()).thenReturn(0L);
+
+        PlayerJoinEvent join = mock(PlayerJoinEvent.class);
+        when(join.getPlayer()).thenReturn(player);
+        listener.onPlayerJoin(join);
+
+        verify(player, never()).sendMessage(contains("Lives:"));
     }
 
     @Test

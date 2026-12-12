@@ -345,6 +345,12 @@ main:
   # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo)
   welcome-message: true
 
+  # Also show returning players their status (lives / grace / dead) on every join
+  # (first-join players already get the welcome message)
+  # [CONFIG] SINGLE SERVER: Configure as desired
+  # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo)
+  join-status-message: false
+
 # ───────────────────────────────────────────────────────────────────────────────
 # Hardcore Revive Mode (HRM) Settings
 # These control the revival structures and items for reviving dead players

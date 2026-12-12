@@ -777,6 +777,7 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - **More loader parity** - `/psadmin info` shows online/grace/first-join, `/pstatus` shows grace and death time, `/psadmin kill` plays the final-death title+sound, dead players get the full LIMBO welcome banner.
 - **Configurable item lore** - dropped heads, Revive Skull and Extra Life lore are message keys on all platforms (`head-lore-*`, `skull-item-lore-*`, `extralife-lore-*`).
 - **Perf & fixes** - username index on the players table (SQLite/MySQL); `/deathlist <player>` header shows the player name instead of the UUID.
+- **Join status reminder** - opt-in `main.join-status-message` shows returning players their lives/grace/dead status on every join (all platforms).
 - **Limbo welcome parity** - loaders now show the same detailed multi-line "LIMBO" welcome as Paper when a dead player arrives.
 - **Configurable messages** - All remaining hardcoded admin/ritual/permission strings on every platform are now message keys (e.g. `admin-info-*`, `admin-debug-*`, `adminlog-*`, `no-permission`, `security-limbo-op-*`, `death-location`, `revive-broadcast`); a new cross-platform parity test fails the build if a used key is missing from a platform's defaults.
 

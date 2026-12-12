@@ -84,6 +84,7 @@ public class ConfigManager {
         private String gracePeriod = "0"; // e.g., "24h"
         private int reviveCooldownSeconds = 30;
         private boolean welcomeMessage = true; // main.welcome-message
+        private boolean joinStatusMessage = false; // main.join-status-message
 
         // --- Database & Proxy (Multiplayer) ---
         private boolean isLimboServer = false;
@@ -331,6 +332,7 @@ public class ConfigManager {
         public String getGracePeriod() { return gracePeriod; }
         public int getReviveCooldownSeconds() { return reviveCooldownSeconds; }
         public boolean isWelcomeMessage() { return welcomeMessage; }
+        public boolean isJoinStatusMessage() { return joinStatusMessage; }
         public boolean isLimboServer() { return !isSingleServerDatabase() && isLimboServer; }
         public String getMainServerName() { return mainServerName; }
         public String getLimboServerName() { return limboServerName; }

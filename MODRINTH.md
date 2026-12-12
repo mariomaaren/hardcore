@@ -29,6 +29,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **More loader parity:** `/psadmin info` shows online/grace/first-join, `/pstatus` shows grace remaining and death time, `/psadmin kill` plays the final-death title + sound, and dead players get the full LIMBO welcome banner.
 - **Configurable item lore:** dropped heads, Revive Skull and Extra Life lore are message keys on all platforms.
 - **Perf & fixes:** username index on the players table; `/deathlist <player>` shows the name instead of a UUID.
+- **Join status reminder:** opt-in `main.join-status-message` shows returning players their lives/grace/dead status on every join, on all platforms.
 
 ---
 

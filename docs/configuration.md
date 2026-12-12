@@ -372,6 +372,7 @@ main:
   send-to-limbo-delay-ticks: 20   # Delay before Limbo transfer (1 sec)
 
   welcome-message: true           # Greet first-time players with their starting lives + /pstatus hint
+  join-status-message: false      # Also remind returning players of their lives/status on every join
 
 ```
 

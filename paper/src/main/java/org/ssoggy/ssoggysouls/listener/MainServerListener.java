@@ -135,6 +135,29 @@ public class MainServerListener implements Listener {
             db.setUsername(uuid, player.getName());
         }
 
+        if (plugin.isJoinStatusMessage()) {
+            final PlayerData statusData = data;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) return;
+                if (statusData.isDead()) {
+                    player.sendMessage(MessageUtil.get("status-dead",
+                            "player", statusData.getUsername(),
+                            "time", statusData.getLastDeath() > 0
+                                    ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(statusData.getLastDeath()))
+                                    : MessageUtil.getRaw("admin-info-never")));
+                } else if (statusData.isInGracePeriod(plugin.getGracePeriodMillis())) {
+                    player.sendMessage(MessageUtil.get("status-grace",
+                            "player", statusData.getUsername(),
+                            "lives", statusData.getLives(),
+                            "time_remaining", statusData.getGraceTimeRemaining(plugin.getGracePeriodMillis())));
+                } else {
+                    player.sendMessage(MessageUtil.get("status-alive",
+                            "player", statusData.getUsername(),
+                            "lives", statusData.getLives()));
+                }
+            });
+        }
+
         if (data.isDead()) {
             clearDeathFlowState(uuid);
             redirectToLimbo(player, data);

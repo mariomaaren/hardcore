@@ -138,6 +138,23 @@ public class ServerLifecycleListener {
             }
         }
 
+        if (!isNewPlayer && ConfigManager.getConfig().isJoinStatusMessage()) {
+            long graceMs = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
+            if (data.isDead()) {
+                player.sendSystemMessage(MessageUtil.get("status-other-dead",
+                        "player", data.getUsername(),
+                        "time", data.getLastDeath() > 0
+                                ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
+                                : MessageUtil.getRawString("admin-info-never")));
+            } else if (data.isInGracePeriod(graceMs)) {
+                player.sendSystemMessage(MessageUtil.get("status-self-grace",
+                        "lives", data.getLives(),
+                        "time_remaining", data.getGraceTimeRemaining(graceMs)));
+            } else {
+                player.sendSystemMessage(MessageUtil.get("status-self", "lives", data.getLives()));
+            }
+        }
+
         GlobalPos pending = org.ssoggy.ssoggysouls.hrm.RevivalStructureListener.consumePendingRevival(uuid);
         if (pending != null) {
             setGhostModeAttributes(player, false);
