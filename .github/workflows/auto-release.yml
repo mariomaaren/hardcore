@@ -377,6 +377,48 @@ jobs:
 
           echo "tag_created=${TAG_CREATED}" >> "${GITHUB_OUTPUT}"
 
+  sync-modrinth-description:
+    name: Sync Modrinth Description
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    needs:
+      - prepare-release
+    if: needs.prepare-release.outputs.skip != 'true'
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Keep the Modrinth project description in sync with MODRINTH.md.
+      # Best-effort: a failure here must not fail the release.
+      - name: Update Modrinth project description from MODRINTH.md
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          try:
+              token = os.environ['MODRINTH_TOKEN']
+              desc = open('MODRINTH.md').read()
+              req = urllib.request.Request('https://api.modrinth.com/v2/project/Pb03qu6T',
+                                           headers={'Authorization': token})
+              current = json.load(urllib.request.urlopen(req))['description']
+              if current == desc:
+                  print('Modrinth description already up to date')
+              else:
+                  body = json.dumps({'description': desc}).encode()
+                  req2 = urllib.request.Request('https://api.modrinth.com/v2/project/Pb03qu6T',
+                                                data=body, method='PATCH',
+                                                headers={'Authorization': token,
+                                                         'Content-Type': 'application/json'})
+                  urllib.request.urlopen(req2)
+                  print('Modrinth description updated from MODRINTH.md')
+          except Exception as e:
+              print(f'WARNING: could not sync Modrinth description (release continues): {e}')
+          PYEOF
+
   github-release:
     name: GitHub Release
     runs-on: ubuntu-latest
@@ -469,6 +511,10 @@ jobs:
           version: "${{ needs.prepare-release.outputs.new_version }}+paper"
           version-type: ${{ github.event.inputs.paper_type || 'release' }}
           changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
+          categories: |
+            game-mechanics
+            technology
+            utility
           loaders: |
             paper
             purpur
@@ -526,6 +572,10 @@ jobs:
           version: "${{ needs.prepare-release.outputs.new_version }}+fabric"
           version-type: ${{ github.event.inputs.fabric_type || 'release' }}
           changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
+          categories: |
+            game-mechanics
+            technology
+            utility
           loaders: |
             fabric
             quilt
@@ -581,6 +631,10 @@ jobs:
           version: "${{ needs.prepare-release.outputs.new_version }}+forge"
           version-type: ${{ github.event.inputs.forge_type || 'release' }}
           changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
+          categories: |
+            game-mechanics
+            technology
+            utility
           loaders: forge
           game-versions: |
             26.1
@@ -634,6 +688,10 @@ jobs:
           version: "${{ needs.prepare-release.outputs.new_version }}+neoforge"
           version-type: ${{ github.event.inputs.neoforge_type || 'release' }}
           changelog: ${{ needs.prepare-release.outputs.changelog || github.event.head_commit.message }}
+          categories: |
+            game-mechanics
+            technology
+            utility
           loaders: neoforge
           game-versions: |
             26.1
