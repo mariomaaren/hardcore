@@ -58,6 +58,8 @@ class GhostModeCommandTest {
         command = mock(Command.class);
 
         bukkitMock = Mockito.mockStatic(Bukkit.class);
+        org.bukkit.scheduler.BukkitScheduler scheduler = org.ssoggy.ssoggysouls.util.TestSchedulers.immediate();
+        bukkitMock.when(Bukkit::getScheduler).thenReturn(scheduler);
         gamemodesMock = Mockito.mockStatic(GAMEMODESENUM.class);
         tabCompleteUtilMock = Mockito.mockStatic(TabCompleteUtil.class);
     }
@@ -116,7 +118,7 @@ class GhostModeCommandTest {
         assertTrue(result);
 
         gamemodesMock.verify(() -> GAMEMODESENUM.setPlayerGameMode(any(Player.class), any(GAMEMODESENUM.class)), never());
-        verify(sender).sendRichMessage(contains("Something went wrong"));
+        verify(sender).sendRichMessage(contains("Could not find player 'OfflineUser'"));
     }
 
     @Test

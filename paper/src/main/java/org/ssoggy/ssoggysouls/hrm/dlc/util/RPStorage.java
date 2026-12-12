@@ -147,6 +147,11 @@ public class RPStorage {
         return !hasValue(table, key, null);
     }
 
+    /** Top-level table names (e.g. player UUIDs in deaths.yml). */
+    public synchronized java.util.Set<String> getTables() {
+        return config.getKeys(false);
+    }
+
     public synchronized Map<String, Object> getTable(String table) throws NullPointerException {
         return config.getConfigurationSection(table).getValues(false);
     }

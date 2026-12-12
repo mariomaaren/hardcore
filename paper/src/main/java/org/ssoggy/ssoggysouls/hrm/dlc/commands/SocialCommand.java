@@ -79,26 +79,34 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // Keep the typed casing: offline-mode UUIDs are derived from the exact name
+        // Keep the typed casing: offline-mode UUIDs are derived from the exact name.
+        // Name resolution can hit the Mojang API — resolve off the main thread.
         String targetName = args[1].trim();
-        Player onlineTarget = Bukkit.getPlayerExact(targetName);
-        OfflinePlayer targetPlayer = onlineTarget != null ? onlineTarget : org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(targetName);
-        UUID targetPlayerUUID = targetPlayer.getUniqueId();
-        RPUtil.addUsernameToCache(playerUUID);
+        org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, () -> {
+            Player onlineTarget = Bukkit.getPlayerExact(targetName);
+            OfflinePlayer targetPlayer = onlineTarget != null ? onlineTarget
+                    : org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(targetName);
+            UUID targetPlayerUUID = targetPlayer.getUniqueId();
+            RPUtil.addUsernameToCache(playerUUID);
+            RPUtil.addUsernameToCache(targetPlayerUUID);
 
-        RPUtil.addUsernameToCache(targetPlayerUUID);
-        RPSocial social = new RPSocial(playerUUID);
-        output.success = COMMANDOUTPUTENUM.TRUE;
+            org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                    .runTask(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, () -> {
+                RPSocial social = new RPSocial(playerUUID);
+                output.success = COMMANDOUTPUTENUM.TRUE;
 
-        SocialContext ctx = new SocialContext(cmdSender, output, social, player, targetPlayer, playerUUID, targetPlayerUUID);
+                SocialContext ctx = new SocialContext(cmdSender, output, social, player, targetPlayer, playerUUID, targetPlayerUUID);
 
-        if (tryRelationship(ctx, args)) {
-            social.saveChanges();
-        } else {
-            showTrustList(output, social, targetPlayerUUID);
-        }
+                if (tryRelationship(ctx, args)) {
+                    social.saveChanges();
+                } else {
+                    showTrustList(output, social, targetPlayerUUID);
+                }
 
-        cmdSender.sendRichMessage(output.toString());
+                cmdSender.sendRichMessage(output.toString());
+            });
+        });
         return true;
     }
 
@@ -163,13 +171,13 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         boolean changed = false;
         if (currentRelation == SOCIALENUM.BLOCKED) {
             ctx.output.success = COMMANDOUTPUTENUM.INFO;
-            ctx.output.message = "You already blocked " + ctx.targetPlayer.getName(); // easter egg: You tryna double-block this dude?
+            ctx.output.message = "You already blocked " + targetName(ctx.targetPlayer); // easter egg: You tryna double-block this dude?
         } else {
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.BLOCKED);
             if (theirRelation.isTrustworthy()) {
                 changed |= targetSocial.setRelationTo(ctx.playerUUID, SOCIALENUM.UNTRUSTED);
             } // Unbind both players
-            ctx.output.message = "You have blocked " + ctx.targetPlayer.getName();
+            ctx.output.message = "You have blocked " + targetName(ctx.targetPlayer);
         }
         return changed;
     }
@@ -180,13 +188,13 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         boolean changed = false;
         if (currentRelation == SOCIALENUM.UNTRUSTED) {
             output.success = COMMANDOUTPUTENUM.INFO;
-            output.message = "You have no relations with " + targetPlayer.getName();
+            output.message = "You have no relations with " + targetName(targetPlayer);
         } else {
             changed |= social.setRelationTo(targetPlayerUUID, null); // Ensures that you don't get stray "Untrusted" values (saves memory)
             if (theirRelation == SOCIALENUM.FRIENDS) {
                 changed |= targetSocial.setRelationTo(playerUUID, SOCIALENUM.TRUSTED);
             }
-            output.message = "You no longer trust " + targetPlayer.getName();
+            output.message = "You no longer trust " + targetName(targetPlayer);
         }
         return changed;
     }
@@ -202,14 +210,14 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         boolean changed = false;
         if (currentRelation.isTrustworthy()) { // Already Trusted
             ctx.output.success = COMMANDOUTPUTENUM.INFO;
-            ctx.output.message = "You have already entrusted " + ctx.targetPlayer.getName();
+            ctx.output.message = "You have already entrusted " + targetName(ctx.targetPlayer);
         } else if (theirRelation == SOCIALENUM.BLOCKED) { // They Blocked you
             ctx.output.success = COMMANDOUTPUTENUM.FALSE;
             ctx.output.message = "Player has you blocked.";
         } else if (theirRelation == SOCIALENUM.TRUSTED) { // Make Players Allies
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.FRIENDS);
             changed |= targetSocial.setRelationTo(ctx.playerUUID, SOCIALENUM.FRIENDS);
-            ctx.output.message = "You are now friends with " + ctx.targetPlayer.getName();
+            ctx.output.message = "You are now friends with " + targetName(ctx.targetPlayer);
 
             if (ctx.targetPlayer.getPlayer() instanceof Player targetOnline) {
                 RPCommandOutput targetMessage = new RPCommandOutput();
@@ -219,7 +227,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
             }
         } else { // Trust Player
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.TRUSTED);
-            ctx.output.message = "You have now entrusted " + ctx.targetPlayer.getName();
+            ctx.output.message = "You have now entrusted " + targetName(ctx.targetPlayer);
         }
         return changed;
     }
@@ -228,10 +236,11 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         output.success = COMMANDOUTPUTENUM.RAW;
         output.message = "\n<green>--- Trust List ---</green>\n";
 
-        social.getRelationsToAll((k, v) -> targetPlayerUUID == null || k.equals(targetPlayerUUID)).forEach((k, v) ->
-            output.message += "- " + RPUtil.getUsernameFromCache(k) + ": " + v + "\n"
+        social.getRelationsToAll((k, v) -> targetPlayerUUID == null || k.equals(targetPlayerUUID)).forEach((k, v) -> {
+            String name = RPUtil.getUsernameFromCache(k);
+            output.message += "- " + (name != null ? name : k.toString()) + ": " + v + "\n";
             // Future: Make them glow locally when this command is ran
-        );
+        });
     }
 
 
@@ -250,4 +259,10 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
             default -> Collections.emptyList(); // Allowing unnecessary suggestions feels unfinished
         };
     }
+    private static String targetName(OfflinePlayer target) {
+        if (target == null) return "Unknown";
+        String name = target.getName();
+        return name != null ? name : "Unknown";
+    }
+
 }

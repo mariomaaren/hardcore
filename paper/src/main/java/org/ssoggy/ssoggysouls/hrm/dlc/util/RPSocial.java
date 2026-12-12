@@ -61,11 +61,12 @@ public class RPSocial {
             RPStatic.SOCIAL_STORAGE.getTable(this.storedUuid.toString()).forEach((rawKey, rawValue) -> {
                 try {
                     UUID k = UUID.fromString(rawKey);
-                    SOCIALENUM v = riskyOrDefault((String) rawValue, SOCIALENUM.UNTRUSTED);
+                    // A non-String stored value throws ClassCastException, not IllegalArgumentException
+                    SOCIALENUM v = riskyOrDefault(rawValue instanceof String s ? s : null, SOCIALENUM.UNTRUSTED);
                     if (filter == null || filter.test(k, v)) {
                         result.put(k, v);
                     }
-                } catch (IllegalArgumentException ignored) {
+                } catch (IllegalArgumentException | ClassCastException ignored) {
                     // Skip corrupt entries
                 }
             });

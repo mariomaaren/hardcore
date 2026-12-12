@@ -44,6 +44,8 @@ class SocialCommandTest {
         tempDir = Files.createTempDirectory("socialcmdtest").toFile();
         JavaPlugin mockPlugin = mock(JavaPlugin.class);
         org.bukkit.Server mockServer = mock(org.bukkit.Server.class);
+        org.bukkit.scheduler.BukkitScheduler scheduler = org.ssoggy.ssoggysouls.util.TestSchedulers.immediate();
+        when(mockServer.getScheduler()).thenReturn(scheduler);
         when(mockPlugin.getServer()).thenReturn(mockServer);
         when(mockPlugin.getDataFolder()).thenReturn(tempDir);
         when(mockPlugin.getLogger()).thenReturn(Logger.getLogger("test"));

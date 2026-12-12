@@ -55,24 +55,32 @@ public class BlockEvents implements Listener {
             World world = skull.getWorld();
             UUID uuid = skullOwner.getUniqueId();
 
-            // Feature: When a ghost player's head block is broken, transition tracking from block location to carrier
-            if (skullOwner.getPlayer() instanceof Player destroyed && GAMEMODESENUM.getPlayerGameMode(destroyed) == GAMEMODESENUM.GHOSTMODE) {
+            // Feature: When a ghost player's head block is broken, transition tracking from block location to carrier.
+            // Ghost check is by UUID so it also works when the owner is offline.
+            if (GAMEMODESENUM.isGhost(uuid)) {
+                Player destroyed = skullOwner.getPlayer();
                 RPStatic.DEAD_LOCATIONS.remove(uuid); // Track ghost location by DEAD_HOLDERS (carried head)
                 RPStatic.DEAD_HOLDERS.put(uuid, destroyer.getUniqueId());
-                RPStatic.DEAD_STORAGE.removeValue(uuid.toString(), KEY_DEATHPOS);
-                if (RPStatic.DEAD_STORAGE.setValueIfChanged(uuid.toString(), KEY_DEATHHOLDER, destroyer.getUniqueId().toString())) {
-                    RPStatic.DEAD_STORAGE.saveConfig();
-                }
+                String table = uuid.toString();
+                RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHPOS);
+                RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHTIME);
+                RPStatic.DEAD_STORAGE.setValue(table, KEY_DEATHHOLDER, destroyer.getUniqueId().toString());
+                // Always flush so the deathpos/deathtime removals persist even when the
+                // holder value was unchanged.
+                RPStatic.DEAD_STORAGE.saveConfig();
 
                 world.spawnParticle(Particle.SOUL, event.getBlock().getLocation().add(0.5, 1 , 0.5), 1, 0, 0, 0, 0.01);
 
-                destroyed.setGameMode(GameMode.SPECTATOR);
-                destroyed.setSpectatorTarget(destroyer);
-                RPCommandOutput message = new RPCommandOutput();
-                message.success = COMMANDOUTPUTENUM.INFO;
-                message.message = "Started spectating " + destroyer.getName();
-                destroyed.sendRichMessage(message.toString());
-                destroyed.sendActionBar(Component.text(destroyer.getName() + " is currently carrying your playerhead..."));
+                // The owner may be offline — only the spectate feedback needs them online
+                if (destroyed != null) {
+                    destroyed.setGameMode(GameMode.SPECTATOR);
+                    destroyed.setSpectatorTarget(destroyer);
+                    RPCommandOutput message = new RPCommandOutput();
+                    message.success = COMMANDOUTPUTENUM.INFO;
+                    message.message = "Started spectating " + destroyer.getName();
+                    destroyed.sendRichMessage(message.toString());
+                    destroyed.sendActionBar(Component.text(destroyer.getName() + " is currently carrying your playerhead..."));
+                }
             }
         }
     }

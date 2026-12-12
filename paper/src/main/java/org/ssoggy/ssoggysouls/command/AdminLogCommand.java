@@ -51,7 +51,9 @@ public class AdminLogCommand implements CommandExecutor {
             return plugin.getAdminLogTrustedViewers().contains(uuid)
                     || plugin.getAdminLogTrustedViewers().contains(nameLower);
         }
-        return true; // Console always allowed
+        // Console (and anything with real permissions) is allowed; command blocks and
+        // other non-player senders only via the checks above.
+        return sender.getName().equalsIgnoreCase("CONSOLE");
     }
 
     /**

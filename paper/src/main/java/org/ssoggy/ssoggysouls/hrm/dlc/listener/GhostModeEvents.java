@@ -47,31 +47,34 @@ import java.util.UUID;
 
 public class GhostModeEvents implements Listener {
     private void cancelEventIfGhostMode(Player player, org.bukkit.event.Cancellable event) {
+        if (player.hasPermission("ssoggysouls.bypass")) return;
         if (GAMEMODESENUM.getPlayerGameMode(player) == GAMEMODESENUM.GHOSTMODE) {
             event.setCancelled(true);
         }
     }
 
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
         cancelEventIfGhostMode(event.getPlayer(), event);
     }
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerAttack(PrePlayerAttackEntityEvent event) {
+        if (event.getPlayer().hasPermission("ssoggysouls.bypass")) return;
         if (GAMEMODESENUM.getPlayerGameMode(event.getPlayer()) == GAMEMODESENUM.GHOSTMODE) {
             event.setCancelled(true);
         }
     }
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (event.getHand() == EquipmentSlot.OFF_HAND) return;
         cancelEventIfGhostMode(event.getPlayer(), event);
     }
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
 
         Player player = event.getPlayer();
+        if (player.hasPermission("ssoggysouls.bypass")) return;
         Entity target = event.getRightClicked();
         if (GAMEMODESENUM.getPlayerGameMode(player) == GAMEMODESENUM.GHOSTMODE) {
             player.setGameMode(GameMode.SPECTATOR);
@@ -83,17 +86,19 @@ public class GhostModeEvents implements Listener {
             event.setCancelled(true);
         }
     }
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerExitSpectating(PlayerStopSpectatingEntityEvent event) {
         Player player = event.getPlayer();
+        if (player.hasPermission("ssoggysouls.bypass")) return;
         if (GAMEMODESENUM.getPlayerGameMode(player) == GAMEMODESENUM.GHOSTMODE && player.getGameMode() == GameMode.SPECTATOR) {
             player.setGameMode(GameMode.ADVENTURE);
         }
     }
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
 
+        if (player.hasPermission("ssoggysouls.bypass")) return;
 
         if (GAMEMODESENUM.getPlayerGameMode(player) != GAMEMODESENUM.GHOSTMODE) {
             return;

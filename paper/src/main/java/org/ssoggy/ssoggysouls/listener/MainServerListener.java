@@ -132,6 +132,7 @@ public class MainServerListener implements Listener {
         }
 
         if (data.isDead()) {
+            clearDeathFlowState(uuid);
             redirectToLimbo(player, data);
         } else {
             // A player who disconnected on the death screen (or was transferred to Limbo)
@@ -264,10 +265,24 @@ public class MainServerListener implements Listener {
      */
     public void restoreSpectatorSilently(Player player) {
         UUID uuid = player.getUniqueId();
+        clearDeathFlowState(uuid);
         setGameModeSilently(player, GameMode.SURVIVAL);
         grantReviveCooldown(uuid);
         hybridWindowUsed.remove(uuid);
         cancelHybridTransfer(uuid);
+    }
+
+    /**
+     * Clears every per-player death-flow marker. A stale pendingLimbo entry would make the
+     * next real death free (skipped at onPlayerDeath) and then misfire the respawn handler;
+     * stale cooldown/hybrid markers would leak across sessions.
+     */
+    private void clearDeathFlowState(UUID uuid) {
+        pendingLimbo.remove(uuid);
+        pendingSurvivalRestore.remove(uuid);
+        deathResultPending.remove(uuid);
+        respawnedBeforeResult.remove(uuid);
+        reviveCooldowns.remove(uuid);
     }
 
     /**
@@ -320,6 +335,11 @@ public class MainServerListener implements Listener {
 
         UUID uuid = player.getUniqueId();
         mainReviveCheckTask.removeSpectator(uuid);
+
+        // Quitting at the death screen must not leave stale markers behind: a pendingLimbo
+        // entry would otherwise be consumed by the next respawn and re-exile a revived player.
+        clearDeathFlowState(uuid);
+        hybridWindowUsed.remove(uuid);
 
         // Cancel any pending hybrid transfer since player is offline
         cancelHybridTransfer(uuid);

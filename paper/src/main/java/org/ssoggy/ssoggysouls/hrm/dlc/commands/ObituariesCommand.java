@@ -57,6 +57,30 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
         }
         Player player = (Player) cmdSender;
 
+        // Optional target: /deathlist <player> shows only that player's death(s)
+        UUID targetFilter = null;
+        if (args.length >= 1) {
+            org.bukkit.entity.Player online = org.bukkit.Bukkit.getPlayerExact(args[0].trim());
+            if (online != null) {
+                targetFilter = online.getUniqueId();
+            } else {
+                // Cache-only lookup: never block the main thread on a Mojang request here
+                String wanted = args[0].trim();
+                for (Map.Entry<UUID, String> entry : RPUtil.getAllUsernamesFromCache(
+                        (uuid, name) -> name != null && name.equalsIgnoreCase(wanted)).entrySet()) {
+                    targetFilter = entry.getKey();
+                    break;
+                }
+            }
+            if (targetFilter == null) {
+                RPCommandOutput notFound = new RPCommandOutput();
+                notFound.success = COMMANDOUTPUTENUM.FALSE;
+                notFound.message = "Could not find player '" + args[0].trim() + "'.";
+                cmdSender.sendRichMessage(notFound.toString());
+                return true;
+            }
+        }
+
         RPCommandOutput result = new RPCommandOutput();
         FileConfiguration config = RPStatic.CLIENT.getConfig();
 
@@ -64,7 +88,7 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
         long friendsAfterMin = getObituaryDelayMinutes(config, "friends-obituary-after", DEFAULT_FRIENDS_OBITUARY_DELAY_MINUTES);
         long publicAfterMin = getObituaryDelayMinutes(config, "public-obituary-after", DEFAULT_PUBLIC_OBITUARY_DELAY_MINUTES);
 
-        String headerText = "Here is a list of all the current public deaths";
+        String headerText = targetFilter != null ? "Deaths of the requested player" : "Here is a list of all currently visible deaths (public, trusted, or your own)";
         StringBuilder deathListBuilder = new StringBuilder(headerText);
         for (Map.Entry<UUID, Pair<Location, Instant>> death : RPStatic.DEAD_LOCATIONS.entrySet()) {
             Pair<Location, Instant> deathDetails = death.getValue();
@@ -78,6 +102,7 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
             String worldName = world != null ? world.getName() : "Unknown";
 
             UUID uuid = death.getKey();
+            if (targetFilter != null && !uuid.equals(targetFilter)) continue;
             boolean isOwnDeath = uuid.equals(player.getUniqueId());
             SOCIALENUM relationship = new RPSocial(uuid).getRelationTo(player.getUniqueId());
 

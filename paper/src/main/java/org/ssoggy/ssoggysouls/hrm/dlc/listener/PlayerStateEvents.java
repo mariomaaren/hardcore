@@ -49,6 +49,11 @@ public class PlayerStateEvents implements Listener {
         Player player = event.getPlayer();
         World world = player.getWorld();
 
+        // ssoggysouls.bypass = bypass ALL death mechanics, including the DLC ghost state
+        if (player.hasPermission("ssoggysouls.bypass")) {
+            return;
+        }
+
         if (!RPStatic.PLUGIN_HMODE) {
             return;
         }
@@ -157,6 +162,9 @@ public class PlayerStateEvents implements Listener {
     @EventHandler
     private void onGameModeChanged(PlayerGameModeChangeEvent event) {
         Player player = event.getPlayer();
+        if (player.hasPermission("ssoggysouls.bypass")) {
+            return;
+        }
         switch (event.getCause()) {
             case HARDCORE_DEATH:
                 event.setCancelled(true);
@@ -178,6 +186,9 @@ public class PlayerStateEvents implements Listener {
         }
 
         Player player = event.getPlayer();
+        if (player.hasPermission("ssoggysouls.bypass")) {
+            return;
+        }
         // Run next tick so the SURVIVAL transition is fully applied before clearing DLC
         // ghost state.
         Bukkit.getScheduler().runTask(RPStatic.CLIENT, () -> {

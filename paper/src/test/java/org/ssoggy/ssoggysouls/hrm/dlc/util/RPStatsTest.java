@@ -93,7 +93,9 @@ class RPStatsTest {
     void testIncrementStatInvalidNumber() {
         rpStats.overrideStat(STATSENUM.REVIVES, "invalid");
         double result = rpStats.incrementStat(STATSENUM.REVIVES, 1.0);
-        assertEquals(Double.NEGATIVE_INFINITY, result);
+        // Corrupt values are repaired to 0 instead of poisoning the stat with NaN/-Infinity
+        assertEquals(1.0, result);
+        assertEquals("1.0", rpStats.getStat(STATSENUM.REVIVES));
     }
 
     @Test

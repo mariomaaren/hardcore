@@ -1,9 +1,13 @@
 package org.ssoggy.ssoggysouls.util;
 
+import org.bukkit.Bukkit;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.ssoggy.ssoggysouls.SSoggySouls;
 
@@ -32,11 +36,22 @@ class AdminLoggerTest {
     @TempDir
     File tempDir;
 
+    private MockedStatic<Bukkit> bukkitMock;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         when(plugin.getDataFolder()).thenReturn(tempDir);
         when(plugin.getLogger()).thenReturn(logger);
+        // AdminLogger writes off-thread; run the scheduled task immediately in tests
+        bukkitMock = Mockito.mockStatic(Bukkit.class);
+        org.bukkit.scheduler.BukkitScheduler scheduler = TestSchedulers.immediate();
+        bukkitMock.when(Bukkit::getScheduler).thenReturn(scheduler);
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (bukkitMock != null) bukkitMock.close();
     }
 
     @Test

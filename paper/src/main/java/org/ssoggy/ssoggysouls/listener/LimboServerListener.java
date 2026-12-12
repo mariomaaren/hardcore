@@ -32,6 +32,16 @@ public class LimboServerListener implements Listener {
     // Cache limbo spawn location to avoid repeated lookups
     private Location cachedLimboSpawn;
 
+    // Players whose join DB check is still in flight: treated as dead until it resolves,
+    // so the async window can't be used to run commands or take damage.
+    private final java.util.Set<UUID> pendingJoinChecks = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    // Null-safe: ConcurrentHashMap throws NPE on a null key
+    private boolean isPendingJoin(org.bukkit.entity.Player player) {
+        UUID uuid = player.getUniqueId();
+        return uuid != null && pendingJoinChecks.contains(uuid);
+    }
+
     public LimboServerListener(SSoggySouls plugin, LimboCheckTask checkTask) {
         this.plugin = plugin;
         this.checkTask = checkTask;
@@ -56,10 +66,12 @@ public class LimboServerListener implements Listener {
             return;
         }
 
+        pendingJoinChecks.add(player.getUniqueId());
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
 
             Bukkit.getScheduler().runTask(plugin, () -> {
+                pendingJoinChecks.remove(player.getUniqueId());
                 if (!player.isOnline()) return;
 
                 if (isDead) {
@@ -79,6 +91,7 @@ public class LimboServerListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         checkTask.removePlayer(event.getPlayer().getUniqueId());
+        pendingJoinChecks.remove(event.getPlayer().getUniqueId());
     }
 
     /** Puts an online player into the dead Limbo state (e.g. after an admin kill on Limbo). */
@@ -153,8 +166,9 @@ public class LimboServerListener implements Listener {
             return;
         }
 
-        // Synchronously check gameMode to prevent command execution for dead limbo players without delay or performCommand injection
-        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE;
+        // Synchronously check gameMode to prevent command execution for dead limbo players without delay or performCommand injection.
+        // Players whose join check is still pending count as dead too, closing the async window.
+        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE || isPendingJoin(player);
         if (likelyLimboDead) {
             event.setCancelled(true);
             player.sendMessage(MessageUtil.get("limbo-cannot-leave"));
@@ -178,7 +192,7 @@ public class LimboServerListener implements Listener {
         if (limboSpawn != null
                 && limboSpawn.getWorld() != null
                 && player.getWorld().equals(limboSpawn.getWorld())
-                && player.getGameMode() == GameMode.ADVENTURE) {
+                && (player.getGameMode() == GameMode.ADVENTURE || isPendingJoin(player))) {
             event.setCancelled(true);
         }
     }
@@ -189,7 +203,7 @@ public class LimboServerListener implements Listener {
         if (player.hasPermission(PERM_BYPASS)) {
             return;
         }
-        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE;
+        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE || isPendingJoin(player);
         if (likelyLimboDead) {
             event.setCancelled(true);
         }

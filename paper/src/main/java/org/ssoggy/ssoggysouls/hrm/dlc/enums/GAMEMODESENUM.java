@@ -54,6 +54,11 @@ public enum GAMEMODESENUM {
     public static GameMode gmCast(GAMEMODESENUM gm) {
         return gm.fallback;
     }
+    /** Ghost status by UUID — works for offline ghost owners too (unlike getPlayerGameMode). */
+    public static boolean isGhost(java.util.UUID uuid) {
+        return GHOST_PLAYERS.contains(uuid);
+    }
+
     public static GAMEMODESENUM getPlayerGameMode(Player player) {
         if (GHOST_PLAYERS.contains(player.getUniqueId())) {
             return GAMEMODESENUM.GHOSTMODE;
