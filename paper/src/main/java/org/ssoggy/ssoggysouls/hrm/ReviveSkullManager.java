@@ -215,7 +215,9 @@ public class ReviveSkullManager implements Listener {
             headItem.setItemMeta(headMeta);
         }
 
-        player.getInventory().addItem(headItem);
+        // Drop leftovers at the player's feet instead of deleting them when the inventory is full
+        player.getInventory().addItem(headItem).values()
+                .forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
         player.closeInventory();
         player.sendMessage(MessageUtil.colorize(
                 "\u0026aReceived \u0026e" + owner.getName() + "\u0026a's head."));
