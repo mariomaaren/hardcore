@@ -24,7 +24,7 @@ A hardcore lives system mod/plugin for Minecraft 26.X (Supports Spigot, Paper, P
 - **Single Server Mode** - works standalone with SQLite, no proxy or Limbo server needed
 - **Auto Transfer** - dead players go to Limbo, revived players come back to Main
 - **Limbo Visiting** - living players can visit Limbo to hang with dead teammates
-- **In-Game Feedback** - big center-screen titles on death/revive and a periodic action-bar reminder while waiting in Limbo (all customizable in the messages config)
+- **In-Game Feedback** - big center-screen titles on death/revive, a periodic action-bar reminder while waiting in Limbo, a live boss-bar countdown during the hybrid revive window, and your own lives counter in the tab-list footer (Paper: `main.tab-lives-footer`; all customizable in the messages config)
 - **First-Join Welcome** - new players are greeted with their starting lives and a `/pstatus` hint (`main.welcome-message`, message key `first-join-welcome`)
 
 ## How It Works

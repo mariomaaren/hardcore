@@ -57,7 +57,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Extra Life Items** - Craftable items for more lives (fully customizable).
 - **Flexible Database** - Use built-in SQLite for a single server, or MySQL to sync between Main and Limbo.
 - **Limbo Visiting** - Living players can visit dead teammates.
-- **In-Game Feedback** - Center-screen titles on death/revive, action-bar reminders in Limbo, and configurable death/revive sounds.
+- **In-Game Feedback** - Center-screen titles on death/revive, action-bar reminders in Limbo, a hybrid-mode boss bar countdown and your own lives counter in the tab-list footer (Paper), plus configurable death/revive sounds.
 
 ---
 
