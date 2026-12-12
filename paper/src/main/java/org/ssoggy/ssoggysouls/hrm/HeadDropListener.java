@@ -109,7 +109,9 @@ public class HeadDropListener implements Listener {
             player.sendRichMessage("<gray><italic>You died at <click:copy_to_clipboard:'" + coords + "'>"
                     + "<hover:show_text:'<gray>Click to copy coordinates</gray>'>"
                     + deathLoc.getBlockX() + ", " + deathLoc.getBlockY() + ", " + deathLoc.getBlockZ()
-                    + "</hover></click> in " + world.getName() + "</italic></gray>");
+                    + "</hover></click> in "
+                    + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(world.getName())
+                    + "</italic></gray>");
         }
     }
 
