@@ -116,7 +116,7 @@ public class RevivalStructureListener {
 
             if (!isDead) {
                 serverPlayer.level().getServer().execute(() -> {
-                    sendError(serverPlayer, ownerName + " is not dead!");
+                    sendError(serverPlayer, MessageUtil.get("revive-not-dead", "player", ownerName));
                     world.playSound(null, placedPos.getX(), placedPos.getY(), placedPos.getZ(),
                             SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 2f);
                     refundHead(serverPlayer, refundedItem);
@@ -127,7 +127,7 @@ public class RevivalStructureListener {
             boolean success = db.revivePlayer(ownerUuid, ConfigManager.getConfig().getOnReviveLives());
             if (!success) {
                 serverPlayer.level().getServer().execute(() -> {
-                    sendError(serverPlayer, "Failed to revive. Check console.");
+                    sendError(serverPlayer, MessageUtil.get("command-error-database"));
                     refundHead(serverPlayer, refundedItem);
                 });
                 return;
@@ -163,7 +163,7 @@ public class RevivalStructureListener {
 
         world.players().forEach(p -> {
             if (!p.getUUID().equals(summoner.getUUID())) {
-                p.sendSystemMessage(Component.literal("§e" + summoner.getScoreboardName() + " revived " + revivedName + "!"));
+                p.sendSystemMessage(MessageUtil.get("revive-broadcast", "player", summoner.getScoreboardName(), "target", revivedName));
             }
         });
 
@@ -266,8 +266,8 @@ public class RevivalStructureListener {
         }
     }
 
-    private static void sendError(ServerPlayer player, String msg) {
-        player.sendSystemMessage(Component.literal("§c" + msg));
+    private static void sendError(ServerPlayer player, Component msg) {
+        player.sendSystemMessage(msg);
     }
 
     private static boolean isRitualStructure(Level world, BlockPos headPos) {
