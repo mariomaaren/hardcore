@@ -192,6 +192,12 @@ public class ConfigManager {
             messages.put("limbo-welcome-visitor", "§eWelcome to Limbo as a visitor!");
             messages.put("limbo-welcome-dead", "§cWelcome to Limbo. You are dead!");
             messages.put("limbo-cannot-leave", "§cYou are trapped in Limbo. Only revival can free you.");
+            messages.put("limbo-visit-going", "§7Traveling to Limbo...");
+            messages.put("limbo-visit-already-dead", "§cYou are already dead! You'll be sent to Limbo automatically.");
+            messages.put("limbo-visit-single-server", "§cThis server has no Limbo to visit (single-server mode).");
+            messages.put("limbo-leaving", "§7Returning to the main world...");
+            messages.put("limbo-spawn-set", "§aLimbo spawn set to your current location.");
+            messages.put("limbo-not-in-limbo", "§cYou are not on the Limbo server.");
             messages.put("revival-structure-incomplete", "§cThe revival structure is incomplete!");
             messages.put("admin-setlives-success", "§aSet §e%player%§a's lives to §e%lives%§a.");
         }

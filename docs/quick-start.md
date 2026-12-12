@@ -205,7 +205,7 @@ Having issues? Check the [Troubleshooting Guide](troubleshooting) for solutions 
 | `/pstatus [player]`                | Check lives and status |
 | `/revive <player>`                 | Revive a dead player   |
 | `/psadmin lives <player> <amount>` | Set player's lives     |
-| `/psadmin grace <player> <hours>`  | Set grace period       |
+| `/psadmin grace set <player> <time>` | Set grace period (e.g. `24h`, `1h30m`) |
 | `/setlimbospawn`                   | Set Limbo spawn point  |
 
 For the complete command list, see [Commands](commands).

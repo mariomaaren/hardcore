@@ -53,6 +53,8 @@ public class CommandRegistration {
         registerReviveCommand(dispatcher);
         registerSetLivesCommand(dispatcher);
         registerAdminLogCommand(dispatcher);
+        registerLimboTravelCommands(dispatcher);
+        registerSetLimboSpawnCommand(dispatcher);
         DlcCommandRegistration.register(dispatcher, db);
     }
 
@@ -307,6 +309,98 @@ public class CommandRegistration {
         }
 
         return 1;
+    }
+
+    /**
+     * /limbo (visit Limbo from Main) and /leavelimbo + /hub (return from Limbo),
+     * mirroring the Paper plugin's VisitLimboCommand/LeaveLimboCommand.
+     */
+    private static void registerLimboTravelCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("limbo")
+            .executes(context -> {
+                CommandSourceStack source = context.getSource();
+                if (!source.isPlayer()) {
+                    source.sendFailure(MessageUtil.get("admin-players-only"));
+                    return 0;
+                }
+                ServerPlayer player = source.getPlayer();
+                var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                if (cfg.isLimboServer()) {
+                    source.sendFailure(MessageUtil.get("limbo-not-in-limbo"));
+                    return 0;
+                }
+                if (cfg.isSingleServerDatabase()) {
+                    source.sendFailure(MessageUtil.get("limbo-visit-single-server"));
+                    return 0;
+                }
+                CompletableFuture.runAsync(() -> {
+                    boolean dead = db.isPlayerDead(player.getUUID());
+                    source.getServer().execute(() -> {
+                        if (dead) {
+                            source.sendFailure(MessageUtil.get("limbo-visit-already-dead"));
+                        } else {
+                            player.sendSystemMessage(MessageUtil.get("limbo-visit-going"));
+                            org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToLimbo(player);
+                        }
+                    });
+                });
+                return 1;
+            })
+        );
+
+        for (String name : new String[]{"leavelimbo", "hub"}) {
+            dispatcher.register(Commands.literal(name)
+                .executes(context -> {
+                    CommandSourceStack source = context.getSource();
+                    if (!source.isPlayer()) {
+                        source.sendFailure(MessageUtil.get("admin-players-only"));
+                        return 0;
+                    }
+                    ServerPlayer player = source.getPlayer();
+                    var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                    if (!cfg.isLimboServer()) {
+                        source.sendFailure(MessageUtil.get("limbo-not-in-limbo"));
+                        return 0;
+                    }
+                    CompletableFuture.runAsync(() -> {
+                        boolean dead = db.isPlayerDead(player.getUUID());
+                        source.getServer().execute(() -> {
+                            if (dead) {
+                                source.sendFailure(MessageUtil.get("limbo-cannot-leave"));
+                            } else {
+                                player.sendSystemMessage(MessageUtil.get("limbo-leaving"));
+                                org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToMain(player);
+                            }
+                        });
+                    });
+                    return 1;
+                })
+            );
+        }
+    }
+
+    private static void registerSetLimboSpawnCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("setlimbospawn")
+            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
+            .executes(context -> {
+                CommandSourceStack source = context.getSource();
+                if (!source.isPlayer()) {
+                    source.sendFailure(MessageUtil.get("admin-players-only"));
+                    return 0;
+                }
+                ServerPlayer player = source.getPlayer();
+                var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                cfg.setLimboSpawnWorld(player.level().dimension().identifier().toString());
+                cfg.setLimboSpawnX(player.getX());
+                cfg.setLimboSpawnY(player.getY());
+                cfg.setLimboSpawnZ(player.getZ());
+                cfg.setLimboSpawnYaw(player.getYRot());
+                cfg.setLimboSpawnPitch(player.getXRot());
+                org.ssoggy.ssoggysouls.util.ConfigManager.save();
+                source.sendSuccess(() -> MessageUtil.get("limbo-spawn-set"), true);
+                return 1;
+            })
+        );
     }
 
 }
