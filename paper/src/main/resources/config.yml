@@ -613,6 +613,9 @@ messages:
   # Sent in HYBRID mode - player has limited time before Limbo
   death-hybrid-warning: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. Spectating for &e%timeout%&c.\n&7Your team must revive you before Limbo!"
 
+  # Action-bar countdown shown every 5s while the hybrid revive window is open
+  hybrid-countdown: "&c&l☠ &cRevive window: &e%time% &cleft — then Limbo"
+
   # Sent when player dies during grace period (protected from death)
   death-grace-period: "&aGrace period active! &7No life lost. &e%time_remaining% &7remaining."
 

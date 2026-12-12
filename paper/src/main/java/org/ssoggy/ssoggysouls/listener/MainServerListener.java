@@ -53,6 +53,8 @@ public class MainServerListener implements Listener {
     // Players who clicked respawn before their death outcome was known
     private final Set<UUID> respawnedBeforeResult = ConcurrentHashMap.newKeySet();
     private final Map<UUID, BukkitTask> hybridPendingTransfers = new ConcurrentHashMap<>();
+    private final Map<UUID, BukkitTask> hybridCountdowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> hybridDeadlines = new ConcurrentHashMap<>();
     private final Map<UUID, Long> reviveCooldowns = new ConcurrentHashMap<>();
 
     public MainServerListener(SSoggySouls plugin, MainReviveCheckTask mainReviveCheckTask) {
@@ -543,6 +545,20 @@ public class MainServerListener implements Listener {
         }, delayTicks);
         // Replaces (and cancels) any previous timer instead of leaking a duplicate
         registerHybridTransfer(uuid, task);
+
+        // Action-bar countdown while the window is open (cancelled with the transfer)
+        long deadline = System.currentTimeMillis() + timeoutSeconds * 1000L;
+        hybridDeadlines.put(uuid, deadline);
+        BukkitTask countdown = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p == null || !p.isOnline()) return;
+            long remainingMs = deadline - System.currentTimeMillis();
+            if (remainingMs <= 0) return; // the transfer task fires on its own
+            p.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                    .deserialize(MessageUtil.getRaw("hybrid-countdown", "time", formatTime((int) ((remainingMs + 999) / 1000)))));
+        }, 100L, 100L);
+        BukkitTask previousCountdown = hybridCountdowns.put(uuid, countdown);
+        if (previousCountdown != null) previousCountdown.cancel();
     }
 
     private static String formatTime(int seconds) {
@@ -686,6 +702,11 @@ public class MainServerListener implements Listener {
             task.cancel();
             plugin.debug("Cancelled pending hybrid transfer for " + uuid);
         }
+        BukkitTask countdown = hybridCountdowns.remove(uuid);
+        if (countdown != null) {
+            countdown.cancel();
+        }
+        hybridDeadlines.remove(uuid);
     }
 
     /**

@@ -24,6 +24,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Richer `/pstatus`:** dead-player status includes the death time on all platforms; loaders now report "you are dead" for your own status.
 - **Revive-skull menu parity:** loader GUIs show the same head lore (status, death time, click hint) and pickup sound as Paper.
 - **Periodic update checks:** all platforms re-check for new releases every 6h, so the in-game update notice appears without a restart.
+- **Hybrid countdown:** Paper shows a live action-bar countdown of the remaining revive window in hybrid death mode (`hybrid-countdown` message).
 
 ---
 

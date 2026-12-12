@@ -20,6 +20,7 @@ import org.ssoggy.ssoggysouls.task.MainReviveCheckTask;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -109,6 +110,30 @@ class MainServerListenerTest {
         when(respawn.getPlayer()).thenReturn(player);
         listener.onPlayerRespawn(respawn);
         verify(player, never()).sendMessage(contains(org.ssoggy.ssoggysouls.util.MessageUtil.get("death-sent-to-limbo")));
+    }
+
+    @Test
+    void cancelHybridTransferAlsoCancelsCountdown() throws Exception {
+        org.bukkit.scheduler.BukkitTask task = mock(org.bukkit.scheduler.BukkitTask.class);
+        listener.registerHybridTransfer(uuid, task);
+
+        java.lang.reflect.Field countdowns = MainServerListener.class.getDeclaredField("hybridCountdowns");
+        countdowns.setAccessible(true);
+        java.lang.reflect.Field deadlines = MainServerListener.class.getDeclaredField("hybridDeadlines");
+        deadlines.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.Map<UUID, org.bukkit.scheduler.BukkitTask> countdownMap =
+                (java.util.Map<UUID, org.bukkit.scheduler.BukkitTask>) countdowns.get(listener);
+        @SuppressWarnings("unchecked")
+        java.util.Map<UUID, Long> deadlineMap = (java.util.Map<UUID, Long>) deadlines.get(listener);
+        countdownMap.put(uuid, mock(org.bukkit.scheduler.BukkitTask.class));
+        deadlineMap.put(uuid, System.currentTimeMillis());
+
+        listener.cancelHybridTransfer(uuid);
+
+        verify(task).cancel();
+        assertTrue(countdownMap.isEmpty());
+        assertTrue(deadlineMap.isEmpty());
     }
 
     @Test
