@@ -249,7 +249,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         
         if (millis < 0) {
             CommandUtil.sendInteractiveUsage(sender,
-                    "&cInvalid time format: " + timeStr + ". Use formats like: 1h30m, 2h, 90m",
+                    MessageUtil.getRaw("admin-grace-invalid-time", "input", timeStr),
                     "/psadmin grace set " + data.getUsername() + " ");
             return;
         }
@@ -316,8 +316,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         PendingGrace pending = pendingGraceConfirmations.remove(getConfirmationKey(sender));
         if (pending == null) {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&cNo pending grace confirmation found. Use /psadmin grace set first."));
+            sender.sendMessage(MessageUtil.get("admin-confirm-none-pending"));
             return;
         }
 
@@ -325,8 +324,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         long confirmationAge = System.currentTimeMillis() - pending.createdAt();
         long twoMinutesMillis = 2 * 60 * 1000L;
         if (confirmationAge > twoMinutesMillis) {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&cGrace confirmation expired. Please run /psadmin grace set again."));
+            sender.sendMessage(MessageUtil.get("admin-confirm-expired"));
             return;
         }
 
@@ -346,9 +344,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 String formattedTime = TimeUtil.formatTime(pending.requestedMillis());
                 AdminLogger.log(plugin, sender.getName(), "overwrote grace period for " + pending.targetName() + " (" + formattedTime + ")");
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize(
-                        "&aGrace period overwritten for &e" + pending.targetName()
-                        + "&a (" + formattedTime + " from now).");
+                String message = MessageUtil.get("admin-grace-overwritten",
+                        KEY_PLAYER, pending.targetName(), "duration", formattedTime);
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
             case "stack" -> {
@@ -360,9 +357,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 String totalRemaining = TimeUtil.formatTime(graceUntil - now);
                 AdminLogger.log(plugin, sender.getName(), "stacked grace period for " + pending.targetName() + " (total: " + totalRemaining + ")");
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize(
-                        "&aGrace period stacked for &e" + pending.targetName()
-                        + "&a (total remaining: " + totalRemaining + ").");
+                String message = MessageUtil.get("admin-grace-stacked",
+                        KEY_PLAYER, pending.targetName(), "total", totalRemaining);
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
             case "cancel" -> {
@@ -382,8 +378,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 );
                 pendingGraceConfirmations.put(getConfirmationKey(sender), renewed);
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize(
-                        "&cInvalid option. Use: /psadmin confirm <overwrite|stack|cancel>");
+                String message = MessageUtil.get("admin-confirm-invalid-option");
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
         }
@@ -555,9 +550,9 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         Player target = Bukkit.getPlayer(data.getUuid());
         String onlineStr;
         if (target != null && target.isOnline()) {
-            onlineStr = "&a" + target.getGameMode().name();
+            onlineStr = MessageUtil.getRaw("admin-info-gamemode", "mode", target.getGameMode().name());
         } else {
-            onlineStr = "&cOffline";
+            onlineStr = MessageUtil.getRaw("admin-info-offline");
         }
 
         send(sender, MessageUtil.get("admin-info-online", "status", onlineStr));

@@ -204,6 +204,7 @@ public class ConfigManager {
             messages.put("admin-info-never", "§7Never");
             messages.put("admin-info-online", "§7Online: %status%");
             messages.put("admin-info-offline", "§cOffline");
+            messages.put("admin-info-gamemode", "§a%mode%");
             messages.put("admin-info-grace", "§7Grace: %status%");
             messages.put("admin-grace-remaining", "§a%time% remaining");
             messages.put("admin-grace-disabled", "§7Disabled");

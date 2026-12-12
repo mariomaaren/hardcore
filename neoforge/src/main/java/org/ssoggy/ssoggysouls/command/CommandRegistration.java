@@ -722,7 +722,7 @@ public class CommandRegistration {
                 source.sendSystemMessage(MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
                 net.minecraft.server.level.ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
                 source.sendSystemMessage(MessageUtil.get("admin-info-online", "status",
-                        target != null ? "§a" + target.gameMode.getGameModeForPlayer() : MessageUtil.getRaw("admin-info-offline")));
+                        target != null ? MessageUtil.getRaw("admin-info-gamemode", "mode", target.gameMode.getGameModeForPlayer()) : MessageUtil.getRaw("admin-info-offline")));
                 source.sendSystemMessage(MessageUtil.get("admin-info-grace", "status", graceStatus(data)));
                 source.sendSystemMessage(MessageUtil.get("admin-info-first-join", "time", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getFirstJoin()))));
                 source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getLastDeath()))));

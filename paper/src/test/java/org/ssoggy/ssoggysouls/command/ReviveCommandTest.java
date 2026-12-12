@@ -108,7 +108,7 @@ class ReviveCommandTest {
 
     @Test
     void testNoPermission() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(false);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(false);
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[]{"player"});
         assertTrue(result);
@@ -117,7 +117,7 @@ class ReviveCommandTest {
 
     @Test
     void testBlockedByLimboSecurity() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(true);
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[]{"player"});
@@ -128,7 +128,7 @@ class ReviveCommandTest {
 
     @Test
     void testInvalidArgs() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[0]);
@@ -138,7 +138,7 @@ class ReviveCommandTest {
 
     @Test
     void testPlayerNotFound() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
         when(db.getPlayerByName("Missing")).thenReturn(null);
 
@@ -149,7 +149,7 @@ class ReviveCommandTest {
 
     @Test
     void testPlayerNotDead() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         PlayerData data = mock(PlayerData.class);
@@ -164,7 +164,7 @@ class ReviveCommandTest {
 
     @Test
     void testReviveSuccess() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         UUID uuid = UUID.randomUUID();
@@ -186,7 +186,7 @@ class ReviveCommandTest {
 
     @Test
     void testReviveDbFailure() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         UUID uuid = UUID.randomUUID();
