@@ -257,7 +257,7 @@ cd SSoggySouls-for-Hardcore
 
 Built JARs are written to each platform's `build/libs/` folder. For Paper, copy `paper/build/libs/*.jar` into a local Paper server's `plugins/` folder and start the server. For Fabric or NeoForge, copy the matching JAR into a local server's `mods/` folder.
 
-Use `-DonlyPlatform=<platform>` when running Gradle locally. It keeps platform-specific Gradle plugins isolated from each other. Forge currently fails to configure on macOS with `Could not find lwjgl-freetype-3.3.3-natives-macos-patch.jar`; use the release JAR for local Forge testing until that dependency issue is fixed.
+Use `-DonlyPlatform=<platform>` when running Gradle locally. It keeps platform-specific Gradle plugins isolated from each other. All four platforms (paper, fabric, forge, neoforge) build on macOS, Linux, and Windows; if a Forge dependency download ever fails on macOS (`lwjgl-*-natives-macos-patch.jar` not found), just retry the build or use the release JAR for local Forge testing.
 
 ## Proxy / Backend Setup
 
