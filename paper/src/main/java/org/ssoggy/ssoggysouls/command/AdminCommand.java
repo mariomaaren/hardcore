@@ -529,24 +529,26 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendInfoHeader(CommandSender sender, PlayerData data) {
-        send(sender, MessageUtil.colorize("&6&l══ Player Info ══"));
-        send(sender, MessageUtil.colorize("&7Player: &f" + data.getUsername()));
+        send(sender, MessageUtil.get("admin-info-header"));
+        send(sender, MessageUtil.get("admin-info-player", KEY_PLAYER, data.getUsername()));
 
         if (sender instanceof Player player) {
             String uuidStr = data.getUuid().toString();
-            net.kyori.adventure.text.Component uuidComponent = net.kyori.adventure.text.Component.text("UUID: ", net.kyori.adventure.text.format.NamedTextColor.GRAY)
+            net.kyori.adventure.text.Component uuidComponent =
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                            .deserialize(MessageUtil.getRaw("admin-info-uuid", "uuid", "").replaceAll("%uuid%\\s*$", ""))
                 .append(net.kyori.adventure.text.Component.text(uuidStr, net.kyori.adventure.text.format.NamedTextColor.WHITE))
                 .clickEvent(net.kyori.adventure.text.event.ClickEvent.copyToClipboard(uuidStr))
-                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to copy UUID", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                        net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                .deserialize(MessageUtil.getRaw("admin-info-uuid-copy-hint"))));
             Bukkit.getScheduler().runTask(plugin, () -> player.sendMessage(uuidComponent));
         } else {
-            send(sender, MessageUtil.colorize("&7UUID: &f" + data.getUuid()));
+            send(sender, MessageUtil.get("admin-info-uuid", "uuid", data.getUuid().toString()));
         }
 
-        send(sender, MessageUtil.colorize("&7Lives: &e" + data.getLives()
-                + " &7/ &e" + plugin.getMaxLives()));
-        send(sender, MessageUtil.colorize("&7Status: "
-                + (data.isDead() ? "&4Dead" : "&aAlive")));
+        send(sender, MessageUtil.get("admin-info-lives", "lives", data.getLives(), "max", plugin.getMaxLives()));
+        send(sender, MessageUtil.colorize("&7Status: " + MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
     }
 
     private void sendInfoDetails(CommandSender sender, PlayerData data) {
@@ -558,27 +560,27 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             onlineStr = "&cOffline";
         }
 
-        send(sender, MessageUtil.colorize("&7Online: " + onlineStr));
-        send(sender, MessageUtil.colorize("&7Grace: " + buildGraceStatus(data)));
-        send(sender, MessageUtil.colorize("&7First Join: &f"
-                + formatTimestamp(data.getFirstJoin())));
-        send(sender, MessageUtil.colorize("&7Last Death: "
-                + (data.getLastDeath() == 0 ? "&7Never"
-                        : "&c" + formatTimestamp(data.getLastDeath()))));
+        send(sender, MessageUtil.get("admin-info-online", "status", onlineStr));
+        send(sender, MessageUtil.get("admin-info-grace", "status", buildGraceStatus(data)));
+        send(sender, MessageUtil.get("admin-info-first-join", "time", formatTimestamp(data.getFirstJoin())));
+        send(sender, MessageUtil.get("admin-info-last-death", "time",
+                data.getLastDeath() == 0
+                        ? MessageUtil.getRaw("admin-info-never")
+                        : "&c" + formatTimestamp(data.getLastDeath())));
     }
 
     private String buildGraceStatus(PlayerData data) {
         if (data.getGraceUntil() > 0 && data.getGraceUntil() > System.currentTimeMillis()) {
-            return "&a" + data.getGraceTimeRemaining(plugin.getGracePeriodMillis()) + " remaining";
+            return MessageUtil.getRaw("admin-grace-remaining", "time", data.getGraceTimeRemaining(plugin.getGracePeriodMillis()));
         }
         long graceMillis = plugin.getGracePeriodMillis();
         if (graceMillis <= 0 && data.getGraceUntil() <= 0) {
-            return "&7Disabled";
+            return MessageUtil.getRaw("admin-grace-disabled");
         }
         if (data.isInGracePeriod(graceMillis)) {
-            return "&a" + data.getGraceTimeRemaining(graceMillis) + " remaining";
+            return MessageUtil.getRaw("admin-grace-remaining", "time", data.getGraceTimeRemaining(graceMillis));
         }
-        return "&7Expired";
+        return MessageUtil.getRaw("admin-grace-expired");
     }
 
     private void handleReload(CommandSender sender) {
@@ -589,9 +591,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleDebug(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&eDebug mode is currently " + (plugin.isDebugMode() ? "&aON" : "&cOFF")
-                            + " &7— use &e/psadmin debug <on|off>&7 to toggle."));
+            sender.sendMessage(MessageUtil.get("admin-debug-status",
+                    "state", MessageUtil.getRaw(plugin.isDebugMode() ? "admin-debug-on" : "admin-debug-off")));
             return;
         }
         boolean enable;
@@ -605,8 +606,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
         plugin.setDebugMode(enable);
         AdminLogger.log(plugin, sender.getName(), "toggled debug mode " + (enable ? "on" : "off"));
-        sender.sendMessage(MessageUtil.colorize(
-                "&eDebug mode " + (enable ? "&aON" : "&cOFF") + "&7."));
+        sender.sendMessage(MessageUtil.get("admin-debug-toggled",
+                "state", MessageUtil.getRaw(enable ? "admin-debug-on" : "admin-debug-off")));
     }
 
     private static void sendHelp(CommandSender sender) {

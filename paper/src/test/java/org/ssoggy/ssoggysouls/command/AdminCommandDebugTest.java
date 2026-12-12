@@ -15,6 +15,7 @@ import java.io.File;
 import java.util.logging.Logger;
 
 import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -57,7 +58,7 @@ class AdminCommandDebugTest {
         cmd.onCommand(sender, command, "psadmin", new String[]{"debug", "on"});
 
         verify(plugin).setDebugMode(true);
-        verify(sender).sendMessage(contains("ON"));
+        verify(sender).sendMessage(eq(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-debug-toggled", "state", org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("admin-debug-on"))));
     }
 
     @Test
@@ -70,7 +71,7 @@ class AdminCommandDebugTest {
         cmd.onCommand(sender, command, "psadmin", new String[]{"debug", "off"});
 
         verify(plugin).setDebugMode(false);
-        verify(sender).sendMessage(contains("OFF"));
+        verify(sender).sendMessage(eq(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-debug-toggled", "state", org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("admin-debug-off"))));
     }
 
     @Test
@@ -81,7 +82,7 @@ class AdminCommandDebugTest {
 
         cmd.onCommand(sender, command, "psadmin", new String[]{"debug"});
 
-        verify(sender).sendMessage(contains("currently"));
+        verify(sender).sendMessage(eq(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-debug-status", "state", org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("admin-debug-off"))));
         verify(plugin, org.mockito.Mockito.never()).setDebugMode(org.mockito.ArgumentMatchers.anyBoolean());
     }
 
