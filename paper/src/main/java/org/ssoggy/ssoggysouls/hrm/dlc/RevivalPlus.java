@@ -47,10 +47,18 @@ public final class RevivalPlus {
         pluginManager.registerEvents(new PlayerStateEvents(), plugin);
         pluginManager.registerEvents(new GhostModeEvents(), plugin);
 
-        java.util.Objects.requireNonNull(plugin.getCommand("revivalconfig")).setExecutor(new RPConfigCommand());
-        java.util.Objects.requireNonNull(plugin.getCommand("deathlist")).setExecutor(new ObituariesCommand());
-        java.util.Objects.requireNonNull(plugin.getCommand("ghostmode")).setExecutor(new GhostModeCommand());
-        java.util.Objects.requireNonNull(plugin.getCommand("trust")).setExecutor(new SocialCommand());
+        RPConfigCommand rpConfig = new RPConfigCommand();
+        ObituariesCommand obituaries = new ObituariesCommand();
+        GhostModeCommand ghostMode = new GhostModeCommand();
+        SocialCommand social = new SocialCommand();
+        java.util.Objects.requireNonNull(plugin.getCommand("revivalconfig")).setExecutor(rpConfig);
+        java.util.Objects.requireNonNull(plugin.getCommand("revivalconfig")).setTabCompleter(rpConfig);
+        java.util.Objects.requireNonNull(plugin.getCommand("deathlist")).setExecutor(obituaries);
+        java.util.Objects.requireNonNull(plugin.getCommand("deathlist")).setTabCompleter(obituaries);
+        java.util.Objects.requireNonNull(plugin.getCommand("ghostmode")).setExecutor(ghostMode);
+        java.util.Objects.requireNonNull(plugin.getCommand("ghostmode")).setTabCompleter(ghostMode);
+        java.util.Objects.requireNonNull(plugin.getCommand("trust")).setExecutor(social);
+        java.util.Objects.requireNonNull(plugin.getCommand("trust")).setTabCompleter(social);
     }
 
     public static void disable() {
