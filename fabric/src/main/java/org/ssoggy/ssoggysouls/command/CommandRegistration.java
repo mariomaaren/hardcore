@@ -114,7 +114,7 @@ public class CommandRegistration {
         admin.then(Commands.literal("reload")
             .executes(context -> {
                 org.ssoggy.ssoggysouls.util.ConfigManager.load();
-                context.getSource().sendSuccess(() -> Component.literal("§aConfiguration reloaded."), true);
+                context.getSource().sendSuccess(() -> MessageUtil.get("reload-success"), true);
                 AdminLogger.log(context.getSource().getTextName(), "Reloaded config");
                 return 1;
             }));
@@ -122,7 +122,7 @@ public class CommandRegistration {
         admin.then(Commands.literal("debug")
             .executes(context -> {
                 var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
-                context.getSource().sendSuccess(() -> Component.literal("§eDebug mode is currently " + (cfg.isDebug() ? "§aON" : "§cOFF")), false);
+                context.getSource().sendSuccess(() -> MessageUtil.get("admin-debug-status", "state", MessageUtil.getNoPrefix(cfg.isDebug() ? "admin-debug-on" : "admin-debug-off")), false);
                 return 1;
             })
             .then(Commands.argument("state", StringArgumentType.word())
@@ -141,7 +141,7 @@ public class CommandRegistration {
                     cfg.setDebug(enable);
                     org.ssoggy.ssoggysouls.util.ConfigManager.save();
                     AdminLogger.log(context.getSource().getTextName(), "toggled debug mode " + (enable ? "on" : "off"));
-                    context.getSource().sendSuccess(() -> Component.literal("§eDebug mode " + (enable ? "§aON" : "§cOFF")), true);
+                    context.getSource().sendSuccess(() -> MessageUtil.get("admin-debug-toggled", "state", MessageUtil.getNoPrefix(enable ? "admin-debug-on" : "admin-debug-off")), true);
                     return 1;
                 })));
 
@@ -200,14 +200,14 @@ public class CommandRegistration {
                 return;
             }
             if (data.isDead()) {
-                source.getServer().execute(() -> source.sendFailure(Component.literal("§c" + data.getUsername() + " is already dead.")));
+                source.getServer().execute(() -> source.sendFailure(MessageUtil.get("admin-already-dead", "player", data.getUsername())));
                 return;
             }
             db.setLives(data.getUuid(), 0);
             LimboServerListener.setCachedDead(data.getUuid(), true);
             AdminLogger.log(source.getTextName(), "Force-killed " + data.getUsername());
             source.getServer().execute(() -> {
-                source.sendSuccess(() -> Component.literal("§c" + data.getUsername() + " §7has been force-killed."), true);
+                source.sendSuccess(() -> MessageUtil.get("admin-killed", "player", data.getUsername()), true);
                 ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
                 if (target != null) {
                     applyAdminKill(source.getServer(), target);
@@ -247,17 +247,17 @@ public class CommandRegistration {
             if (!set) {
                 db.setGraceUntil(data.getUuid(), 0L);
                 AdminLogger.log(source.getTextName(), "Removed grace period for " + data.getUsername());
-                source.getServer().execute(() -> source.sendSuccess(() -> Component.literal("§aGrace period removed for §e" + data.getUsername() + "§a."), true));
+                source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-removed", "player", data.getUsername()), true));
                 return;
             }
             long millis = org.ssoggy.ssoggysouls.util.ConfigManager.parseGracePeriod(timeStr);
             if (millis < 0) {
-                source.getServer().execute(() -> source.sendFailure(Component.literal("§cInvalid time format: " + timeStr + ". Use e.g. 1h30m, 2h, 90m")));
+                source.getServer().execute(() -> source.sendFailure(MessageUtil.get("admin-grace-invalid-time", "input", timeStr)));
                 return;
             }
             db.setGraceUntil(data.getUuid(), System.currentTimeMillis() + millis);
             AdminLogger.log(source.getTextName(), "Set grace period for " + data.getUsername() + " (" + timeStr + ")");
-            source.getServer().execute(() -> source.sendSuccess(() -> Component.literal("§aGrace period set for §e" + data.getUsername() + "§a (" + timeStr + " from now)."), true));
+            source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-set-duration", "player", data.getUsername(), "duration", timeStr), true));
         }, DB_EXECUTOR);
         return 1;
     }
@@ -282,7 +282,7 @@ public class CommandRegistration {
             LimboServerListener.setCachedDead(data.getUuid(), false);
             AdminLogger.log(source.getTextName(), "Reset " + data.getUsername() + " to defaults");
             source.getServer().execute(() -> {
-                source.sendSuccess(() -> Component.literal("§a" + data.getUsername() + " §7reset to defaults (§e" + defaultLives + " lives§7)."), true);
+                source.sendSuccess(() -> MessageUtil.get("admin-reset", "player", data.getUsername(), "lives", defaultLives), true);
                 ServerPlayer target = source.getServer().getPlayerList().getPlayer(data.getUuid());
                 if (target != null && data.isDead()) {
                     target.setGameMode(GameType.SURVIVAL);
@@ -306,12 +306,12 @@ public class CommandRegistration {
                 return;
             }
             source.getServer().execute(() -> {
-                source.sendSystemMessage(Component.literal("§6§l══ Player Info ══"));
-                source.sendSystemMessage(Component.literal("§7Player: §f" + data.getUsername()));
-                source.sendSystemMessage(Component.literal("§7UUID: §f" + data.getUuid()));
-                source.sendSystemMessage(Component.literal("§7Lives: §e" + data.getLives()));
-                source.sendSystemMessage(Component.literal("§7Status: " + (data.isDead() ? "§4Dead" : "§aAlive")));
-                source.sendSystemMessage(Component.literal("§7Last death: " + (data.getLastDeath() == 0 ? "§7Never" : "§c" + new java.util.Date(data.getLastDeath()))));
+                source.sendSystemMessage(MessageUtil.get("admin-info-header"));
+                source.sendSystemMessage(MessageUtil.get("admin-info-player", "player", data.getUsername()));
+                source.sendSystemMessage(MessageUtil.get("admin-info-uuid", "uuid", data.getUuid().toString()));
+                source.sendSystemMessage(MessageUtil.get("admin-info-lives", "lives", data.getLives()));
+                source.sendSystemMessage(MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
+                source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.util.Date(data.getLastDeath())));
             });
         }, DB_EXECUTOR);
         return 1;
@@ -581,7 +581,7 @@ public class CommandRegistration {
                             }
                             if (!db.setLives(data.getUuid(), lives)) {
                                 source.getServer().execute(() ->
-                                    source.sendFailure(Component.literal("Failed to update lives for " + data.getUsername() + ". Check console.")));
+                                    source.sendFailure(MessageUtil.get("command-error-database")));
                                 return;
                             }
                             // No-op unless this is a Limbo server; applies the restriction immediately
@@ -636,7 +636,7 @@ public class CommandRegistration {
 
                     source.getServer().execute(() -> {
                         switch (result.type) {
-                            case FILE_NOT_FOUND -> source.sendFailure(Component.literal("No admin logs found."));
+                            case FILE_NOT_FOUND -> source.sendFailure(MessageUtil.get("adminlog-empty"));
                             case READ_ERROR -> {
                                 SSoggySoulsMod.LOGGER.error("Error reading admin log");
                                 source.sendFailure(MessageUtil.get("admin-log-read-error"));
@@ -648,7 +648,7 @@ public class CommandRegistration {
                                         source.sendSystemMessage(Component.literal(line).withStyle(s ->
                                             s.withColor(net.minecraft.ChatFormatting.GRAY)
                                              .withClickEvent(new net.minecraft.network.chat.ClickEvent.CopyToClipboard(line))
-                                             .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Click to copy log entry").withStyle(net.minecraft.ChatFormatting.GRAY)))
+                                             .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(net.minecraft.network.chat.Component.empty().append(MessageUtil.getNoPrefix("adminlog-copy-hint")).withStyle(net.minecraft.ChatFormatting.GRAY)))
                                         ));
                                     }
                                 } else {
