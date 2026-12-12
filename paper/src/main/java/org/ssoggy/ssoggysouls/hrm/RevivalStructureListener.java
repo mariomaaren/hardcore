@@ -245,7 +245,7 @@ public class RevivalStructureListener implements Listener {
         // Partial match: fence and ore are present, but the rest of the structure is incomplete.
         if (isInTagList(world, hx, hy - 1, hz, "fence-blocktag")
                 && isInTagList(world, hx, hy - 2, hz, "ore-blocktag")) {
-            placer.sendRichMessage("<red>The revival structure is incomplete!</red>");
+            placer.sendMessage(MessageUtil.get("revival-structure-incomplete"));
             playErrorEffect(headBlock);
         }
     }

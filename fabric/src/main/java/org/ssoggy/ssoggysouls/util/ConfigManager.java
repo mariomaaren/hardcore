@@ -205,7 +205,7 @@ public class ConfigManager {
             messages.put("limbo-leaving", "§7Returning to the main world...");
             messages.put("limbo-spawn-set", "§aLimbo spawn set to your current location.");
             messages.put("limbo-not-in-limbo", "§cYou are not on the Limbo server.");
-            messages.put("revival-structure-incomplete", "§cThe revival structure is incomplete!");
+            messages.put("revival-structure-incomplete", "§cThe revival structure is incomplete! §7Ore block, fence on top, soul sand corners, stair edges, flowers, then the head.");
             messages.put("admin-setlives-success", "§aSet §e%player%§a's lives to §e%lives%§a.");
         }
 

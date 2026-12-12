@@ -653,10 +653,13 @@ messages:
 
   # --- Revival Messages ---
   # Sent to revived player (returned to Main)
-revive-success: "&a&l✦ REVIVED! &aReturning to the world of the living..."
+  revive-success: "&a&l✦ REVIVED! &aReturning to the world of the living..."
 
   # Center-screen title shown when the player is revived
   title-revived: "&a&l✦ REVIVED ✦"
+
+  # Sent when a player head is placed on an incomplete revival structure
+  revival-structure-incomplete: "&cThe revival structure is incomplete! &7Ore block, fence on top, soul sand corners, stair edges, flowers, then the head."
 
   # Sent to admins when they use /psadmin revive <player>
   revive-admin-success: "&a%player% &7has been revived. &aLives: %lives%"
