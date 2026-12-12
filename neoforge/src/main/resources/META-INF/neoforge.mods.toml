@@ -8,7 +8,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://modrinth.com/project/Pb03qu6T"
 logoFile="assets/ssoggysouls/icon.png"
-issueTrackerURL="https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/issues"
+issueTrackerURL="https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/issues"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
