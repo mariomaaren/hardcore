@@ -15,6 +15,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Crash fix:** Limbo servers no longer crash on shutdown (DLC ghost-mode storage no longer initializes from a null client).
 - **Death/revive titles:** big center-screen titles on all platforms — LIFE LOST, FINAL WARNING, YOU HAVE FALLEN on death, REVIVED on revive (configurable `title-*` messages).
 - **Limbo UX:** periodic action-bar reminder while waiting for a revive in Limbo (`limbo-reminder`).
+- **Loaders parity:** Fabric/Forge/NeoForge now post click-to-copy death coordinates on final death (like Paper).
 - **Sounds:** configurable wither sound on final death and level-up sound on revive (`hrm.death-sound`/`hrm.revive-sound` on Paper, `deathSound`/`reviveSound` on loaders).
 - **Config cleanup:** removed a dead duplicate config key; the ritual "structure incomplete" message is now configurable and explains the expected layout.
 

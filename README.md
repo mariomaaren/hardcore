@@ -763,7 +763,8 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - **Crash fix** - Shutting down a Limbo server no longer throws `ExceptionInInitializerError`: the DLC ghost-mode enum no longer builds its storage from a null client, and `RevivalPlus.disable()` is hardened so one failing shutdown can't abort the rest.
 - **Death/revive titles** - Big center-screen titles on all platforms: `LIFE LOST` (with lives left), `FINAL WARNING`, `YOU HAVE FALLEN` on death, and `REVIVED` on every revive path. New configurable `title-*` message keys.
 - **Limbo UX** - Dead players in Limbo now get a periodic action-bar reminder (`limbo-reminder`) so the wait doesn't feel like a soft-lock.
-- **Sounds** - Configurable `death-sound` / `revive-sound` (Paper: `hrm.*`, loaders: `deathSound`/`reviveSound`) play a dramatic wither sound on final death and a level-up sound on revive.
+- **Sounds & death coords** - Configurable `death-sound` / `revive-sound` (Paper: `hrm.*`, loaders: `deathSound`/`reviveSound`) play a dramatic wither sound on final death and a level-up sound on revive.
+- **Loaders parity** - Fabric/Forge/NeoForge now also post click-to-copy death coordinates on final death (`deathLocationMessage` config, default on).
 - **Config** - Removed the dead duplicate `hrm.head-effects` key (the live option is `hrm.head-wearing-effects`); the ritual "structure incomplete" message is now configurable on Paper too and explains the expected layout.
 
 **Full Changelog:** [v4.6.24...v4.6.25](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/compare/v4.6.24...v4.6.25)
