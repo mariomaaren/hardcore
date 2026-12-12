@@ -22,7 +22,7 @@ dependencies {
 
     // Fabric API modules
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation include("me.lucko:fabric-permissions-api:0.7.0")
+    implementation include("me.lucko:fabric-permissions-api:0.7.2")
 
     // Database dependencies bundled via Jar-in-Jar so Fabric Loader
     // unpacks them at runtime — plug-and-play, no manual installation needed.
