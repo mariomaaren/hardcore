@@ -226,6 +226,9 @@ public class ConfigManager {
             messages.put("deathlist-in-the", " in the ");
             messages.put("deathlist-age", " (%age%)");
             messages.put("deathlist-hint-status", "Click to check player status");
+            messages.put("spectate-started", "Started spectating %player%");
+            messages.put("ghost-leash-warning", "You may not travel that far away from your death location");
+            messages.put("head-carried-by", "%player% is currently carrying your playerhead...");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");

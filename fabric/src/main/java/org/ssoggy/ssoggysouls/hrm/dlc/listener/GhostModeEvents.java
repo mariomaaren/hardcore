@@ -182,8 +182,7 @@ public class GhostModeEvents {
                     50, 0.0, 1.0, 0.0, 0.2);
         }
 
-        player.sendSystemMessage(Component.literal(GhostRestrictionLogic.RESTRICTION_MESSAGE)
-                .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        player.sendSystemMessage(net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.get("ghost-leash-warning")).withStyle(net.minecraft.ChatFormatting.GRAY), true);
     }
 
     public static void updateGhostStatus(UUID uuid, boolean isDead) {

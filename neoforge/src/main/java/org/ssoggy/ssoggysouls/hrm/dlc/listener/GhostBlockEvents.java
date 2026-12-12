@@ -104,8 +104,8 @@ public class GhostBlockEvents {
                         if (ghost != null) {
                             ghost.setGameMode(GameType.SPECTATOR);
                             ghost.setCamera(player);
-                            ghost.sendSystemMessage(Component.literal("Started spectating " + player.getScoreboardName()).withStyle(net.minecraft.ChatFormatting.GRAY));
-                            ghost.sendSystemMessage(Component.literal(player.getScoreboardName() + " is currently carrying your playerhead...").withStyle(net.minecraft.ChatFormatting.YELLOW), true);
+                            ghost.sendSystemMessage(net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.get("spectate-started", "player", player.getScoreboardName())).withStyle(net.minecraft.ChatFormatting.GRAY));
+                            ghost.sendSystemMessage(net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.get("head-carried-by", "player", player.getScoreboardName())).withStyle(net.minecraft.ChatFormatting.YELLOW), true);
                         }
                     });
                 }
