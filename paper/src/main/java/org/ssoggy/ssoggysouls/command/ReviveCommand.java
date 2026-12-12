@@ -71,6 +71,7 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
 
             if (success) {
                 AdminLogger.log(plugin, sender.getName(), "revived " + data.getUsername() + " (lives: " + livesToRestore + ")");
+                org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, data.getUuid());
                 send(sender, MessageUtil.get("revive-admin-success",
                         KEY_PLAYER, data.getUsername(),
                         "lives", livesToRestore));

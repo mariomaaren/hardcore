@@ -374,7 +374,12 @@ main:
   welcome-message: true           # Greet first-time players with their starting lives + /pstatus hint
   join-status-message: false      # Also remind returning players of their lives/status on every join
 
+  hybrid-bossbar: true             # Boss bar countdown during the hybrid revive window (Paper only)
+  tab-lives-footer: true          # Show each player their own lives in the tab-list footer (Paper only)
+
 ```
+
+The `tab-lives-footer` footer text is customizable via the `tab-footer-alive` / `tab-footer-dead` messages (Paper only — the loaders have no per-player tab footer).
 
 > **SQLite single-server note:** SQLite always uses spectator mode. Use MySQL with a proxy/Limbo server for `hybrid` or `limbo`.
 

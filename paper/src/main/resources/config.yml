@@ -345,6 +345,13 @@ main:
   # [CONFIG] DUAL SERVER: Configure on Main server (only matters if death-mode is "hybrid")
   hybrid-bossbar: true
 
+  # Show each player their own lives count in the tab-list footer (Paper only;
+  # the loaders have no per-player tab footer). Footer text is customizable
+  # via the tab-footer-alive / tab-footer-dead messages.
+  # [CONFIG] SINGLE SERVER: Configure as desired
+  # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo)
+  tab-lives-footer: true
+
   # Send a welcome message the first time a player joins
   # Tells them their starting lives and the /pstatus command
   # [CONFIG] SINGLE SERVER: Configure as desired
@@ -630,6 +637,10 @@ messages:
 
   # Boss bar title while the hybrid revive window is open (main.hybrid-bossbar: true)
   hybrid-bossbar-title: "&c&l☠ Revive window — &e%time% &cleft"
+
+  # Tab-list footer with your own lives (main.tab-lives-footer: true) — Paper only
+  tab-footer-alive: "&8☠ &7Lives: &e%lives%&8/&e%max%"
+  tab-footer-dead: "&4&l☠ &4Dead &8— &7waiting for a revive"
 
   # Sent when player dies during grace period (protected from death)
   death-grace-period: "&aGrace period active! &7No life lost. &e%time_remaining% &7remaining."

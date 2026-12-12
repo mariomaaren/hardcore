@@ -113,6 +113,7 @@ public class LimboCheckTask extends BukkitRunnable {
         player.sendMessage(MessageUtil.get("revive-success"));
         org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
         org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(player);
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {

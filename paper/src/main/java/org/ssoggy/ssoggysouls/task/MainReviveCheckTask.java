@@ -87,6 +87,7 @@ public class MainReviveCheckTask extends BukkitRunnable {
                 player.sendMessage(MessageUtil.get("revive-success"));
                 org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
                 org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(player);
+                org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
                 plugin.getLogger().log(Level.INFO,
                         "Restored {0} from spectator to survival (revived in DB).",
                         player.getName());

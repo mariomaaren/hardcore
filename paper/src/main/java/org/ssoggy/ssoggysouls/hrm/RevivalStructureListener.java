@@ -86,6 +86,7 @@ public class RevivalStructureListener implements Listener {
                 sendError(placer, MessageUtil.get("command-error-database"));
                 return;
             }
+            org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, ownerUuid);
 
             String name = skullOwner.getName() != null ? skullOwner.getName() : "Player";
             // (name is also interpolated into player-facing messages below; escaped at send time)

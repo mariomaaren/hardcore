@@ -235,6 +235,7 @@ public class ExtraLifeManager implements Listener {
                 new Object[]{player.getName(), newLives});
 
         final int finalLives = newLives;
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> {
             player.sendMessage(MessageUtil.get("extra-life-used",
                     "lives", finalLives));

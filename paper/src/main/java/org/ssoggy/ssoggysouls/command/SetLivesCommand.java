@@ -81,6 +81,7 @@ public class SetLivesCommand implements CommandExecutor, TabCompleter {
 
             boolean wasDead = data.isDead();
             db.setLives(data.getUuid(), newLives);
+            org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, data.getUuid());
 
             AdminLogger.log(plugin, sender.getName(), "set " + data.getUsername() + "'s lives to " + newLives);
             send(sender, MessageUtil.get("lives-set",

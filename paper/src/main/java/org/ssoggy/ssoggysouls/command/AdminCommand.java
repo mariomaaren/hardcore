@@ -166,6 +166,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         databaseManager.setLives(playerData.getUuid(), newLives);
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
 
         AdminLogger.log(plugin, sender.getName(), action + " lives for " + playerData.getUsername() + ": now " + newLives);
 
@@ -408,6 +409,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         databaseManager.setLives(playerData.getUuid(), 0);
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
 
         AdminLogger.log(plugin, sender.getName(), "force-killed " + playerData.getUsername());
         send(sender, MessageUtil.get("admin-killed",
@@ -456,6 +458,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         boolean success = databaseManager.revivePlayer(playerData.getUuid(), livesToRestore);
         if (success) {
+            org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
             AdminLogger.log(plugin, sender.getName(), "revived " + playerData.getUsername() + " (lives: " + livesToRestore + ")");
             send(sender, MessageUtil.get("revive-admin-success",
                     KEY_PLAYER, playerData.getUsername(),
@@ -491,6 +494,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         PlayerData fresh = PlayerData.createNew(playerData.getUuid(), playerData.getUsername(),
                 defaultLives, plugin.getGracePeriodMillis());
         databaseManager.savePlayer(fresh);
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
 
         AdminLogger.log(plugin, sender.getName(), "reset " + playerData.getUsername() + " to defaults (" + defaultLives + " lives)");
         send(sender, MessageUtil.get("admin-reset",
@@ -588,6 +592,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleReload(CommandSender sender) {
         plugin.loadConfigValues();
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refreshAll(plugin);
         sender.sendMessage(MessageUtil.get("reload-success"));
         plugin.getLogger().log(Level.INFO, "{0} reloaded SSoggySouls config.", sender.getName());
     }

@@ -167,6 +167,8 @@ public class MainServerListener implements Listener {
             pendingSurvivalRestore.remove(uuid);
             restoreGameModeIfNeeded(player, uuid, data);
         }
+
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, uuid);
     }
 
     private void pauseGracePeriodForOffline(PlayerData data, UUID uuid, long now) {
@@ -230,6 +232,8 @@ public class MainServerListener implements Listener {
                 }
             });
         }
+
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
     }
 
     private void redirectToLimbo(Player player, PlayerData data) {
@@ -499,6 +503,7 @@ public class MainServerListener implements Listener {
     }
 
     private void notifyLifeLost(Player player, int remainingLives) {
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             if (remainingLives == 1) {
@@ -532,6 +537,7 @@ public class MainServerListener implements Listener {
                 default ->
                     player.sendMessage(MessageUtil.get(MSG_SENT_TO_LIMBO));
             }
+            org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, uuid);
         });
     }
 
@@ -715,6 +721,7 @@ public class MainServerListener implements Listener {
                             "HRM revive detected for {0}! Updating database.",
                             player.getName());
                     db.revivePlayer(uuid, plugin.getLivesOnRevive());
+                    org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, uuid);
                 }
             });
         }
