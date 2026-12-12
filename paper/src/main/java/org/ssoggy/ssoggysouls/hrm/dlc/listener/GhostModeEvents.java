@@ -28,7 +28,6 @@ import org.ssoggy.ssoggysouls.hrm.dlc.util.Pair;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -46,6 +45,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 public class GhostModeEvents implements Listener {
+    // Leash feedback (sound/particles/chat) is throttled like on the loaders; the
+    // pull-back teleport itself still runs on every move so the leash stays tight.
+    private static final long LEASH_FEEDBACK_INTERVAL_MS = 2000L;
+    private static final java.util.Map<UUID, Long> LAST_LEASH_FEEDBACK_MS = new java.util.concurrent.ConcurrentHashMap<>();
+
     private void cancelEventIfGhostMode(Player player, org.bukkit.event.Cancellable event) {
         if (player.hasPermission("ssoggysouls.bypass")) return;
         if (GAMEMODESENUM.getPlayerGameMode(player) == GAMEMODESENUM.GHOSTMODE) {
@@ -123,17 +127,32 @@ public class GhostModeEvents implements Listener {
             deadLocation.setPitch(player.getPitch());
             player.teleportAsync(deadLocation); // Note: radius could gradually increase over time in a future iteration
 
+            // Teleport every move, but throttle the noisy feedback (matches the loaders)
+            long feedbackNow = System.currentTimeMillis();
+            Long lastFeedback = LAST_LEASH_FEEDBACK_MS.get(uuid);
+            if (lastFeedback != null && feedbackNow - lastFeedback < LEASH_FEEDBACK_INTERVAL_MS) {
+                event.setCancelled(true);
+                return;
+            }
+            LAST_LEASH_FEEDBACK_MS.put(uuid, feedbackNow);
+
             if (Boolean.TRUE.equals(RPStatic.CONFIG_RULES.getOrDefault("ghost-mode-particles", false))) {
                 player.spawnParticle(org.bukkit.Particle.DRAGON_BREATH, deadLocation, 50, 0, 1, 0, 0.2);
             }
-            
-            player.playSound(player, Sound.ITEM_CHORUS_FRUIT_TELEPORT, 1, 0);
+
+            // String sound key instead of the Sound enum: the enum needs a live registry
+            player.playSound(player, "item.chorus_fruit_teleport", 1, 0);
             RPCommandOutput message = new RPCommandOutput();
             message.success = COMMANDOUTPUTENUM.FALSE;
             message.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ghost-leash-warning");
             player.sendRichMessage(message.toString());
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler
+    public void onPlayerQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        LAST_LEASH_FEEDBACK_MS.remove(event.getPlayer().getUniqueId());
     }
 
     private @Nullable Location getLocation(Pair<Location, Instant> pair, UUID uuid, Player player) {
