@@ -438,9 +438,6 @@ hrm:
   # Does the base of the revival structure remain after a successful ritual?
   keep-structure-base: true
 
-  # Do players get Slowness, Health Boost V and Resistance when wearing a player head?
-  head-effects: true
-
   # Do dropped player heads burn in lava? (If false, they are placed as blocks instead)
   # (On Paper this maps to hrm.head-place-as-block / hrm.head-fireproof above.)
   head-burns-in-lava: false
@@ -453,6 +450,12 @@ hrm:
 
   # Do dead players (ghosts) emit Dragon Breath particles so others can see them?
   ghost-mode-particles: false
+
+  # Play a dramatic sound to the player when they lose their final life
+  death-sound: true
+
+  # Play a sound to the player when they are revived
+  revive-sound: true
 
   # -- TIMERS --
   # Minutes until a death is visible to 'trusted' players in /deathlist

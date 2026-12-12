@@ -38,7 +38,8 @@ public final class DeathTransitionUtil {
             target.setGameMode(GameMode.SPECTATOR);
             trackSpectator(plugin, target);
             target.sendMessage(MessageUtil.get("death-now-spectator"));
-            TitleUtil.show(target, "title-final-death");
+            org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-final-death");
+            org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(target);
             return;
         }
 
@@ -48,7 +49,8 @@ public final class DeathTransitionUtil {
                 target.setGameMode(GameMode.SPECTATOR);
                 trackSpectator(plugin, target);
                 target.sendMessage(MessageUtil.get("death-now-spectator"));
-                TitleUtil.show(target, "title-final-death");
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(target);
             }
             case SSoggySouls.MODE_HYBRID -> {
                 target.setGameMode(GameMode.SPECTATOR);
@@ -58,7 +60,8 @@ public final class DeathTransitionUtil {
                 String timeoutStr = formatTime(timeout);
                 target.sendMessage(MessageUtil.get("death-hybrid-warning",
                         "timeout", timeoutStr));
-                TitleUtil.show(target, "title-final-death");
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(target);
 
                 // Schedule the hybrid timeout and register it for proper cancellation
                 UUID targetUuid = target.getUniqueId();
@@ -67,7 +70,8 @@ public final class DeathTransitionUtil {
                     plugin.getMainServerListener().cancelHybridTransfer(targetUuid);
                     if (target.isOnline()) {
                         target.sendMessage(MessageUtil.get("death-sent-to-limbo"));
-                        TitleUtil.show(target, "title-final-death");
+                        org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-final-death");
+                        org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(target);
                         ServerTransferUtil.sendToLimbo(target);
                     }
                 }, Math.max(1, plugin.getHybridTimeoutSeconds()) * 20L);
@@ -81,7 +85,8 @@ public final class DeathTransitionUtil {
                     trackSpectator(plugin, target);
                 }
                 target.sendMessage(MessageUtil.get("death-sent-to-limbo"));
-                TitleUtil.show(target, "title-final-death");
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(target);
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (target.isOnline()) {
                         ServerTransferUtil.sendToLimbo(target);

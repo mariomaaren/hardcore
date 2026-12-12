@@ -120,6 +120,8 @@ public class ConfigManager {
         private boolean ritualLightningStrike = true;
         private boolean ritualTotemEffect = true;
         private boolean leaveStructureBase = true;
+        private boolean deathSound = true;
+        private boolean reviveSound = true;
 
         // --- DLC / Ghost Mode ---
         private boolean loseInventory = false;
@@ -243,6 +245,8 @@ public class ConfigManager {
         public boolean isRitualLightningStrike() { return ritualLightningStrike; }
         public boolean isRitualTotemEffect() { return ritualTotemEffect; }
         public boolean isLeaveStructureBase() { return leaveStructureBase; }
+        public boolean isDeathSound() { return deathSound; }
+        public boolean isReviveSound() { return reviveSound; }
         public boolean isLoseInventory() { return loseInventory; }
         public boolean isGhostModeParticles() { return ghostModeParticles; }
         public int getSpectatorHeadRestrictRadius() { return spectatorHeadRestrictRadius; }

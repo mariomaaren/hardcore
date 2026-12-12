@@ -278,6 +278,7 @@ public class ServerLifecycleListener {
             if (current != null) {
                 current.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
                 TitleUtil.show(current, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(current);
                 ServerTransferUtil.sendToLimbo(current);
             }
             return;
@@ -301,6 +302,7 @@ public class ServerLifecycleListener {
             setGhostModeAttributes(current, true);
             current.sendSystemMessage(MessageUtil.get("death-now-ghost"));
             TitleUtil.show(current, "title-final-death");
+            org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(current);
         }
     }
 

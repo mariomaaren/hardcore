@@ -171,6 +171,7 @@ public class MainServerListener implements Listener {
                 if (wasPreviouslyDead) {
                     player.sendMessage(MessageUtil.get("revive-success"));
                     org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
+                    org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(player);
                 }
             }
         });
@@ -481,7 +482,9 @@ public class MainServerListener implements Listener {
                 return;
             }
 
-            TitleUtil.show(player, "title-final-death");
+            org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+
+            org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
             switch (deathMode) {
                 case SSoggySouls.MODE_SPECTATOR ->
                     player.sendMessage(MessageUtil.get(MSG_NOW_SPECTATOR));
@@ -519,7 +522,8 @@ public class MainServerListener implements Listener {
             hybridPendingTransfers.remove(uuid);
             if (player.isOnline()) {
                 player.sendMessage(MessageUtil.get(MSG_SENT_TO_LIMBO));
-                TitleUtil.show(player, "title-final-death");
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
                 ServerTransferUtil.sendToLimbo(player);
             }
         }, delayTicks);

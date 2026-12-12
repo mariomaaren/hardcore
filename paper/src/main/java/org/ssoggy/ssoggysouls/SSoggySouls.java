@@ -96,6 +96,8 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
     private boolean hrmStructureRevive;
     private boolean hrmLeaveStructureBase;
     private boolean hrmHeadEffects;
+    private boolean hrmDeathSound;
+    private boolean hrmReviveSound;
     private boolean hrmReviveSkullRecipe;
     private boolean hrmHeadPlaceAsBlock;
     private boolean hrmHeadNoDespawn;
@@ -449,6 +451,8 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         hrmStructureRevive = cfg.getBoolean("hrm.structure-revive", true);
         hrmLeaveStructureBase = cfg.getBoolean("hrm.leave-structure-base", true);
         hrmHeadEffects = cfg.getBoolean("hrm.head-wearing-effects", true);
+        hrmDeathSound = cfg.getBoolean("hrm.death-sound", true);
+        hrmReviveSound = cfg.getBoolean("hrm.revive-sound", true);
         hrmReviveSkullRecipe = cfg.getBoolean("hrm.revive-skull-recipe", true);
         hrmHeadPlaceAsBlock = cfg.getBoolean("hrm.head-place-as-block", true);
         hrmHeadNoDespawn = cfg.getBoolean("hrm.head-no-despawn", true);
@@ -720,6 +724,14 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
     public boolean isHrmLeaveStructureBase() {
         return hrmLeaveStructureBase;
+    }
+
+    public boolean isHrmDeathSound() {
+        return hrmDeathSound;
+    }
+
+    public boolean isHrmReviveSound() {
+        return hrmReviveSound;
     }
 
     public boolean isHrmHeadEffects() {

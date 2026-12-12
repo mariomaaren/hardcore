@@ -190,6 +190,7 @@ public class RevivalStructureListener {
         MainServerListener.setGhostModeAttributes(revived, false);
         revived.sendSystemMessage(MessageUtil.get("revive-success"));
         org.ssoggy.ssoggysouls.util.TitleUtil.show(revived, "title-revived");
+        org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(revived);
 
         revived.removeAllEffects();
         int resistanceTicks = ConfigManager.getConfig().getReviveResistanceTicks();

@@ -69,6 +69,7 @@ public final class PlayerRevivalUtil {
                 }
                 target.sendMessage(MessageUtil.get("revive-success"));
                 org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-revived");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(target);
 
                 if (plugin.isLimboServer()) {
                     scheduleTransfer(plugin, target);

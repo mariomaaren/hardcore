@@ -128,6 +128,7 @@ public class RevivalStructureListener implements Listener {
         revived.setGameMode(GameMode.SURVIVAL);
         revived.sendMessage(MessageUtil.get("revive-success"));
         org.ssoggy.ssoggysouls.util.TitleUtil.show(revived, "title-revived");
+        org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(revived);
 
         // effects after revive since HRM does it too and i have it built in so
         revived.getActivePotionEffects().forEach(e ->
