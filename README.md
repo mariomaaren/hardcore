@@ -568,9 +568,12 @@ Variables you can use:
 | `/psadmin grace set <player> <time>` | Set custom grace period (e.g. `1h30m`, `24h`) | `ssoggysouls.admin` |
 | `/psadmin grace remove <player>` | Remove a player's grace period | `ssoggysouls.admin` |
 | `/psadmin reset <player>` | Reset player to defaults (default lives, clear grace) | `ssoggysouls.admin` |
-| `/psadmin info <player>` | View detailed player data (UUID, lives, death state, timestamps) | `ssoggysouls.admin` |
+| `/psadmin info <player>` | View detailed player data (UUID, lives, status, online, grace, first join, last death) | `ssoggysouls.admin` |
 | `/psadmin reload` | Reload configuration from disk | `ssoggysouls.admin` |
 | `/psadmin debug [on|off]` | Toggle debug logging (persisted, admin-logged) | `ssoggysouls.admin` |
+| `/psadmin version` | Show plugin version, server mode, database type, debug state | `ssoggysouls.admin` |
+| `/psadmin help` | Show the admin command list | `ssoggysouls.admin` |
+| `/psadmin confirm <overwrite|stack|cancel>` | Answer a pending grace-period confirmation | `ssoggysouls.admin` |
 | `/psetlives <player> <amount>` | Legacy command - set player's lives (use `/psadmin lives` instead) | `ssoggysouls.admin` |
 | `/revivalconfig` | Configure DLC revival mechanics in-game (structure/gamerule/timer) | `revivalplus.commands` |
 | `/adminlog [lines]` | View the admin action log (default last 15 lines) | `ssoggysouls.adminlog` or `admin-log` whitelist |
