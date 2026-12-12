@@ -153,7 +153,8 @@ public class RevivalStructureListener implements Listener {
         }
     }
 
-    private boolean isRitualStructure(Block headBlock) {
+    // package-private for tests
+    boolean isRitualStructure(Block headBlock) {
         int hx = headBlock.getX();
         int hy = headBlock.getY();
         int hz = headBlock.getZ();
