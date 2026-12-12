@@ -288,6 +288,7 @@ public class CommandRegistration {
                     target.setGameMode(GameType.SURVIVAL);
                     MainServerListener.setGhostModeAttributes(target, false);
                     target.sendSystemMessage(MessageUtil.get("revive-success"));
+                    org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-revived");
                 }
             });
         }, DB_EXECUTOR);
@@ -531,6 +532,7 @@ public class CommandRegistration {
                 targetPlayer.setGameMode(GameType.SURVIVAL);
                 MainServerListener.setGhostModeAttributes(targetPlayer, false);
                 targetPlayer.sendSystemMessage(MessageUtil.get("revive-success"));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(targetPlayer, "title-revived");
             }
             MainServerListener.grantReviveCooldown(targetData.getUuid());
         });

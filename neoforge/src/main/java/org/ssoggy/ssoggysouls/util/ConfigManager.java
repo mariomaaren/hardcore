@@ -173,6 +173,7 @@ public class ConfigManager {
             messages.put("death-life-lost", "§cYou lost a life! §7Remaining: §e%lives%");
             messages.put("death-last-life", "§c§l⚠ FINAL WARNING! §cYou are on your last life. Be careful!");
             messages.put("revive-success", "§a§l✦ REVIVED! §aReturning to the world of the living...");
+            messages.put("title-revived", "§a§l✦ REVIVED ✦");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");

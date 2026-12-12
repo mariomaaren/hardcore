@@ -142,6 +142,7 @@ public class LimboServerListener {
             org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.info("Releasing {} from Limbo!", player.getScoreboardName());
             player.setGameMode(GameType.SURVIVAL);
             player.sendSystemMessage(MessageUtil.get("revive-success"));
+            org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
             org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToMain(player);
         }
     }

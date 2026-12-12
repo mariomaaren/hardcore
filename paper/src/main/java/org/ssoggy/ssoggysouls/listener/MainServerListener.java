@@ -170,6 +170,7 @@ public class MainServerListener implements Listener {
                 setGameModeSilently(player, GameMode.SURVIVAL);
                 if (wasPreviouslyDead) {
                     player.sendMessage(MessageUtil.get("revive-success"));
+                    org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
                 }
             }
         });

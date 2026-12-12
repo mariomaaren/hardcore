@@ -653,7 +653,10 @@ messages:
 
   # --- Revival Messages ---
   # Sent to revived player (returned to Main)
-  revive-success: "&a&l✦ REVIVED! &aReturning to the world of the living..."
+revive-success: "&a&l✦ REVIVED! &aReturning to the world of the living..."
+
+  # Center-screen title shown when the player is revived
+  title-revived: "&a&l✦ REVIVED ✦"
 
   # Sent to admins when they use /psadmin revive <player>
   revive-admin-success: "&a%player% &7has been revived. &aLives: %lives%"

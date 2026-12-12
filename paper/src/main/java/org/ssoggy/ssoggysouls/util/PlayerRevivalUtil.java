@@ -68,6 +68,7 @@ public final class PlayerRevivalUtil {
                     target.setGameMode(GameMode.SURVIVAL);
                 }
                 target.sendMessage(MessageUtil.get("revive-success"));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(target, "title-revived");
 
                 if (plugin.isLimboServer()) {
                     scheduleTransfer(plugin, target);

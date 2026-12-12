@@ -187,6 +187,7 @@ public class RevivalStructureListener {
         revived.setGameMode(GameType.SURVIVAL);
         ServerLifecycleListener.setGhostModeAttributes(revived, false);
         revived.sendSystemMessage(MessageUtil.get("revive-success"));
+        org.ssoggy.ssoggysouls.util.TitleUtil.show(revived, "title-revived");
 
         revived.removeAllEffects();
         int resistanceTicks = ConfigManager.getConfig().getReviveResistanceTicks();

@@ -111,6 +111,7 @@ public class LimboCheckTask extends BukkitRunnable {
 
         player.setGameMode(org.bukkit.GameMode.SURVIVAL);
         player.sendMessage(MessageUtil.get("revive-success"));
+        org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
