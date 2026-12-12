@@ -302,9 +302,10 @@ Username: YourUsername
 UUID: a1b2c3d4-e5f6-7890-abcd-ef1234.6.2390
 Lives: 2
 Status: Alive
-Last Seen: 2024-01-15 14:30:00
-Joined: 2024-01-10 08:15:30
-Grace Period Remaining: 18h 45m
+Online: SURVIVAL
+Grace: 18h 45m remaining
+First Join: 2024-01-10 08:15:30
+Last Death: 2024-01-15 14:30:00
 
 ```
 
