@@ -611,20 +611,20 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     }
 
     private static void sendHelp(CommandSender sender) {
-        sender.sendMessage(MessageUtil.colorize("&6&l══ SSoggySouls Admin ══"));
-        sendInteractiveHelp(sender, "/psadmin lives set <player> <n>", "Set lives", 2);
-        sendInteractiveHelp(sender, "/psadmin lives give <player> <n>", "Add lives", 1);
-        sendInteractiveHelp(sender, "/psadmin lives take <player> <n>", "Remove lives", 1);
-        sendInteractiveHelp(sender, "/psadmin grace set <player> <time>", "Grant grace (e.g., 1h30m, 2h, 90m)", 0);
-        sendInteractiveHelp(sender, "/psadmin grace remove <player>", "Remove grace", 3);
-        sendInteractiveHelp(sender, "/psadmin confirm <overwrite|stack|cancel>", "Confirm grace operation", 0);
-        sendInteractiveHelp(sender, "/psadmin kill <player>", "Force-kill", 11);
-        sendInteractiveHelp(sender, "/psadmin revive <player> [lives]", "Revive", 1);
-        sendInteractiveHelp(sender, "/psadmin reset <player>", "Reset to defaults", 10);
-        sendInteractiveHelp(sender, "/psadmin info <player>", "Detailed info", 11);
-        sendInteractiveHelp(sender, "/psadmin reload", "Reload config", 18);
-        sendInteractiveHelp(sender, "/psadmin debug <on|off>", "Toggle debug logging", 10);
-        sender.sendMessage(MessageUtil.colorize("&6&l═══════════════════════"));
+        sender.sendMessage(MessageUtil.get("admin-help-header"));
+        sendInteractiveHelp(sender, "/psadmin lives set <player> <n>", MessageUtil.getRaw("admin-help-lives-set"), 2);
+        sendInteractiveHelp(sender, "/psadmin lives give <player> <n>", MessageUtil.getRaw("admin-help-lives-give"), 1);
+        sendInteractiveHelp(sender, "/psadmin lives take <player> <n>", MessageUtil.getRaw("admin-help-lives-take"), 1);
+        sendInteractiveHelp(sender, "/psadmin grace set <player> <time>", MessageUtil.getRaw("admin-help-grace-set"), 0);
+        sendInteractiveHelp(sender, "/psadmin grace remove <player>", MessageUtil.getRaw("admin-help-grace-remove"), 3);
+        sendInteractiveHelp(sender, "/psadmin confirm <overwrite|stack|cancel>", MessageUtil.getRaw("admin-help-confirm"), 0);
+        sendInteractiveHelp(sender, "/psadmin kill <player>", MessageUtil.getRaw("admin-help-kill"), 11);
+        sendInteractiveHelp(sender, "/psadmin revive <player> [lives]", MessageUtil.getRaw("admin-help-revive"), 1);
+        sendInteractiveHelp(sender, "/psadmin reset <player>", MessageUtil.getRaw("admin-help-reset"), 10);
+        sendInteractiveHelp(sender, "/psadmin info <player>", MessageUtil.getRaw("admin-help-info"), 11);
+        sendInteractiveHelp(sender, "/psadmin reload", MessageUtil.getRaw("admin-help-reload"), 18);
+        sendInteractiveHelp(sender, "/psadmin debug <on|off>", MessageUtil.getRaw("admin-help-debug"), 10);
+        sender.sendMessage(MessageUtil.get("admin-help-footer"));
     }
 
     private static void sendInteractiveHelp(CommandSender sender, String command, String description, int paddingSpaces) {
@@ -633,9 +633,12 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             String padding = " ".repeat(Math.max(0, paddingSpaces));
 
             net.kyori.adventure.text.Component message = net.kyori.adventure.text.Component.text(command + padding, net.kyori.adventure.text.format.NamedTextColor.YELLOW)
-                    .append(net.kyori.adventure.text.Component.text(" - " + description, net.kyori.adventure.text.format.NamedTextColor.GRAY))
+                    .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                            .deserialize(" - " + description))
                     .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand(suggestCmd + " "))
-                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to prepare this command", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                            net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                    .deserialize(MessageUtil.getRaw("usage-autofill-hint"))));
             player.sendMessage(message);
         } else {
             String padding = " ".repeat(Math.max(0, paddingSpaces));
