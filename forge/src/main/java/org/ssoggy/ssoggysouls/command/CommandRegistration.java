@@ -701,8 +701,8 @@ public class CommandRegistration {
                 source.sendSystemMessage(MessageUtil.get("admin-info-online", "status",
                         target != null ? "§a" + target.gameMode.getGameModeForPlayer() : MessageUtil.getRaw("admin-info-offline")));
                 source.sendSystemMessage(MessageUtil.get("admin-info-grace", "status", graceStatus(data)));
-                source.sendSystemMessage(MessageUtil.get("admin-info-first-join", "time", new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getFirstJoin()))));
-                source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))));
+                source.sendSystemMessage(MessageUtil.get("admin-info-first-join", "time", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getFirstJoin()))));
+                source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getLastDeath()))));
             });
         });
         return 1;
