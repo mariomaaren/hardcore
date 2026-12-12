@@ -190,7 +190,7 @@ public class ConfigManager {
             messages.put("admin-already-dead", "§c%player% is already dead.");
             messages.put("admin-killed", "§c%player% §7has been force-killed.");
             messages.put("admin-grace-removed", "§aGrace period removed for §e%player%§a.");
-            messages.put("admin-grace-invalid-time", "§cInvalid time format: %input%. Use e.g. 1h30m, 2h, 90m");
+            messages.put("admin-grace-invalid-time", "§cInvalid time format: %input%. Use e.g. 1h30m, 2h, 90m (a bare number means hours)");
             messages.put("admin-grace-set-duration", "§aGrace period set for §e%player%§a (%duration% from now).");
             messages.put("admin-reset", "§a%player% §7reset to defaults (§e%lives% lives§7).");
             messages.put("admin-info-header", "§6§l══ Player Info ══");
