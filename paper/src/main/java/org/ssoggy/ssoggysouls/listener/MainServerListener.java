@@ -605,6 +605,7 @@ public class MainServerListener implements Listener {
             BukkitTask barTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
                 Player p = Bukkit.getPlayer(uuid);
                 if (p == null || !p.isOnline()) return;
+                if (!bar.getPlayers().contains(p)) bar.addPlayer(p); // re-show after a relog mid-window
                 long remainingMs = deadline - System.currentTimeMillis();
                 if (remainingMs <= 0) return; // the transfer task fires on its own
                 bar.setProgress(Math.max(0.0, Math.min(1.0, remainingMs / (timeoutSeconds * 1000.0))));
