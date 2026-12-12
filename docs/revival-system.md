@@ -727,6 +727,8 @@ ______________________________________________________________________
 
 - [ ] `detect-hrm-revive: true` in config
 
+**Tip:** If the base (fence + ore) is present but the ritual doesn't trigger, SSoggySouls now tells you exactly which parts are missing (soul sand corners, stair edges, flowers on the corners) via the `revival-structure-missing` message.
+
 **Solution:** Try using `/revive <player>` command instead to verify database is working.
 
 ### Revive Skull Not Opening Menu
