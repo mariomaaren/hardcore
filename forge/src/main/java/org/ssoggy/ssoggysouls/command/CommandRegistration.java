@@ -467,8 +467,23 @@ public class CommandRegistration {
                 .executes(context -> adminKill(context))));
 
         admin.then(Commands.literal("grace")
+            .executes(context -> {
+                context.getSource().sendFailure(MessageUtil.get("usage-psadmin-grace").copy()
+                    .withStyle(style -> style.withColor(net.minecraft.ChatFormatting.RED)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/psadmin grace "))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
+                return 0;
+            })
             .then(Commands.literal("set")
                 .then(Commands.argument(PLAYER, StringArgumentType.word())
+                    .executes(context -> {
+                        String targetName = StringArgumentType.getString(context, PLAYER);
+                        context.getSource().sendFailure(MessageUtil.get("usage-psadmin-grace-set", "player", targetName).copy()
+                            .withStyle(style -> style.withColor(net.minecraft.ChatFormatting.RED)
+                                .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/psadmin grace set " + targetName + " "))
+                                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
+                        return 0;
+                    })
                     .then(Commands.argument("time", StringArgumentType.greedyString())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(java.util.List.of("1h", "6h", "12h", "24h", "1h30m", "2h30m"), builder))
                         .executes(context -> adminGrace(context, true)))))
