@@ -314,14 +314,14 @@ After setup, test everything:
 
 ### Step 1: Download
 
-Download the latest release (`SSoggySouls-4.6.25.jar`) from the [Releases page](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/releases).
+Download the latest release (`SSoggySouls-Paper-4.6.25.jar`) from the [Releases page](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/releases).
 
 ### Step 2: Install Plugin
 
-Place `SSoggySouls-4.6.25.jar` in the `plugins/` folder of **both** servers:
+Place `SSoggySouls-Paper-4.6.25.jar` in the `plugins/` folder of **both** servers:
 
-- Main server: `/plugins/SSoggySouls-4.6.25.jar`
-- Limbo server: `/plugins/SSoggySouls-4.6.25.jar`
+- Main server: `/plugins/SSoggySouls-Paper-4.6.25.jar`
+- Limbo server: `/plugins/SSoggySouls-Paper-4.6.25.jar`
 
 ### Step 3: Generate Config
 
