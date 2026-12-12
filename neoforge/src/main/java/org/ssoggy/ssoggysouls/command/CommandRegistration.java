@@ -439,13 +439,7 @@ public class CommandRegistration {
     private static void registerAdminCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         var admin = Commands.literal("psadmin")
             .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
-            .executes(context -> {
-                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin").copy()
-                    .withStyle(s -> s.withColor(net.minecraft.ChatFormatting.RED)
-                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/psadmin "))
-                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(org.ssoggy.ssoggysouls.util.MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
-                return 1;
-            });
+            .executes(context -> sendAdminHelp(context.getSource()));
 
         for (String livesAction : new String[]{"set", "give", "take"}) {
             admin.then(Commands.literal("lives").then(Commands.literal(livesAction)
@@ -499,22 +493,7 @@ public class CommandRegistration {
             }));
 
         admin.then(Commands.literal("help")
-            .executes(context -> {
-                net.minecraft.commands.CommandSourceStack src = context.getSource();
-                src.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-help-header"));
-                sendAdminHelpLine(src, "/psadmin lives set|give|take <player> <n>", "admin-help-lives-set");
-                sendAdminHelpLine(src, "/psadmin grace set <player> <time>", "admin-help-grace-set");
-                sendAdminHelpLine(src, "/psadmin grace remove <player>", "admin-help-grace-remove");
-                sendAdminHelpLine(src, "/psadmin kill <player>", "admin-help-kill");
-                sendAdminHelpLine(src, "/psadmin revive <player> [lives]", "admin-help-revive");
-                sendAdminHelpLine(src, "/psadmin reset <player>", "admin-help-reset");
-                sendAdminHelpLine(src, "/psadmin info <player>", "admin-help-info");
-                sendAdminHelpLine(src, "/psadmin reload", "admin-help-reload");
-                sendAdminHelpLine(src, "/psadmin version", "admin-help-version");
-                sendAdminHelpLine(src, "/psadmin debug <on|off>", "admin-help-debug");
-                src.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-help-footer"));
-                return 1;
-            }));
+            .executes(context -> sendAdminHelp(context.getSource())));
         admin.then(Commands.literal("version")
             .executes(context -> {
                 var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
@@ -715,6 +694,22 @@ public class CommandRegistration {
             return MessageUtil.getRaw("admin-grace-disabled");
         }
         return MessageUtil.getRaw("admin-grace-expired");
+    }
+
+    private static int sendAdminHelp(net.minecraft.commands.CommandSourceStack src) {
+        src.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-help-header"));
+        sendAdminHelpLine(src, "/psadmin lives set|give|take <player> <n>", "admin-help-lives-set");
+        sendAdminHelpLine(src, "/psadmin grace set <player> <time>", "admin-help-grace-set");
+        sendAdminHelpLine(src, "/psadmin grace remove <player>", "admin-help-grace-remove");
+        sendAdminHelpLine(src, "/psadmin kill <player>", "admin-help-kill");
+        sendAdminHelpLine(src, "/psadmin revive <player> [lives]", "admin-help-revive");
+        sendAdminHelpLine(src, "/psadmin reset <player>", "admin-help-reset");
+        sendAdminHelpLine(src, "/psadmin info <player>", "admin-help-info");
+        sendAdminHelpLine(src, "/psadmin reload", "admin-help-reload");
+        sendAdminHelpLine(src, "/psadmin version", "admin-help-version");
+        sendAdminHelpLine(src, "/psadmin debug <on|off>", "admin-help-debug");
+        src.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-help-footer"));
+        return 1;
     }
 
     private static void sendAdminHelpLine(net.minecraft.commands.CommandSourceStack src, String usage, String descKey) {
