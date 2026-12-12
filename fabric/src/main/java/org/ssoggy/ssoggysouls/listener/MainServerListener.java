@@ -266,6 +266,10 @@ public class MainServerListener {
             return;
         }
 
+        if (current != null) {
+            org.ssoggy.ssoggysouls.util.DeathFxUtil.sendDeathLocationMessage(current, deathPos);
+        }
+
         // Drop the head in every mode (Paper does too), otherwise players sent to Limbo
         // could never be revived by ritual.
         if (ConfigManager.getConfig().isDropHeads()) {

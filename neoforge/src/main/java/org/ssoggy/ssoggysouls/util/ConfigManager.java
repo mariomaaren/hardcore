@@ -121,6 +121,7 @@ public class ConfigManager {
         private boolean ritualTotemEffect = true;
         private boolean leaveStructureBase = true;
         private boolean deathSound = true;
+        private boolean deathLocationMessage = true;
         private boolean reviveSound = true;
 
         // --- DLC / Ghost Mode ---
@@ -246,6 +247,7 @@ public class ConfigManager {
         public boolean isRitualTotemEffect() { return ritualTotemEffect; }
         public boolean isLeaveStructureBase() { return leaveStructureBase; }
         public boolean isDeathSound() { return deathSound; }
+        public boolean isDeathLocationMessage() { return deathLocationMessage; }
         public boolean isReviveSound() { return reviveSound; }
         public boolean isLoseInventory() { return loseInventory; }
         public boolean isGhostModeParticles() { return ghostModeParticles; }
