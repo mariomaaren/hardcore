@@ -22,6 +22,8 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Ghost-mode leash fix (Paper)** - the pull-back still runs every tick, but the sound/chat warning is now throttled to once per 2s (matching the loaders) instead of spamming every move.
 - **Performance & fixes** - username DB index, bounded status cache, off-thread file writes, atomic life decrement (no more revive/death race), config auto-merge on upgrade, and 500 green tests.
 - **Fabric modmenu config screen** now also toggles Drop Heads, Head Place As Block, Death/Revive sounds, Ghost Mode particles and update checks.
+- **Grace-period confirmation on loaders (Fabric/Forge/NeoForge)** - `/psadmin grace set` on a player who already has an active grace period no longer overwrites it silently: it now offers clickable `[Overwrite] [Stack] [Cancel]` chat buttons plus the new `/psadmin confirm <overwrite|stack|cancel>` subcommand (2-minute expiry), matching Paper; `grace remove` reports when no grace period is active.
+- **Configurable item names** - the Extra Life item, Revive Skull and player-head names are now message keys (`extralife-name`, `skull-item-name`, `head-item-name`) on all four platforms instead of hardcoded English.
 
 ---
 
