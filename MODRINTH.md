@@ -20,6 +20,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Lives in the tab list (Paper)** - your own lives count (or "Dead — waiting for a revive") shows in the tab-list footer (`main.tab-lives-footer`, customizable `tab-footer-*` messages).
 - **Security audit trail** - Limbo OP security blocks are recorded in `admin.log` and viewable via `/adminlog`.
 - **Performance & fixes** - username DB index, bounded status cache, off-thread file writes, atomic life decrement (no more revive/death race), config auto-merge on upgrade, and 495 green tests.
+- **Fabric modmenu config screen** now also toggles Drop Heads, Head Place As Block, Death/Revive sounds, Ghost Mode particles and update checks.
 
 ---
 
