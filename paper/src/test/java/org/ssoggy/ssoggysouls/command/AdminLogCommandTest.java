@@ -59,6 +59,9 @@ class AdminLogCommandTest {
 
     @BeforeEach
     void setUp() throws IOException {
+        // Load the real bundled messages so key-based assertions are stable regardless of test order
+        MessageUtil.loadMessages(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new File("src/main/resources/config.yml")));
         mocks = MockitoAnnotations.openMocks(this);
         tempFolder = Files.createTempDirectory("adminlogtest").toFile();
 
@@ -194,8 +197,8 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[]{"10"});
         assertTrue(result);
-        verify(sender).sendMessage(contains("Admin Action Log"));
-        verify(sender).sendMessage(contains("══════════════════════"));
+        verify(sender).sendMessage(contains(MessageUtil.get("adminlog-header")));
+        verify(sender).sendMessage(contains(MessageUtil.get("adminlog-footer")));
     }
 
     @Test

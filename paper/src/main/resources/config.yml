@@ -733,6 +733,8 @@ messages:
   adminlog-no-permission: "&cYou don't have permission to view the admin log."
   adminlog-empty: "&eNo admin log file found. No admin actions have been recorded yet."
   adminlog-empty-log: "&7(Empty)"
+  adminlog-header: "&6&l══ Admin Action Log ══"
+  adminlog-footer: "&6&l══════════════════════"
   admin-log-read-error: "&cFailed to read admin logs. Check console."
   admin-grace-cancelled: "&7Grace period operation cancelled."
   admin-info-header: "&6&l══ Player Info ══"

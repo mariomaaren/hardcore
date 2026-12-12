@@ -93,7 +93,7 @@ public class AdminLogCommand implements CommandExecutor {
     }
 
     private void displayLogEntries(CommandSender sender, Deque<String> lastLines) {
-        sender.sendMessage(MessageUtil.colorize("&6&l══ Admin Action Log ══"));
+        sender.sendMessage(MessageUtil.get("adminlog-header"));
         if (lastLines.isEmpty()) {
             sender.sendMessage(MessageUtil.get("adminlog-empty-log"));
         } else {
@@ -109,7 +109,7 @@ public class AdminLogCommand implements CommandExecutor {
                 }
             }
         }
-        sender.sendMessage(MessageUtil.colorize("&6&l══════════════════════"));
+        sender.sendMessage(MessageUtil.get("adminlog-footer"));
     }
 
     private static String formatLogLine(String line) {

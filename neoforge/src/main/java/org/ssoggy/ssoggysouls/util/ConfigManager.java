@@ -200,6 +200,7 @@ public class ConfigManager {
             messages.put("command-error-database", "§cUnable to process your request right now. Please try again.");
             messages.put("adminlog-empty", "§cNo admin logs found.");
             messages.put("adminlog-copy-hint", "Click to copy log entry");
+            messages.put("adminlog-header", "--- Recent Admin Logs ---");
             messages.put("revive-broadcast", "§e%player% revived %target%!");
             messages.put("revive-not-dead", "§c%player% is not dead!");
             messages.put("skull-no-dead", "§7No dead players found.");
