@@ -367,8 +367,10 @@ public class ConfigManager {
         public boolean isRitualTotemEffect() { return ritualTotemEffect; }
         public boolean isLeaveStructureBase() { return leaveStructureBase; }
         public boolean isDeathSound() { return deathSound; }
+        public void setDeathSound(boolean sound) { deathSound = sound; }
         public boolean isDeathLocationMessage() { return deathLocationMessage; }
         public boolean isReviveSound() { return reviveSound; }
+        public void setReviveSound(boolean sound) { reviveSound = sound; }
         public boolean isLoseInventory() { return loseInventory; }
         public boolean isGhostModeParticles() { return ghostModeParticles; }
         public int getSpectatorHeadRestrictRadius() { return spectatorHeadRestrictRadius; }

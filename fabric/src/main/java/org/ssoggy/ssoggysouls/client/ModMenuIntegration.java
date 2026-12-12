@@ -8,6 +8,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.ssoggy.ssoggysouls.util.ConfigManager;
 
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
 public class ModMenuIntegration implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
@@ -24,36 +27,57 @@ public class ModMenuIntegration implements ModMenuApi {
 
         @Override
         protected void init() {
-            int y = this.height / 4;
-            
-            // Toggle HRM
+            ConfigManager.ModConfig cfg = ConfigManager.getConfig();
+            int y = Math.max(10, this.height / 4 - 66);
+
+            y = addToggle("HRM Enabled", cfg::isHrmEnabled, cfg::setHrmEnabled,
+                    "Toggles Hardcore Revive Mode. When enabled, players drop heads and can be revived via rituals.", y);
+
+            // Default Lives cycles 1-10
             this.addRenderableWidget(Button.builder(
-                Component.literal("HRM Enabled: " + ConfigManager.getConfig().isHrmEnabled()),
+                Component.literal("Default Lives: " + cfg.getDefaultLives()),
                 button -> {
-                    ConfigManager.getConfig().setHrmEnabled(!ConfigManager.getConfig().isHrmEnabled());
-                    button.setMessage(Component.literal("HRM Enabled: " + ConfigManager.getConfig().isHrmEnabled()));
+                    int nextLives = (cfg.getDefaultLives() % 10) + 1;
+                    cfg.setDefaultLives(nextLives);
+                    button.setMessage(Component.literal("Default Lives: " + cfg.getDefaultLives()));
                     ConfigManager.save();
                 }
             ).bounds(this.width / 2 - 100, y, 200, 20)
-            .tooltip(Tooltip.create(Component.literal("Toggles Hardcore Revive Mode. When enabled, players drop heads and can be revived via rituals.")))
-            .build());
-
-            // Default Lives
-            this.addRenderableWidget(Button.builder(
-                Component.literal("Default Lives: " + ConfigManager.getConfig().getDefaultLives()),
-                button -> {
-                    int nextLives = (ConfigManager.getConfig().getDefaultLives() % 10) + 1;
-                    ConfigManager.getConfig().setDefaultLives(nextLives);
-                    button.setMessage(Component.literal("Default Lives: " + ConfigManager.getConfig().getDefaultLives()));
-                    ConfigManager.save();
-                }
-            ).bounds(this.width / 2 - 100, y + 25, 200, 20)
             .tooltip(Tooltip.create(Component.literal("Sets the default number of lives a new player starts with (1-10).")))
             .build());
+            y += 22;
+
+            y = addToggle("Drop Heads", cfg::isDropHeads, cfg::setDropHeads,
+                    "Dead players drop their head at the death location (used for revival rituals).", y);
+            y = addToggle("Head Place As Block", cfg::isHeadPlaceAsBlock, cfg::setHeadPlaceAsBlock,
+                    "Dropped heads are placed as skull blocks instead of item entities.", y);
+            y = addToggle("Death Sound", cfg::isDeathSound, cfg::setDeathSound,
+                    "Plays a dramatic sound on final death.", y);
+            y = addToggle("Revive Sound", cfg::isReviveSound, cfg::setReviveSound,
+                    "Plays a sound when a dead player is revived.", y);
+            y = addToggle("Ghost Mode Particles", cfg::isGhostModeParticles, cfg::setGhostModeParticles,
+                    "Shows particles around players in ghost (spectator) mode.", y);
+            y = addToggle("Check For Updates", cfg::isCheckForUpdates, cfg::setCheckForUpdates,
+                    "Checks for new SSoggySouls releases on startup and every 6 hours.", y);
 
             // Back button
             this.addRenderableWidget(Button.builder(Component.translatable("gui.back"), ignored -> this.minecraft.setScreenAndShow(this.parent))
-                .bounds(this.width / 2 - 100, this.height - 40, 200, 20).build());
+                .bounds(this.width / 2 - 100, this.height - 30, 200, 20).build());
+        }
+
+        private int addToggle(String label, Supplier<Boolean> getter, Consumer<Boolean> setter,
+                              String tooltip, int y) {
+            this.addRenderableWidget(Button.builder(
+                Component.literal(label + ": " + (getter.get() ? "ON" : "OFF")),
+                button -> {
+                    setter.accept(!getter.get());
+                    button.setMessage(Component.literal(label + ": " + (getter.get() ? "ON" : "OFF")));
+                    ConfigManager.save();
+                }
+            ).bounds(this.width / 2 - 100, y, 200, 20)
+            .tooltip(Tooltip.create(Component.literal(tooltip)))
+            .build());
+            return y + 22;
         }
 
         @Override
