@@ -102,7 +102,7 @@ public class AdminLogCommand implements CommandExecutor {
                 if (sender instanceof org.bukkit.entity.Player player) {
                     net.kyori.adventure.text.Component interactiveLine = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(rawFormatted)
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.copyToClipboard(line))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to copy log entry", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("adminlog-copy-hint"))));
                     player.sendMessage(interactiveLine);
                 } else {
                     sender.sendMessage(MessageUtil.colorize(rawFormatted));

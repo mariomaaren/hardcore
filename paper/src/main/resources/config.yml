@@ -766,6 +766,7 @@ messages:
   adminlog-empty-log: "&7(Empty)"
   adminlog-header: "&6&l══ Admin Action Log ══"
   adminlog-footer: "&6&l══════════════════════"
+  adminlog-copy-hint: "&7Click to copy log entry"
   admin-help-header: "&6&l══ SSoggySouls Admin ══"
   admin-help-footer: "&6&l═══════════════════════"
   admin-help-lives-set: "Set lives"
