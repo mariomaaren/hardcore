@@ -1,7 +1,7 @@
 # SSoggySouls
 
 <img src="https://cdn.modrinth.com/data/Pb03qu6T/images/70ce5f45786d4716bb6d47d242ee3238a2b4ec4a.jpeg" alt="SSoggySouls Banner">
-**Version 4.6.24** | Minecraft 26.X | Spigot/Paper/Purpur/Fabric/Forge/NeoForge
+**Version 4.6.25** | Minecraft 26.X | Spigot/Paper/Purpur/Fabric/Forge/NeoForge
 
 A hardcore lives system plugin. When you die enough times, you get exiled to a Limbo server (multi-server) or enter spectator mode (single-server) until your teammates revive you.
 > **Note:** Fabric, Forge, and NeoForge versions are currently in an early testing phase. Expect frequent updates and please report any bugs you find!
@@ -10,12 +10,13 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 
 ---
 
-## What's new in 4.6.24
+## What's new in 4.6.25
 
-- **Race fix:** a revive on Limbo can no longer be overwritten by a death resolving on Main (atomic guarded life decrement).
-- **Performance:** no more file I/O on the main thread (admin log, DLC storage, loader properties saves); ghost-leash feedback throttled instead of spamming.
-- **UX:** in-game update notification for OPs with a clickable Modrinth link; clearer "player not found" messages; revive-skull heads drop at your feet when your inventory is full; chat rendering is injection-safe on offline-mode servers.
-- **Fixes:** bounded death-status cache, corrupt stat self-repair, null-safe limbo checks, no double limbo command-block message on Fabric.
+- **Crash fix:** Limbo servers no longer crash on shutdown (DLC ghost-mode storage no longer initializes from a null client).
+- **Death/revive titles:** big center-screen titles on all platforms — LIFE LOST, FINAL WARNING, YOU HAVE FALLEN on death, REVIVED on revive (configurable `title-*` messages).
+- **Limbo UX:** periodic action-bar reminder while waiting for a revive in Limbo (`limbo-reminder`).
+- **Sounds:** configurable wither sound on final death and level-up sound on revive (`hrm.death-sound`/`hrm.revive-sound` on Paper, `deathSound`/`reviveSound` on loaders).
+- **Config cleanup:** removed a dead duplicate config key; the ritual "structure incomplete" message is now configurable and explains the expected layout.
 
 ---
 
@@ -28,6 +29,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Extra Life Items** - Craftable items for more lives (fully customizable).
 - **Flexible Database** - Use built-in SQLite for a single server, or MySQL to sync between Main and Limbo.
 - **Limbo Visiting** - Living players can visit dead teammates.
+- **In-Game Feedback** - Center-screen titles on death/revive, action-bar reminders in Limbo, and configurable death/revive sounds.
 
 ---
 

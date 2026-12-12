@@ -5,7 +5,7 @@
 [![Auto Bump, Build, and Release](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/actions/workflows/auto-release.yml/badge.svg)](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/actions/workflows/auto-release.yml)
 [![Continuous Integration](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/actions/workflows/ci.yml/badge.svg)](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/actions/workflows/ci.yml)
 
-**Version 4.6.24** | [Modrinth](https://modrinth.com/project/Pb03qu6T) | [GitHub](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore)
+**Version 4.6.25** | [Modrinth](https://modrinth.com/project/Pb03qu6T) | [GitHub](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore)
 
 A hardcore lives system mod/plugin for Minecraft 26.X (Supports Spigot, Paper, Purpur, Fabric, Forge, and NeoForge). 1.21.X servers need an older release. When you die enough times, you get exiled to a Limbo server or stuck in spectator mode until your teammates bring you back.
 
@@ -313,14 +313,14 @@ After setup, test everything:
 
 ### Step 1: Download
 
-Download the latest release (`SSoggySouls-4.6.24.jar`) from the [Releases page](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/releases).
+Download the latest release (`SSoggySouls-4.6.25.jar`) from the [Releases page](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/releases).
 
 ### Step 2: Install Plugin
 
-Place `SSoggySouls-4.6.24.jar` in the `plugins/` folder of **both** servers:
+Place `SSoggySouls-4.6.25.jar` in the `plugins/` folder of **both** servers:
 
-- Main server: `/plugins/SSoggySouls-4.6.24.jar`
-- Limbo server: `/plugins/SSoggySouls-4.6.24.jar`
+- Main server: `/plugins/SSoggySouls-4.6.25.jar`
+- Limbo server: `/plugins/SSoggySouls-4.6.25.jar`
 
 ### Step 3: Generate Config
 
@@ -755,6 +755,18 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - Does not auto-update - manual download required
 
 ## Changelog
+
+### v4.6.25
+
+**What's Changed:**
+
+- **Crash fix** - Shutting down a Limbo server no longer throws `ExceptionInInitializerError`: the DLC ghost-mode enum no longer builds its storage from a null client, and `RevivalPlus.disable()` is hardened so one failing shutdown can't abort the rest.
+- **Death/revive titles** - Big center-screen titles on all platforms: `LIFE LOST` (with lives left), `FINAL WARNING`, `YOU HAVE FALLEN` on death, and `REVIVED` on every revive path. New configurable `title-*` message keys.
+- **Limbo UX** - Dead players in Limbo now get a periodic action-bar reminder (`limbo-reminder`) so the wait doesn't feel like a soft-lock.
+- **Sounds** - Configurable `death-sound` / `revive-sound` (Paper: `hrm.*`, loaders: `deathSound`/`reviveSound`) play a dramatic wither sound on final death and a level-up sound on revive.
+- **Config** - Removed the dead duplicate `hrm.head-effects` key (the live option is `hrm.head-wearing-effects`); the ritual "structure incomplete" message is now configurable on Paper too and explains the expected layout.
+
+**Full Changelog:** [v4.6.24...v4.6.25](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/compare/v4.6.24...v4.6.25)
 
 ### v4.6.24
 
