@@ -44,7 +44,7 @@ public class SetLivesCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length != 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psetlives <player> <lives>", "/psetlives ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psetlives"), "/psetlives ");
             return true;
         }
 
@@ -54,18 +54,18 @@ public class SetLivesCommand implements CommandExecutor, TabCompleter {
         try {
             lives = Integer.parseInt(args[1]);
         } catch (NumberFormatException e) {
-            CommandUtil.sendInteractiveUsage(sender, "&cInvalid number: " + args[1], "/" + label + " " + args[0] + " ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-invalid-number", "input", args[1]), "/" + label + " " + args[0] + " ");
             return true;
         }
 
         if (lives < 0) {
-            CommandUtil.sendInteractiveUsage(sender, "&cLives cannot be negative.", "/psetlives " + targetName + " ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-lives-negative"), "/psetlives " + targetName + " ");
             return true;
         }
 
         int maxLives = plugin.getMaxLives();
         if (maxLives > 0 && lives > maxLives) {
-            CommandUtil.sendInteractiveUsage(sender, "&cMaximum lives: " + maxLives, "/psetlives " + targetName + " ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-lives-max", "max", maxLives), "/psetlives " + targetName + " ");
             return true;
         }
 

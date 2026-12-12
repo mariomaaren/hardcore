@@ -64,12 +64,12 @@ public class AdminLogCommand implements CommandExecutor {
         try {
             int count = Integer.parseInt(args[0]);
             if (count <= 0 || count > 100) {
-                CommandUtil.sendInteractiveUsage(sender, "&cPlease specify a number between 1 and 100.", "/" + label + " ");
+                CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-lines-range"), "/" + label + " ");
                 return -1;
             }
             return count;
         } catch (NumberFormatException e) {
-            CommandUtil.sendInteractiveUsage(sender, "&cInvalid number: " + args[0], "/" + label + " ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-invalid-number", "input", args[0]), "/" + label + " ");
             return -1;
         }
     }

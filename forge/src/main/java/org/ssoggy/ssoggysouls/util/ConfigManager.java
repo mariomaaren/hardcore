@@ -171,6 +171,8 @@ public class ConfigManager {
             messages.put("usage-revive", "§cUsage: /revive <player>");
             messages.put("usage-psetlives", "§cUsage: /psetlives <player> <lives>");
             messages.put("usage-psetlives-player", "§cUsage: /psetlives %player% <lives>");
+            messages.put("usage-psadmin", "§cUsage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | reset <player> | info <player> | reload | debug <on|off>");
+            messages.put("usage-psadmin-debug", "§cUsage: /psadmin debug <on|off>");
             messages.put("click-to-autofill", "§7Click to autofill");
             messages.put("admin-log-read-error", "§cCould not read the admin log. Check the server console.");
             messages.put("death-life-lost", "§cYou lost a life! §7Remaining: §e%lives%");

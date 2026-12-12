@@ -418,9 +418,7 @@ public class CommandRegistration {
         var admin = Commands.literal("psadmin")
             .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
             .executes(context -> {
-                context.getSource().sendSystemMessage(Component.literal(
-                        "Usage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | reset <player> | info <player> | reload | debug <on|off>")
-                        .withStyle(net.minecraft.ChatFormatting.RED));
+                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin"));
                 return 1;
             });
 
@@ -488,7 +486,7 @@ public class CommandRegistration {
                     } else if (state.equals("off") || state.equals("false") || state.equals("disable")) {
                         enable = false;
                     } else {
-                        context.getSource().sendFailure(Component.literal("§cUsage: /psadmin debug <on|off>"));
+                        context.getSource().sendFailure(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin-debug"));
                         return 0;
                     }
                     var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();

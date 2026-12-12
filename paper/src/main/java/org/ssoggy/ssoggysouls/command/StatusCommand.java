@@ -41,7 +41,7 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
         } else if (sender instanceof org.bukkit.entity.Player player) {
             targetName = player.getName();
         } else {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /pstatus <player>", "/pstatus ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-pstatus"), "/pstatus ");
             return true;
         }
 

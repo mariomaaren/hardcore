@@ -39,7 +39,6 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     private static final String SUB_LIVES = "lives";
     private static final String SUB_GRACE = "grace";
     private static final String SUB_REVIVE = "revive";
-    private static final String ERR_NUMBER = "&cInvalid number: ";
 
     private static final String SUB_CONFIRM = "confirm";
 
@@ -128,19 +127,19 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "reload"   -> handleReload(sender);
             case "debug"    -> handleDebug(sender, args);
             case SUB_CONFIRM  -> handleGraceConfirm(sender, args);
-            default -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin <subcommand> [args]", "/psadmin ");
+            default -> CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin"), "/psadmin ");
         }
     }
 
     private void handleLives(CommandSender sender, String[] args) {
         if (args.length < 4) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin lives <set|give|take> <player> <amount>", "/psadmin lives ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-lives"), "/psadmin lives ");
             return;
         }
 
         String action = args[1].toLowerCase();
         if (!LIVES_ACTIONS.contains(action)) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin lives <set|give|take> <player> <amount>", "/psadmin lives ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-lives"), "/psadmin lives ");
             return;
         }
         String targetName = args[2];
@@ -198,7 +197,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleGrace(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin grace <set|remove> <player> [time]", "/psadmin grace ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-grace"), "/psadmin grace ");
             return;
         }
 
@@ -241,7 +240,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void applyGraceSet(CommandSender sender, String[] args, PlayerData data) {
         if (args.length < 4) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin grace set <player> <time> (e.g., 1h30m, 2h, 90m)", "/psadmin grace set " + data.getUsername() + " ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-grace-set"), "/psadmin grace set " + data.getUsername() + " ");
             return;
         }
         String timeStr = args[3];
@@ -310,7 +309,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleGraceConfirm(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin confirm <overwrite|stack|cancel>", "/psadmin confirm ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-confirm"), "/psadmin confirm ");
             return;
         }
 
@@ -391,7 +390,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleKill(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin kill <player>", "/psadmin kill ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-kill"), "/psadmin kill ");
             return;
         }
 
@@ -431,7 +430,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleRevive(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin revive <player> [lives]", "/psadmin revive ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-revive"), "/psadmin revive ");
             return;
         }
 
@@ -476,7 +475,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleReset(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin reset <player>", "/psadmin reset ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-reset"), "/psadmin reset ");
             return;
         }
 
@@ -507,7 +506,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleInfo(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin info <player>", "/psadmin info ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-info"), "/psadmin info ");
             return;
         }
 
@@ -600,7 +599,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "on", "true", "enable" -> enable = true;
             case "off", "false", "disable" -> enable = false;
             default -> {
-                CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin debug <on|off>", "/psadmin debug ");
+                CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-debug"), "/psadmin debug ");
                 return;
             }
         }
@@ -650,7 +649,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException e) {
-            CommandUtil.sendInteractiveUsage(sender, ERR_NUMBER + text, suggestCmd);
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-invalid-number", "input", text), suggestCmd);
             return -1;
         }
     }

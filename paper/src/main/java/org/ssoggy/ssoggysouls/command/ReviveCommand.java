@@ -45,7 +45,7 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length != 1) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /revive <player>", "/revive ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-revive"), "/revive ");
             return true;
         }
 
