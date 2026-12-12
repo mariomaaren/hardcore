@@ -59,6 +59,9 @@ public class ServerLifecycleListener {
     public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
         // Flush queued DLC storage writes so nothing is lost on shutdown
         DlcServices.shutdown();
+        if (db != null) {
+            db.shutdown(); // close the connection pool so SQLite WAL is checkpointed
+        }
     }
 
     @SubscribeEvent

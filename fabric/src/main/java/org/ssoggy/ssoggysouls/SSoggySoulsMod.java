@@ -64,7 +64,10 @@ public class SSoggySoulsMod implements ModInitializer, PluginContext {
             throw new IllegalStateException("Failed to initialize SSoggySouls database", e);
         }
         DlcServices.init(this);
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> DlcServices.shutdown());
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            DlcServices.shutdown();
+            databaseManager.shutdown(); // close the connection pool so SQLite WAL is checkpointed
+        });
 
         // Phase 3: Register commands (Brigadier)
         CommandRegistration.register(this, databaseManager);
