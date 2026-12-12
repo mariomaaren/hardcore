@@ -63,8 +63,8 @@ public class SSoggySoulsMod implements PluginContext {
         try {
             databaseManager.initialize();
         } catch (DatabaseInitializationException e) {
-            LOGGER.error("Failed to initialize database. Disabling features.", e);
-            throw new IllegalStateException("Failed to initialize SSoggySouls database", e);
+            LOGGER.error("Failed to initialize the SSoggySouls database (type: " + dbType + "). The mod cannot track lives without a database - check the database settings in the config (host, port, credentials, ssl-mode) and file permissions for SQLite.", e);
+            throw new IllegalStateException("Failed to initialize SSoggySouls database (type: " + dbType + ")", e);
         }
         DlcServices.init(this);
 
