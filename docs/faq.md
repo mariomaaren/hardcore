@@ -98,6 +98,18 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
+### Q: What feedback do I get when I die or get revived?
+
+**A:** SSoggySouls shows a big center-screen title (LIFE LOST / FINAL WARNING / YOU HAVE FALLEN / REVIVED), plays a configurable sound, and posts your death coordinates with a click-to-copy button. In hybrid mode you also see a live action-bar countdown of your remaining revive window, and while waiting in Limbo you get a periodic reminder. All of these are customizable in the `messages` section (`title-*`, `death-sound`/`revive-sound`, `death-location`, `hybrid-countdown`, `limbo-reminder`).
+
+______________________________________________________________________
+
+### Q: What happens the first time I join?
+
+**A:** You get a welcome message showing your starting lives and a `/pstatus` hint (disable with `main.welcome-message: false`, edit the text via the `first-join-welcome` message). If a grace period is configured, you're also told how long your protection lasts.
+
+______________________________________________________________________
+
 ### Q: Can I come back from 0 lives?
 
 **A:** Yes! If you reach 0 lives, you're exiled to Limbo (or become a spectator depending on death mode). Your teammates can revive you by:
