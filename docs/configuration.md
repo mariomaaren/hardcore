@@ -27,6 +27,8 @@ SSoggySouls uses a `config.yml` file that is automatically generated when you fi
 
 **Location:** `plugins/SSoggySouls/config.yml` on both servers
 
+> **Upgrades:** On startup, SSoggySouls automatically adds any *new* default keys to your existing `config.yml` (your current values are never overwritten). New message/option keys introduced by an update will never be missing.
+
 > **Important:** After editing the config file, either:
 >
 > - Restart both servers, or
