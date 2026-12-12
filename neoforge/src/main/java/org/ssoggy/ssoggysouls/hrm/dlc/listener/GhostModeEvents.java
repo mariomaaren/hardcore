@@ -20,6 +20,7 @@ import org.ssoggy.ssoggysouls.hrm.dlc.shared.GhostRestrictionLogic;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.ConfigManager;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -27,6 +28,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class GhostModeEvents {
 
     private static final Set<UUID> GHOST_CACHE = ConcurrentHashMap.newKeySet();
+    // Throttles the leash feedback (sound/particles/chat) so a ghost held out of bounds
+    // every tick is not spammed 20x/s; the teleport itself still runs every tick.
+    private static final Map<UUID, Long> LAST_LEASH_FEEDBACK_MS = new ConcurrentHashMap<>();
+    private static final long LEASH_FEEDBACK_INTERVAL_MS = 2000L;
     private static DatabaseManager db;
 
     private GhostModeEvents() {}
@@ -46,8 +51,12 @@ public class GhostModeEvents {
             PlayerData data = db.getPlayer(uuid);
             boolean isDead = data != null && data.isDead();
             player.level().getServer().execute(() -> {
-                if (isDead) GHOST_CACHE.add(uuid);
-                else GHOST_CACHE.remove(uuid);
+                if (isDead) {
+                    GHOST_CACHE.add(uuid);
+                } else {
+                    GHOST_CACHE.remove(uuid);
+                    LAST_LEASH_FEEDBACK_MS.remove(uuid);
+                }
             });
         });
     }
@@ -58,6 +67,8 @@ public class GhostModeEvents {
 
         if (event.getEntity() instanceof ServerPlayer player) {
             GHOST_CACHE.remove(player.getUUID());
+
+            LAST_LEASH_FEEDBACK_MS.remove(player.getUUID());
         }
     }
 
@@ -155,6 +166,13 @@ public class GhostModeEvents {
     private static void applyTeleportFeedback(ServerPlayer player, net.minecraft.server.level.ServerLevel deathLevel, BlockPos deathPos) {
         // Port of Paper's onPlayerMove teleport feedback (sound + particles).
         player.teleportTo(deathLevel, deathPos.getX() + 0.5, deathPos.getY(), deathPos.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+
+        long feedbackNow = System.currentTimeMillis();
+        Long lastFeedback = LAST_LEASH_FEEDBACK_MS.get(player.getUUID());
+        if (lastFeedback != null && feedbackNow - lastFeedback < LEASH_FEEDBACK_INTERVAL_MS) {
+            return; // already teleported above; skip the noisy feedback this tick
+        }
+        LAST_LEASH_FEEDBACK_MS.put(player.getUUID(), feedbackNow);
         
         // Scope sound and particles to the ghost only to prevent location leaking
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
@@ -178,6 +196,7 @@ public class GhostModeEvents {
     public static void updateGhostStatus(UUID uuid, boolean isDead) {
         if (isDead) GHOST_CACHE.add(uuid);
         else GHOST_CACHE.remove(uuid);
+ LAST_LEASH_FEEDBACK_MS.remove(uuid);
     }
 
     public static boolean isGhost(UUID uuid) {
