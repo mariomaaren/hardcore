@@ -773,6 +773,7 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - **Revive-skull menu parity** - loader GUIs now show the same head lore (status, death time, click hint) and pickup sound as Paper.
 - **Periodic update checks** - all platforms re-check for new releases every 6h (not just at startup), so OPs get the in-game update notice without a restart.
 - **Hybrid countdown** - in hybrid death mode, Paper shows a live action-bar countdown of the remaining revive window (configurable `hybrid-countdown`).
+- **Configurable DLC commands** - the loaders' `/trust`, `/deathlist`, `/ghostmode` and `/revivalconfig` output now goes through the message map too (`trust-*`, `deathlist-*`, `ghostmode-*`, `config-*` keys), via a small provider hook in common.
 - **Configurable messages** - All remaining hardcoded admin/ritual/permission strings on every platform are now message keys (e.g. `admin-info-*`, `admin-debug-*`, `adminlog-*`, `no-permission`, `security-limbo-op-*`, `death-location`, `revive-broadcast`); a new cross-platform parity test fails the build if a used key is missing from a platform's defaults.
 
 **Full Changelog:** [v4.6.24...v4.6.25](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/compare/v4.6.24...v4.6.25)

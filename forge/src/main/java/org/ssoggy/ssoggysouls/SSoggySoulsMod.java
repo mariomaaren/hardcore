@@ -100,6 +100,10 @@ public class SSoggySoulsMod implements PluginContext {
         // Initialize network channel
         ServerTransferUtil.register();
 
+        // Route DLC (RevivalPlus) shared-code messages through the configurable message map
+        org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.setProvider(
+                (key, args) -> org.ssoggy.ssoggysouls.util.MessageUtil.getRawString(key, args));
+
         if (ConfigManager.getConfig().isCheckForUpdates()) {
             // Startup check + re-check every 6h so long-running servers learn about new
             // releases without a restart. Daemon thread dies with the JVM.

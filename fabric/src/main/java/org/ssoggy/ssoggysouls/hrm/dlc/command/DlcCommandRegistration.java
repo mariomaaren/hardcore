@@ -124,7 +124,7 @@ public final class DlcCommandRegistration {
     private static void registerTrustCommand(CommandDispatcher<CommandSourceStack> dispatcher, DatabaseManager db) {
         dispatcher.register(Commands.literal("trust")
                 .executes(context -> {
-                    sendResult(context.getSource(), DlcCommandResult.fail("Please use /trust <action> [player]"));
+                    sendResult(context.getSource(), DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("trust-usage")));
                     return 0;
                 })
                 .then(Commands.argument(ACTION, StringArgumentType.word())
@@ -141,13 +141,13 @@ public final class DlcCommandRegistration {
 
     private static int executeTrust(CommandSourceStack source, DatabaseManager db, String rawAction, String targetName) {
         if (!source.isPlayer()) {
-            sendResult(source, DlcCommandResult.fail("This command can only be run by a player."));
+            sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("trust-players-only")));
             return 0;
         }
 
         Optional<DlcTrustAction> action = DlcTrustAction.fromInput(rawAction);
         if (action.isEmpty()) {
-            sendResult(source, DlcCommandResult.fail("Please use /trust <grant|revoke|block|info> [player]"));
+            sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("trust-usage")));
             return 0;
         }
 
@@ -158,7 +158,7 @@ public final class DlcCommandRegistration {
         }
 
         if (targetName == null) {
-            sendResult(source, DlcCommandResult.fail("Please use /trust <action> [player]"));
+            sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("trust-usage")));
             return 0;
         }
 
@@ -166,7 +166,7 @@ public final class DlcCommandRegistration {
             ResolvedPlayer target = resolvePlayer(source, db, targetName);
             source.getServer().execute(() -> {
                 if (target == null) {
-                    sendResult(source, DlcCommandResult.fail("Player not found: " + targetName));
+                    sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("trust-player-not-found", "player", targetName)));
                     return;
                 }
                 DlcTrustService.TrustResult result = DlcTrustService.execute(
@@ -202,11 +202,11 @@ public final class DlcCommandRegistration {
                     }
 
                     if (deaths.isEmpty()) {
-                        sendResult(source, DlcCommandResult.fail("There are no public deaths currently."));
+                        sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("deathlist-empty")));
                         return 0;
                     }
 
-                    sendResult(source, DlcCommandResult.success("Here is a list of all the current public deaths"));
+                    sendResult(source, DlcCommandResult.success(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("deathlist-header")));
                     for (DlcDeathRecord death : deaths) {
                         source.sendSystemMessage(formatDeathComponent(death));
                     }
@@ -220,7 +220,7 @@ public final class DlcCommandRegistration {
                 .executes(context -> {
                     CommandSourceStack source = context.getSource();
                     if (!source.isPlayer()) {
-                        sendResult(source, DlcCommandResult.fail("Please use /ghostmode <player> from console."));
+                        sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("ghostmode-console-usage")));
                         return 0;
                     }
                     return setGhostMode(source, db, source.getPlayer());
@@ -233,7 +233,7 @@ public final class DlcCommandRegistration {
                             String targetName = StringArgumentType.getString(context, PLAYER);
                             ServerPlayer target = context.getSource().getServer().getPlayerList().getPlayerByName(targetName);
                             if (target == null) {
-                                sendResult(context.getSource(), DlcCommandResult.fail("Online player not found: " + targetName));
+                                sendResult(context.getSource(), DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("ghostmode-not-found", "player", targetName)));
                                 return 0;
                             }
                             return setGhostMode(context.getSource(), db, target);
@@ -261,7 +261,7 @@ public final class DlcCommandRegistration {
                         target.blockPosition().getY(),
                         target.blockPosition().getZ()
                 );
-                sendResult(source, DlcCommandResult.success("Updated " + target.getScoreboardName() + " gamemode to GhostMode!"));
+                sendResult(source, DlcCommandResult.success(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("ghostmode-updated", "player", target.getScoreboardName())));
             });
         });
         return 1;
@@ -271,7 +271,7 @@ public final class DlcCommandRegistration {
         dispatcher.register(Commands.literal("revivalconfig")
                 .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                 .executes(context -> {
-                    sendResult(context.getSource(), DlcCommandResult.missingArgs("Please use "));
+                    sendResult(context.getSource(), DlcCommandResult.missingArgs(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-missing-args")));
                     return 0;
                 })
                 .then(Commands.argument(GROUP, StringArgumentType.word())
@@ -307,7 +307,7 @@ public final class DlcCommandRegistration {
         String normalizedGroup = normalizeGroup(group);
         if (C_RELOAD.equals(normalizedGroup)) {
             ConfigManager.load();
-            sendResult(source, DlcCommandResult.info("Reloaded SSoggySouls config."));
+            sendResult(source, DlcCommandResult.info(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-reloaded")));
             return 1;
         }
         if (C_GAMERULE.equals(normalizedGroup)) {
@@ -319,32 +319,32 @@ public final class DlcCommandRegistration {
         if (C_STRUCTURE.equals(normalizedGroup)) {
             return executeStructureConfig(source, key, editOrValue, block);
         }
-        sendResult(source, DlcCommandResult.fail("Unknown config group: " + group));
+        sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-unknown-group", "group", group)));
         return 0;
     }
 
     private static int executeGameruleConfig(CommandSourceStack source, String key, String value) {
         if (!GAMERULE_KEYS.contains(key)) {
-            sendResult(source, DlcCommandResult.fail("Unknown gamerule: " + key));
+            sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-unknown-gamerule", "key", key)));
             return 0;
         }
         if (value == null) {
-            sendResult(source, DlcCommandResult.info(key + ": " + getRule(key)));
+            sendResult(source, DlcCommandResult.info(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-value", "key", key, "value", getRule(key))));
             return 1;
         }
         setRule(key, Boolean.parseBoolean(value));
         ConfigManager.save();
-        sendResult(source, DlcCommandResult.success("Set " + key + " to " + Boolean.parseBoolean(value)));
+        sendResult(source, DlcCommandResult.success(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-set", "key", key, "value", Boolean.parseBoolean(value))));
         return 1;
     }
 
     private static int executeTimerConfig(CommandSourceStack source, String key, String value) {
         if (!TIMER_KEYS.contains(key)) {
-            sendResult(source, DlcCommandResult.fail("Unknown timer: " + key));
+            sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-unknown-timer", "key", key)));
             return 0;
         }
         if (value == null) {
-            sendResult(source, DlcCommandResult.info(key + ": " + getTimer(key)));
+            sendResult(source, DlcCommandResult.info(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-value", "key", key, "value", getTimer(key))));
             return 1;
         }
         int parsed;
@@ -354,9 +354,9 @@ public final class DlcCommandRegistration {
             Component interactive = Component.literal("/revivalconfig timer " + key + " ")
                     .withStyle(style -> style.withColor(ChatFormatting.GRAY)
                             .withClickEvent(new ClickEvent.SuggestCommand("/revivalconfig timer " + key + " "))
-                            .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to auto-fill this command").withStyle(ChatFormatting.GRAY)))
+                            .withHoverEvent(new HoverEvent.ShowText(Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("click-to-autofill")).withStyle(ChatFormatting.GRAY)))
                     );
-            Component message = Component.literal("[RevivalPlus] Timer value must be a number. Click to fix: ")
+            Component message = Component.literal(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-timer-not-number"))
                     .withStyle(ChatFormatting.RED)
                     .append(interactive);
             source.sendSystemMessage(message);
@@ -364,17 +364,17 @@ public final class DlcCommandRegistration {
         }
         setTimer(key, parsed);
         ConfigManager.save();
-        sendResult(source, DlcCommandResult.success("Set " + key + " to " + parsed));
+        sendResult(source, DlcCommandResult.success(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-set", "key", key, "value", parsed)));
         return 1;
     }
 
     private static int executeStructureConfig(CommandSourceStack source, String key, String edit, String block) {
         if (!STRUCTURE_KEYS.contains(key)) {
-            sendResult(source, DlcCommandResult.fail("Unknown structure block tag: " + key));
+            sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-unknown-structure", "key", key)));
             return 0;
         }
         if (edit == null) {
-            sendResult(source, DlcCommandResult.info(key + ": " + getStructureList(key)));
+            sendResult(source, DlcCommandResult.info(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-value", "key", key, "value", getStructureList(key))));
             return 1;
         }
 
@@ -384,7 +384,7 @@ public final class DlcCommandRegistration {
             case "add" -> {
                 String normalized = normalizeBlock(block);
                 if (normalized == null) {
-                    sendResult(source, DlcCommandResult.fail("Invalid block id."));
+                    sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-invalid-block")));
                     return 0;
                 }
                 if (!values.contains(normalized)) {
@@ -398,19 +398,19 @@ public final class DlcCommandRegistration {
                 }
                 String normalized = normalizeBlock(block);
                 if (normalized == null) {
-                    sendResult(source, DlcCommandResult.fail("Invalid block id."));
+                    sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-invalid-block")));
                     return 0;
                 }
                 values.remove(normalized);
             }
             default -> {
-                sendResult(source, DlcCommandResult.fail("Use add, remove, or reset."));
+                sendResult(source, DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-edit-usage")));
                 return 0;
             }
         }
         setStructureList(key, values);
         ConfigManager.save();
-        sendResult(source, DlcCommandResult.success("Updated " + key + ": " + values));
+        sendResult(source, DlcCommandResult.success(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-updated", "key", key, "values", values)));
         return 1;
     }
 
@@ -440,11 +440,11 @@ public final class DlcCommandRegistration {
 
     private static Component format(DlcCommandResult result) {
         if (result.status() == DlcCommandResult.Status.MISSING_ARGS) {
-            net.minecraft.network.chat.MutableComponent base = Component.literal("[RevivalPlus] " + result.message()).withStyle(ChatFormatting.RED);
-            net.minecraft.network.chat.MutableComponent interactive = Component.literal("/revivalconfig <structure|gamerule|timer|reload>")
+            net.minecraft.network.chat.MutableComponent base = Component.literal(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("revivalconfig-prefix") + result.message()).withStyle(ChatFormatting.RED);
+            net.minecraft.network.chat.MutableComponent interactive = Component.literal(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("revivalconfig-usage"))
                     .withStyle(style -> style.withColor(ChatFormatting.GRAY)
                             .withClickEvent(new ClickEvent.SuggestCommand("/revivalconfig "))
-                            .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to auto-fill this command").withStyle(ChatFormatting.GRAY)))
+                            .withHoverEvent(new HoverEvent.ShowText(Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("click-to-autofill")).withStyle(ChatFormatting.GRAY)))
                     );
             return base.append(interactive);
         }
