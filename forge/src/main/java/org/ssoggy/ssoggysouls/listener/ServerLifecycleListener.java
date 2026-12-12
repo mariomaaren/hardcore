@@ -169,6 +169,8 @@ public class ServerLifecycleListener {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();
         UUID uuid = player.getUUID();
+        // Quitting at the death screen must not leave a stale pending marker behind
+        DEATH_PENDING.remove(uuid);
         long now = System.currentTimeMillis();
         CompletableFuture.runAsync(() -> db.setLastSeen(uuid, now), DB_EXECUTOR);
     }

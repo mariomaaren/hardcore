@@ -165,6 +165,8 @@ public class MainServerListener {
     private void registerQuitEvent() {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, ignoredServer) -> {
             UUID uuid = handler.getPlayer().getUUID();
+            // Quitting at the death screen must not leave a stale pending marker behind
+            DEATH_PENDING.remove(uuid);
             long now = System.currentTimeMillis();
             CompletableFuture.runAsync(() -> db.setLastSeen(uuid, now), DB_EXECUTOR);
         });
