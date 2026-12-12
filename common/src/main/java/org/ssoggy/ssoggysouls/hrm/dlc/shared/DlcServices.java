@@ -56,6 +56,22 @@ public final class DlcServices {
         return initialized;
     }
 
+    /**
+     * Flushes every storage synchronously and stops the async writer.
+     * Call from the server-stopping hook so queued saves are never lost.
+     */
+    public static synchronized void shutdown() {
+        if (!initialized) {
+            return;
+        }
+        statsStorage.saveNow();
+        socialStorage.saveNow();
+        usernameStorage.saveNow();
+        deathStorage.saveNow();
+        DlcStorage.shutdownWriter();
+        initialized = false;
+    }
+
     private static void ensureInitialized() {
         if (!initialized) {
             throw new IllegalStateException("RevivalPlus DLC services have not been initialized");

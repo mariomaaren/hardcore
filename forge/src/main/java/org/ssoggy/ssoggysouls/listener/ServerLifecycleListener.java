@@ -12,6 +12,7 @@ import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.hrm.HeadDropListener;
 import org.ssoggy.ssoggysouls.hrm.dlc.util.GhostState;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcDeaths;
+import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcServices;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcNames;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcStat;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcStats;
@@ -50,6 +51,12 @@ public class ServerLifecycleListener {
 
     public static void setDatabase(DatabaseManager database) {
         db = database;
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+        // Flush queued DLC storage writes so nothing is lost on shutdown
+        DlcServices.shutdown();
     }
 
     @SubscribeEvent
