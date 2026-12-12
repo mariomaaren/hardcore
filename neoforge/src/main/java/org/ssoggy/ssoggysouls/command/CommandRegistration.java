@@ -475,6 +475,7 @@ public class CommandRegistration {
             .then(Commands.literal("set")
                 .then(Commands.argument(PLAYER, StringArgumentType.word())
                     .then(Commands.argument("time", StringArgumentType.greedyString())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(java.util.List.of("1h", "6h", "12h", "24h", "1h30m", "2h30m"), builder))
                         .executes(context -> adminGrace(context, true)))))
             .then(Commands.literal("remove")
                 .then(Commands.argument(PLAYER, StringArgumentType.word())
