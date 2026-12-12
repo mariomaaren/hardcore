@@ -1,0 +1,123 @@
+package org.ssoggy.ssoggysouls.listener;
+
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.entity.Player;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitScheduler;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.ssoggy.ssoggysouls.SSoggySouls;
+import org.ssoggy.ssoggysouls.database.DatabaseManager;
+import org.ssoggy.ssoggysouls.task.MainReviveCheckTask;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class MainServerListenerTest {
+
+    private MockedStatic<Bukkit> mockedBukkit;
+    private SSoggySouls plugin;
+    private MainReviveCheckTask reviveCheckTask;
+    private MainServerListener listener;
+    private Player player;
+    private UUID uuid;
+
+    @BeforeEach
+    void setUp() {
+        mockedBukkit = mockStatic(Bukkit.class);
+        BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        when(scheduler.runTask(any(Plugin.class), any(Runnable.class))).thenAnswer(inv -> {
+            inv.getArgument(1, Runnable.class).run();
+            return null;
+        });
+        when(scheduler.runTaskLater(any(Plugin.class), any(Runnable.class), anyLong())).thenAnswer(inv -> {
+            inv.getArgument(1, Runnable.class).run();
+            return null;
+        });
+        when(scheduler.runTaskAsynchronously(any(Plugin.class), any(Runnable.class))).thenAnswer(inv -> {
+            inv.getArgument(1, Runnable.class).run();
+            return null;
+        });
+        when(scheduler.runTaskLaterAsynchronously(any(Plugin.class), any(Runnable.class), anyLong())).thenAnswer(inv -> {
+            inv.getArgument(1, Runnable.class).run();
+            return null;
+        });
+        mockedBukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+
+        plugin = mock(SSoggySouls.class);
+        DatabaseManager db = mock(DatabaseManager.class);
+        when(plugin.getDatabaseManager()).thenReturn(db);
+        when(plugin.getDeathMode()).thenReturn(SSoggySouls.MODE_HYBRID);
+        when(plugin.getHybridTimeoutSeconds()).thenReturn(300);
+        when(plugin.getReviveCooldownSeconds()).thenReturn(30);
+        when(plugin.isDebugMode()).thenReturn(false);
+        when(plugin.isSingleServerMode()).thenReturn(false);
+
+        reviveCheckTask = mock(MainReviveCheckTask.class);
+        listener = new MainServerListener(plugin, reviveCheckTask);
+
+        player = mock(Player.class);
+        uuid = UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(uuid);
+        when(player.getName()).thenReturn("Tester");
+        when(player.hasPermission("ssoggysouls.bypass")).thenReturn(false);
+        when(player.isOnline()).thenReturn(true);
+        when(player.getGameMode()).thenReturn(GameMode.SPECTATOR);
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (mockedBukkit != null) mockedBukkit.close();
+    }
+
+    @Test
+    void deathDuringReviveCooldownIsIgnoredAndRespawnRestoresSurvival() {
+        // Simulate a just-revived spectator (grants the cooldown)
+        listener.restoreSpectatorSilently(player);
+        verify(player).setGameMode(GameMode.SURVIVAL);
+
+        // A death during the cooldown must not consume a life
+        PlayerDeathEvent death = mock(PlayerDeathEvent.class);
+        when(death.getEntity()).thenReturn(player);
+        listener.onPlayerDeath(death);
+        verify(player).sendMessage(contains("death-cooldown"));
+        assertFalse(listener.isFinalDeathRespawnPending(uuid));
+
+        // The respawn after a protected death restores survival without exiling
+        PlayerRespawnEvent respawn = mock(PlayerRespawnEvent.class);
+        when(respawn.getPlayer()).thenReturn(player);
+        listener.onPlayerRespawn(respawn);
+        verify(player, never()).sendMessage(contains("sent-to-limbo"));
+    }
+
+    @Test
+    void quitClearsPendingDeathState() {
+        listener.restoreSpectatorSilently(player); // sets cooldown + clears state
+        PlayerQuitEvent quit = mock(PlayerQuitEvent.class);
+        when(quit.getPlayer()).thenReturn(player);
+        listener.onPlayerQuit(quit);
+
+        // After quit, a death is no longer ignored by a stale cooldown: the flow runs
+        // (mock DB reports the player dead, so the final-death path engages)
+        PlayerDeathEvent death = mock(PlayerDeathEvent.class);
+        when(death.getEntity()).thenReturn(player);
+        listener.onPlayerDeath(death);
+        verify(player, never()).sendMessage(contains("death-cooldown"));
+    }
+}
