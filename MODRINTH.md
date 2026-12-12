@@ -25,7 +25,10 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Revive-skull menu parity:** loader GUIs show the same head lore (status, death time, click hint) and pickup sound as Paper.
 - **Periodic update checks:** all platforms re-check for new releases every 6h, so the in-game update notice appears without a restart.
 - **Hybrid countdown:** Paper shows a live action-bar countdown of the remaining revive window in hybrid death mode (`hybrid-countdown` message).
-- **Configurable DLC commands:** loader `/trust`, `/deathlist`, `/ghostmode` and `/revivalconfig` output is now customizable (`trust-*`, `deathlist-*`, `ghostmode-*`, `config-*` message keys).
+- **Configurable DLC commands:** `/trust`, `/deathlist`, `/ghostmode` and `/revivalconfig` output is customizable on every platform (`trust-*`, `deathlist-*`, `ghostmode-*`, `config-*` keys).
+- **More loader parity:** `/psadmin info` shows online/grace/first-join, `/pstatus` shows grace remaining and death time, `/psadmin kill` plays the final-death title + sound, and dead players get the full LIMBO welcome banner.
+- **Configurable item lore:** dropped heads, Revive Skull and Extra Life lore are message keys on all platforms.
+- **Perf & fixes:** username index on the players table; `/deathlist <player>` shows the name instead of a UUID.
 
 ---
 
