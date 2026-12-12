@@ -750,7 +750,7 @@ If issues persist:
 
 SSoggySouls includes automatic update checking via the GitHub releases API (downloads stay on Modrinth):
 
-- Checks for new versions on plugin startup
+- Checks for new versions on startup and re-checks every 6 hours (no restart needed)
 - Displays update notifications in console and in-game to OPs/admins on join
 - Can be disabled: `check-for-updates: false`
 - Does not auto-update - manual download required
