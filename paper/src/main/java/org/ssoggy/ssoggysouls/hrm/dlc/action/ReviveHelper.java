@@ -136,27 +136,27 @@ public class ReviveHelper {
 
         if (!matchesRitualPattern(world, pos, FULL_RITUAL_PATTERN)) {
             if (matchesRitualPattern(world, pos, FAILED_RITUAL_PATTERN)) {
-                spawnError("Something is missing...", world, pos, alivePlayer);
+                spawnError(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ritual-incomplete"), world, pos, alivePlayer);
             }
             return false;
         }
 
         if (deadPlayer == null) {
-            spawnError("It appears that this player is absent to this world", world, pos, alivePlayer);
+            spawnError(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ritual-player-absent"), world, pos, alivePlayer);
             return false;
         }
 
         if (GAMEMODESENUM.getPlayerGameMode(deadPlayer) != GAMEMODESENUM.GHOSTMODE) {
             if (deadPlayer == alivePlayer) {
-                spawnError("Oh! That's you!", world, pos, alivePlayer);
+                spawnError(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ritual-self"), world, pos, alivePlayer);
             } else {
-                spawnError("It appears that this player is still alive", world, pos, alivePlayer);
+                spawnError(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ritual-still-alive"), world, pos, alivePlayer);
             }
             return false;
         }
 
         if (!deadPlayer.isOnline()) {
-            spawnError("It appears that this player is absent to this world", world, pos, alivePlayer);
+            spawnError(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ritual-player-absent"), world, pos, alivePlayer);
             return false;
         }
 

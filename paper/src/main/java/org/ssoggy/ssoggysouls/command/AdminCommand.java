@@ -284,19 +284,19 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                             .append(net.kyori.adventure.text.Component.text("Overwrite", net.kyori.adventure.text.format.NamedTextColor.GREEN, net.kyori.adventure.text.format.TextDecoration.BOLD))
                             .append(net.kyori.adventure.text.Component.text("]", net.kyori.adventure.text.format.NamedTextColor.GREEN))
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/psadmin confirm overwrite"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Overwrite with new grace period", net.kyori.adventure.text.format.NamedTextColor.GRAY))))
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-overwrite-hint")))))
                     .append(net.kyori.adventure.text.Component.text(" "))
                     .append(net.kyori.adventure.text.Component.text("[", net.kyori.adventure.text.format.NamedTextColor.YELLOW)
                             .append(net.kyori.adventure.text.Component.text("Stack", net.kyori.adventure.text.format.NamedTextColor.YELLOW, net.kyori.adventure.text.format.TextDecoration.BOLD))
                             .append(net.kyori.adventure.text.Component.text("]", net.kyori.adventure.text.format.NamedTextColor.YELLOW))
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/psadmin confirm stack"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Stack (add time to existing)", net.kyori.adventure.text.format.NamedTextColor.GRAY))))
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-stack-hint")))))
                     .append(net.kyori.adventure.text.Component.text(" "))
                     .append(net.kyori.adventure.text.Component.text("[", net.kyori.adventure.text.format.NamedTextColor.RED)
                             .append(net.kyori.adventure.text.Component.text("Cancel", net.kyori.adventure.text.format.NamedTextColor.RED, net.kyori.adventure.text.format.TextDecoration.BOLD))
                             .append(net.kyori.adventure.text.Component.text("]", net.kyori.adventure.text.format.NamedTextColor.RED))
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/psadmin confirm cancel"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Cancel the operation", net.kyori.adventure.text.format.NamedTextColor.GRAY))));
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-cancel-hint")))));
 
             Bukkit.getScheduler().runTask(plugin, () -> player.sendMessage(message));
         } else {
