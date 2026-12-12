@@ -62,6 +62,8 @@ class ObituariesCommandTest {
         when(mockPlugin.getLogger()).thenReturn(Logger.getLogger("test"));
         config = new YamlConfiguration();
         when(mockPlugin.getConfig()).thenReturn(config);
+        // Load the real bundled messages so key-based output can be asserted on real text
+        MessageUtil.loadMessages(YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml")));
 
         RPStatic.init(mockPlugin);
 

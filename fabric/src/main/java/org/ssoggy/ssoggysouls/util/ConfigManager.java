@@ -221,6 +221,11 @@ public class ConfigManager {
             messages.put("update-available", "§e§lSSoggySouls update available: §av%version% §7(current: §f%current%§7)");
             messages.put("update-download", "§7Download: §b§nhttps://modrinth.com/project/Pb03qu6T");
             messages.put("update-download-hint", "Click to open the Modrinth page");
+            messages.put("deathlist-prefix", "[RevivalPlus] ");
+            messages.put("deathlist-died-at", " has died at ");
+            messages.put("deathlist-in-the", " in the ");
+            messages.put("deathlist-age", " (%age%)");
+            messages.put("deathlist-hint-status", "Click to check player status");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining.");

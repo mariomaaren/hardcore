@@ -40,6 +40,10 @@ class MainServerListenerTest {
 
     @BeforeEach
     void setUp() {
+        // Load the real bundled messages so key-based assertions are stable regardless of test order
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
         mockedBukkit = mockStatic(Bukkit.class);
         BukkitScheduler scheduler = mock(BukkitScheduler.class);
         when(scheduler.runTask(any(Plugin.class), any(Runnable.class))).thenAnswer(inv -> {
@@ -96,14 +100,14 @@ class MainServerListenerTest {
         PlayerDeathEvent death = mock(PlayerDeathEvent.class);
         when(death.getEntity()).thenReturn(player);
         listener.onPlayerDeath(death);
-        verify(player).sendMessage(contains("death-cooldown"));
+        verify(player).sendMessage(contains(org.ssoggy.ssoggysouls.util.MessageUtil.get("death-cooldown")));
         assertFalse(listener.isFinalDeathRespawnPending(uuid));
 
         // The respawn after a protected death restores survival without exiling
         PlayerRespawnEvent respawn = mock(PlayerRespawnEvent.class);
         when(respawn.getPlayer()).thenReturn(player);
         listener.onPlayerRespawn(respawn);
-        verify(player, never()).sendMessage(contains("sent-to-limbo"));
+        verify(player, never()).sendMessage(contains(org.ssoggy.ssoggysouls.util.MessageUtil.get("death-sent-to-limbo")));
     }
 
     @Test
@@ -118,6 +122,6 @@ class MainServerListenerTest {
         PlayerDeathEvent death = mock(PlayerDeathEvent.class);
         when(death.getEntity()).thenReturn(player);
         listener.onPlayerDeath(death);
-        verify(player, never()).sendMessage(contains("death-cooldown"));
+        verify(player, never()).sendMessage(contains(org.ssoggy.ssoggysouls.util.MessageUtil.get("death-cooldown")));
     }
 }

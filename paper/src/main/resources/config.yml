@@ -719,6 +719,11 @@ messages:
   skull-no-dead: "&7No dead players found."
   skull-already-revived: "&c%player% has already been revived."
   skull-received-head: "&aReceived &e%player%&a's head."
+  # /deathlist output (MiniMessage; %player% %coords% %x% %y% %z% %world% are substituted)
+  deathlist-header: "Here is a list of all currently visible deaths (public, trusted, or your own)"
+  deathlist-header-target: "Deaths of %player%"
+  deathlist-empty: "There are no public deaths currently."
+  deathlist-entry: "\\n<click:suggest_command:'/pstatus %player%'><hover:show_text:'<gray>Click to check player status</gray>'><gold><bold>%player%</bold></gold></hover></click><gray> has died at </gray><click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'><gold><bold>X%x% Y%y% Z%z%</bold></gold></hover></click><gray> in the </gray><gold><bold>%world%</bold></gold>"
   death-location: "<gray><italic>You died at <click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'>%coords%</hover></click> in %world%</italic></gray>"
   adminlog-no-permission: "&cYou don't have permission to view the admin log."
   adminlog-empty: "&eNo admin log file found. No admin actions have been recorded yet."

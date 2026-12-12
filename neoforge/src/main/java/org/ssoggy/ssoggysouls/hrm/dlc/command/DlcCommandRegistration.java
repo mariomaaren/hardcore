@@ -455,7 +455,7 @@ public final class DlcCommandRegistration {
             case RAW -> ChatFormatting.GOLD;
             case MISSING_ARGS -> ChatFormatting.RED;
         };
-        return Component.literal("[RevivalPlus] " + result.message()).withStyle(color);
+        return Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("deathlist-prefix") + result.message()).withStyle(color);
     }
 
     private static Component formatDeathComponent(DlcDeathRecord death) {
@@ -464,14 +464,14 @@ public final class DlcCommandRegistration {
 
         return Component.literal(username).withStyle(style -> style.withColor(ChatFormatting.GOLD).withBold(true)
                         .withClickEvent(new ClickEvent.SuggestCommand("/pstatus " + username))
-                        .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to check player status").withStyle(s -> s.withColor(ChatFormatting.GRAY)))))
-                .append(Component.literal(" has died at ").withStyle(style -> style.withColor(ChatFormatting.GRAY).withBold(false)))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("deathlist-hint-status")).withStyle(s -> s.withColor(ChatFormatting.GRAY)))))
+                .append(Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("deathlist-died-at")).withStyle(style -> style.withColor(ChatFormatting.GRAY).withBold(false)))
                 .append(Component.literal("X" + death.x() + " Y" + death.y() + " Z" + death.z()).withStyle(style -> style.withColor(ChatFormatting.GOLD).withBold(true)
                         .withClickEvent(new ClickEvent.CopyToClipboard(coords))
-                        .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy coordinates").withStyle(s -> s.withColor(ChatFormatting.GRAY))))))
-                .append(Component.literal(" in the ").withStyle(style -> style.withColor(ChatFormatting.GRAY).withBold(false)))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("copy-coords-hint")).withStyle(s -> s.withColor(ChatFormatting.GRAY))))))
+                .append(Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("deathlist-in-the")).withStyle(style -> style.withColor(ChatFormatting.GRAY).withBold(false)))
                 .append(Component.literal(death.worldId()).withStyle(style -> style.withColor(ChatFormatting.GOLD).withBold(true)))
-                .append(Component.literal(" (" + formatAge(death.time()) + ")").withStyle(style -> style.withColor(ChatFormatting.GRAY).withBold(false)));
+                .append(Component.literal(org.ssoggy.ssoggysouls.util.MessageUtil.getRawString("deathlist-age", "age", formatAge(death.time()))).withStyle(style -> style.withColor(ChatFormatting.GRAY).withBold(false)));
     }
 
     private static String formatAge(Instant time) {

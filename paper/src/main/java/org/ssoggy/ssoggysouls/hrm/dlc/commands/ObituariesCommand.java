@@ -100,7 +100,9 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
         long friendsAfterMin = getObituaryDelayMinutes(config, "friends-obituary-after", DEFAULT_FRIENDS_OBITUARY_DELAY_MINUTES);
         long publicAfterMin = getObituaryDelayMinutes(config, "public-obituary-after", DEFAULT_PUBLIC_OBITUARY_DELAY_MINUTES);
 
-        String headerText = targetFilter != null ? "Deaths of the requested player" : "Here is a list of all currently visible deaths (public, trusted, or your own)";
+        String headerText = targetFilter != null
+                ? MessageUtil.getRaw("deathlist-header-target", "player", targetFilter.toString())
+                : MessageUtil.getRaw("deathlist-header");
         StringBuilder deathListBuilder = new StringBuilder(headerText);
         for (Map.Entry<UUID, Pair<Location, Instant>> death : RPStatic.DEAD_LOCATIONS.entrySet()) {
             Pair<Location, Instant> deathDetails = death.getValue();
@@ -126,27 +128,19 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
                 String username = RPUtil.getUsernameFromCache(uuid);
                 String coords = deathLocation.getBlockX() + " " + deathLocation.getBlockY() + " " + deathLocation.getBlockZ();
                 String escapedUsername = username != null ? net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(username) : "Unknown";
-                deathListBuilder.append("\n<click:suggest_command:'/pstatus ").append(escapedUsername).append("'>")
-                        .append("<hover:show_text:'<gray>Click to check player status</gray>'>")
-                        .append("<gold><bold>").append(escapedUsername).append("</bold></gold>")
-                        .append("</hover></click>")
-                        .append("<gray> has died at </gray>")
-                        .append("<click:copy_to_clipboard:'").append(coords).append("'>")
-                        .append("<hover:show_text:'<gray>Click to copy coordinates</gray>'>")
-                        .append("<gold><bold>X").append(deathLocation.getBlockX())
-                        .append(" Y").append(deathLocation.getBlockY())
-                        .append(" Z").append(deathLocation.getBlockZ())
-                        .append("</bold></gold>")
-                        .append("</hover></click>")
-                        .append("<gray> in the </gray><gold><bold>")
-                        .append(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(worldName))
-                        .append("</bold></gold>");
+                deathListBuilder.append(MessageUtil.getRaw("deathlist-entry",
+                        "player", escapedUsername,
+                        "coords", coords,
+                        "x", deathLocation.getBlockX(),
+                        "y", deathLocation.getBlockY(),
+                        "z", deathLocation.getBlockZ(),
+                        "world", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(worldName)));
             }
         }
 
         if (deathListBuilder.length() <= headerText.length()) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "There are no public deaths currently.";
+            result.message = MessageUtil.getRaw("deathlist-empty");
         } else {
             result.success = COMMANDOUTPUTENUM.TRUE;
             result.message = deathListBuilder.toString();
