@@ -298,7 +298,7 @@ public class ConfigManager {
             messages.put("death-sending-to-limbo", "§cYou have died! Sending to Limbo...");
             messages.put("death-now-ghost", "§cYou have died! You are now a ghost.");
             messages.put("limbo-welcome-visitor", "§eWelcome to Limbo as a visitor!");
-            messages.put("limbo-welcome-dead", "§cWelcome to Limbo. You are dead!");
+            messages.put("limbo-welcome-dead", "§4§l═══════════════════\n§c§l    ☠ L I M B O ☠\n§4§l═══════════════════\n§7You are dead. Your teammates can\n§7revive you using the §erevival ritual§7,\n§7or an admin with §e/psadmin revive <player>§7.\n§7You will be sent back automatically.\n§4§l═══════════════════");
             messages.put("limbo-cannot-leave", "§cYou are trapped in Limbo. Only revival can free you.");
             messages.put("limbo-reminder", "§c§l☠ §cYou are dead — waiting for a revive... §7(ritual or §e/psadmin revive§7)");
             messages.put("title-life-lost", "§c§l☠ LIFE LOST ☠ §7(§e%lives% §7left)");
