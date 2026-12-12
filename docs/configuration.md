@@ -877,6 +877,16 @@ debug: false
 
 Enable detailed debug logging to console. Only useful for troubleshooting. Turn on if you're having issues and need more information.
 
+### Admin Log
+
+```yaml
+admin-log:
+  allow-all-players: false   # true = anyone can run /adminlog
+  trusted-viewers: []        # UUIDs or usernames allowed to run /adminlog without OP
+```
+
+Every admin action (`/psadmin …`, `/psetlives`, `/revive`, `/setlimbospawn`) — and every command blocked by the Limbo OP security check — is appended to `plugins/SSoggySouls/admin.log` (rotated to `admin.log.1` past 5 MB). Players with the `ssoggysouls.adminlog` permission (default: OP), listed in `trusted-viewers`, or — if `allow-all-players` is `true` — everyone can view it in-game with `/adminlog [lines]`.
+
 ______________________________________________________________________
 
 ## Configuration Examples

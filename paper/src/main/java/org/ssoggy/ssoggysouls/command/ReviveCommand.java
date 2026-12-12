@@ -40,7 +40,7 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
 
         // Security check: Prevent Limbo-only OP from using this command
         if (PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)) {
-            PermissionUtil.sendSecurityBlockMessage(sender);
+            PermissionUtil.sendSecurityBlockMessage(sender, plugin);
             return true;
         }
 

@@ -136,7 +136,7 @@ class SetLivesCommandTest {
         boolean result = setLivesCommand.onCommand(sender, command, "psetlives", new String[]{"PlayerName", "3"});
 
         assertTrue(result, "Command should return true when blocked by Limbo OP security");
-        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(sender));
+        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(eq(sender), eq(plugin)));
     }
 
     @Test

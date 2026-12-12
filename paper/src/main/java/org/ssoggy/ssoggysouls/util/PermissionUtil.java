@@ -64,6 +64,21 @@ public final class PermissionUtil {
      * @param sender the command sender
      */
     public static void sendSecurityBlockMessage(CommandSender sender) {
+        sendSecurityBlockMessage(sender, SSoggySouls.getInstance());
+    }
+
+    /**
+     * sends the limbo OP security block message and records the blocked attempt
+     * in the admin log so moderators can see OP-abuse attempts on Limbo.
+     *
+     * @param sender the command sender
+     * @param plugin the plugin instance (may be null, e.g. in tests — then no log entry)
+     */
+    public static void sendSecurityBlockMessage(CommandSender sender, SSoggySouls plugin) {
+        if (plugin != null) {
+            AdminLogger.log(plugin, sender.getName(),
+                    "blocked by Limbo OP security check (tried to run an admin/revive command while OP on Limbo)");
+        }
         sender.sendMessage(MessageUtil.get("security-limbo-op-blocked"));
         if (sender instanceof Player player) {
             net.kyori.adventure.text.Component message = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("security-limbo-op-either"))

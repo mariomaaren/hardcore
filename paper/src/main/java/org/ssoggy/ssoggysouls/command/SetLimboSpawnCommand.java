@@ -32,7 +32,7 @@ public class SetLimboSpawnCommand implements CommandExecutor {
         }
 
         if (PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)) {
-            PermissionUtil.sendSecurityBlockMessage(sender);
+            PermissionUtil.sendSecurityBlockMessage(sender, plugin);
             return true;
         }
 

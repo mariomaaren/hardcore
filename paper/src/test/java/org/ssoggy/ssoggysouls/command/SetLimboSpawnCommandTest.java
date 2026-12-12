@@ -108,7 +108,7 @@ class SetLimboSpawnCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "setlimbospawn", new String[0]);
         assertTrue(result);
-        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(sender));
+        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(eq(sender), eq(plugin)));
         verify(plugin, never()).saveLimboSpawn(any());
     }
 

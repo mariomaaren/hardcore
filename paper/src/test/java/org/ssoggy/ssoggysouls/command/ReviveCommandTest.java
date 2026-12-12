@@ -122,7 +122,7 @@ class ReviveCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[]{"player"});
         assertTrue(result);
-        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(sender));
+        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(eq(sender), eq(plugin)));
         verify(scheduler, never()).runTaskAsynchronously(any(), any(Runnable.class));
     }
 
