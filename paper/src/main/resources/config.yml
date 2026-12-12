@@ -731,7 +731,6 @@ messages:
   limbo-spawn-set: "&aLimbo spawn set to your current location."
   lives-set: "&aSet &e%player%&a's lives to &e%lives%&a."
   admin-lives-updated: "&a%action% lives for &e%player%&a. Now: &e%lives%"
-  admin-grace-set: "&aGrace period set for &e%player%&a (%hours%h from now)."
   admin-grace-set-duration: "&aGrace period set for &e%player%&a (%duration% from now)."
   admin-grace-removed: "&aGrace period removed for &e%player%&a."
   admin-grace-none: "&e%player% &7does not have an active grace period."
