@@ -65,7 +65,7 @@ public class CommandRegistration {
             .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
             .executes(context -> {
                 context.getSource().sendSystemMessage(Component.literal(
-                        "Usage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | reset <player> | info <player> | reload>")
+                        "Usage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | reset <player> | info <player> | reload | debug <on|off>")
                         .withStyle(net.minecraft.ChatFormatting.RED));
                 return 1;
             });
@@ -118,6 +118,32 @@ public class CommandRegistration {
                 AdminLogger.log(context.getSource().getTextName(), "Reloaded config");
                 return 1;
             }));
+
+        admin.then(Commands.literal("debug")
+            .executes(context -> {
+                var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                context.getSource().sendSuccess(() -> Component.literal("§eDebug mode is currently " + (cfg.isDebug() ? "§aON" : "§cOFF")), false);
+                return 1;
+            })
+            .then(Commands.argument("state", StringArgumentType.word())
+                .executes(context -> {
+                    String state = StringArgumentType.getString(context, "state").toLowerCase(java.util.Locale.ROOT);
+                    boolean enable;
+                    if (state.equals("on") || state.equals("true") || state.equals("enable")) {
+                        enable = true;
+                    } else if (state.equals("off") || state.equals("false") || state.equals("disable")) {
+                        enable = false;
+                    } else {
+                        context.getSource().sendFailure(Component.literal("§cUsage: /psadmin debug <on|off>"));
+                        return 0;
+                    }
+                    var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                    cfg.setDebug(enable);
+                    org.ssoggy.ssoggysouls.util.ConfigManager.save();
+                    AdminLogger.log(context.getSource().getTextName(), "toggled debug mode " + (enable ? "on" : "off"));
+                    context.getSource().sendSuccess(() -> Component.literal("§eDebug mode " + (enable ? "§aON" : "§cOFF")), true);
+                    return 1;
+                })));
 
         dispatcher.register(admin);
         dispatcher.register(Commands.literal("psa")

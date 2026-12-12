@@ -44,7 +44,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     private static final String SUB_CONFIRM = "confirm";
 
     private static final List<String> SUB_COMMANDS = Arrays.asList(
-            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM);
+            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM, "debug");
     private static final List<String> LIVES_ACTIONS = Arrays.asList("set", "give", "take");
     private static final List<String> GRACE_ACTIONS = Arrays.asList("set", "remove");
     private static final List<String> CONFIRM_ACTIONS = Arrays.asList("overwrite", "stack", "cancel");
@@ -126,6 +126,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "reset"    -> handleReset(sender, args);
             case "info"     -> handleInfo(sender, args);
             case "reload"   -> handleReload(sender);
+            case "debug"    -> handleDebug(sender, args);
             case SUB_CONFIRM  -> handleGraceConfirm(sender, args);
             default -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin <subcommand> [args]", "/psadmin ");
         }
@@ -595,6 +596,28 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         plugin.getLogger().log(Level.INFO, "{0} reloaded SSoggySouls config.", sender.getName());
     }
 
+    private void handleDebug(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage(MessageUtil.colorize(
+                    "&eDebug mode is currently " + (plugin.isDebugMode() ? "&aON" : "&cOFF")
+                            + " &7— use &e/psadmin debug <on|off>&7 to toggle."));
+            return;
+        }
+        boolean enable;
+        switch (args[1].toLowerCase()) {
+            case "on", "true", "enable" -> enable = true;
+            case "off", "false", "disable" -> enable = false;
+            default -> {
+                CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin debug <on|off>", "/psadmin debug ");
+                return;
+            }
+        }
+        plugin.setDebugMode(enable);
+        AdminLogger.log(plugin, sender.getName(), "toggled debug mode " + (enable ? "on" : "off"));
+        sender.sendMessage(MessageUtil.colorize(
+                "&eDebug mode " + (enable ? "&aON" : "&cOFF") + "&7."));
+    }
+
     private static void sendHelp(CommandSender sender) {
         sender.sendMessage(MessageUtil.colorize("&6&l══ SSoggySouls Admin ══"));
         sendInteractiveHelp(sender, "/psadmin lives set <player> <n>", "Set lives", 2);
@@ -608,6 +631,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         sendInteractiveHelp(sender, "/psadmin reset <player>", "Reset to defaults", 10);
         sendInteractiveHelp(sender, "/psadmin info <player>", "Detailed info", 11);
         sendInteractiveHelp(sender, "/psadmin reload", "Reload config", 18);
+        sendInteractiveHelp(sender, "/psadmin debug <on|off>", "Toggle debug logging", 10);
         sender.sendMessage(MessageUtil.colorize("&6&l═══════════════════════"));
     }
 
@@ -680,6 +704,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case SUB_LIVES -> filterStartsWith(LIVES_ACTIONS, partial);
             case SUB_GRACE -> filterStartsWith(GRACE_ACTIONS, partial);
             case SUB_CONFIRM -> filterStartsWith(CONFIRM_ACTIONS, partial);
+            case "debug" -> filterStartsWith(Arrays.asList("on", "off"), partial);
             default -> playerNames(partial);
         };
     }

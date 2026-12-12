@@ -7,7 +7,7 @@ title: Commands Reference
 
 Complete list of all SSoggySouls commands for players and administrators, with examples and permission requirements.
 
-> **Note:** The Fabric/Forge/NeoForge builds are in an early testing phase. They register `/pstatus`, `/revive`, `/psetlives`, `/psadmin` (`/psa`), `/adminlog`, `/limbo`, `/leavelimbo` (`/hub`), `/setlimbospawn` plus the `/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig` DLC commands. On the loaders, `/psadmin grace` takes a single time argument (no overwrite/stack confirm prompt) and death modes are fixed (instant Limbo or ghost mode, depending on config).
+> **Note:** The Fabric/Forge/NeoForge builds are in an early testing phase. They register `/pstatus`, `/revive`, `/psetlives`, `/psadmin` (`/psa`), `/adminlog`, `/limbo`, `/leavelimbo` (`/hub`), `/setlimbospawn` plus the `/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig` DLC commands. On the loaders, `/psadmin` also has `debug <on|off>`; `/psadmin grace` takes a single time argument (no overwrite/stack confirm prompt) and death modes are fixed (instant Limbo or ghost mode, depending on config).
 
 ## Table of Contents
 
@@ -332,6 +332,24 @@ Reload the configuration file from disk without restarting the server.
 - Most settings take effect immediately
 
 - Some changes may require player rejoins
+
+______________________________________________________________________
+
+### `/psadmin debug [on|off]`
+
+Toggle debug logging without editing `config.yml` or restarting. The toggle is persisted to `config.yml` and recorded in the admin log.
+
+**Permission:** `ssoggysouls.admin`\
+
+**Aliases:** `/psa debug`
+
+**Usage:**
+
+```bash
+/psadmin debug        # show current state
+/psadmin debug on     # enable debug logging
+/psadmin debug off    # disable debug logging
+```
 
 ______________________________________________________________________
 

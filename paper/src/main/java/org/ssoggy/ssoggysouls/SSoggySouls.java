@@ -580,6 +580,13 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         return debugMode;
     }
 
+    /** Toggles debug logging and persists it to config.yml (used by /psadmin debug). */
+    public void setDebugMode(boolean enabled) {
+        this.debugMode = enabled;
+        getConfig().set("debug", enabled);
+        saveConfig();
+    }
+
     @Override
     public String getConfigString(String path, String defaultValue) {
         return getConfig().getString(path, defaultValue);
