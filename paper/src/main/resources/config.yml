@@ -863,6 +863,7 @@ messages:
   extralife-lore-consumed: "&8&oConsumed on use"
   admin-help-header: "&6&l══ SSoggySouls Admin ══"
   admin-help-footer: "&6&l═══════════════════════"
+  admin-help-line: "&e%usage% &7- %desc%"
   admin-help-lives-set: "Set lives"
   admin-help-lives-give: "Add lives"
   admin-help-lives-take: "Remove lives"

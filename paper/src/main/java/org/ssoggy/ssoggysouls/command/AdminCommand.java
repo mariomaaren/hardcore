@@ -651,7 +651,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(message);
         } else {
             String padding = " ".repeat(Math.max(0, paddingSpaces));
-            sender.sendMessage(MessageUtil.colorize("&e" + command + padding + " &7- " + description));
+            sender.sendMessage(MessageUtil.colorize(MessageUtil.getRaw("admin-help-line",
+                    "usage", command + padding, "desc", description)));
         }
     }
 

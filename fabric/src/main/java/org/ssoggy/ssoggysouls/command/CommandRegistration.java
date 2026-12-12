@@ -124,8 +124,19 @@ public class CommandRegistration {
 
         admin.then(Commands.literal("help")
             .executes(context -> {
-                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin"));
-                context.getSource().sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("usage-psadmin-debug"));
+                net.minecraft.commands.CommandSourceStack src = context.getSource();
+                src.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-help-header"));
+                sendAdminHelpLine(src, "/psadmin lives set|give|take <player> <n>", "admin-help-lives-set");
+                sendAdminHelpLine(src, "/psadmin grace set <player> <time>", "admin-help-grace-set");
+                sendAdminHelpLine(src, "/psadmin grace remove <player>", "admin-help-grace-remove");
+                sendAdminHelpLine(src, "/psadmin kill <player>", "admin-help-kill");
+                sendAdminHelpLine(src, "/psadmin revive <player> [lives]", "admin-help-revive");
+                sendAdminHelpLine(src, "/psadmin reset <player>", "admin-help-reset");
+                sendAdminHelpLine(src, "/psadmin info <player>", "admin-help-info");
+                sendAdminHelpLine(src, "/psadmin reload", "admin-help-reload");
+                sendAdminHelpLine(src, "/psadmin version", "admin-help-version");
+                sendAdminHelpLine(src, "/psadmin debug <on|off>", "admin-help-debug");
+                src.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("admin-help-footer"));
                 return 1;
             }));
         admin.then(Commands.literal("version")
@@ -327,6 +338,11 @@ public class CommandRegistration {
             return MessageUtil.getRaw("admin-grace-disabled");
         }
         return MessageUtil.getRaw("admin-grace-expired");
+    }
+
+    private static void sendAdminHelpLine(net.minecraft.commands.CommandSourceStack src, String usage, String descKey) {
+        src.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("admin-help-line",
+                "usage", usage, "desc", org.ssoggy.ssoggysouls.util.MessageUtil.getRawString(descKey)));
     }
 
     private static int adminInfo(CommandContext<CommandSourceStack> context, DatabaseManager db) {
