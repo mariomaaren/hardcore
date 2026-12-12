@@ -136,6 +136,11 @@ tasks.named('processResources', ProcessResources).configure {
 tasks.named('jar', Jar).configure {
     from project(':common').sourceSets.main.output
 
+    // Project GPL license (renamed: the bundled MySQL connector also ships a root LICENSE)
+    from(rootProject.file('LICENSE')) {
+        rename { "LICENSE_${project.base.archivesName.get()}" }
+    }
+
     // Use the isolated 'bundled' config — never touches runtimeClasspath.
     from {
         configurations.bundled.collect { it.isDirectory() ? it : zipTree(it) }

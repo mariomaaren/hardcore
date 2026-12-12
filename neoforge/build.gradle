@@ -111,6 +111,14 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
+// Bundle the project GPL license in the jar (Modrinth surfaces it on the project page).
+// Renamed for consistency with the other platforms' jars.
+tasks.named('jar', Jar).configure {
+    from(rootProject.file('LICENSE')) {
+        rename { "LICENSE_${project.base.archivesName.get()}" }
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
