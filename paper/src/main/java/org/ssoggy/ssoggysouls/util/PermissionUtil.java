@@ -64,7 +64,7 @@ public final class PermissionUtil {
      * @param sender the command sender
      */
     public static void sendSecurityBlockMessage(CommandSender sender) {
-        sender.sendMessage(MessageUtil.colorize("&cSecurity Error: On the Limbo server, OP status cannot be used to execute this command."));
+        sender.sendMessage(MessageUtil.get("security-limbo-op-blocked"));
         if (sender instanceof Player player) {
             net.kyori.adventure.text.Component message = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize("&7Either ")
                     .append(net.kyori.adventure.text.Component.text("/deop", net.kyori.adventure.text.format.NamedTextColor.YELLOW)
@@ -77,7 +77,7 @@ public final class PermissionUtil {
                     .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize("&e)&7."));
             player.sendMessage(message);
         } else {
-            sender.sendMessage(MessageUtil.colorize("&7Either /deop yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission &e(ssoggysouls.bypass-limbo-op-security)&7."));
+            sender.sendMessage(MessageUtil.get("security-limbo-op-hint"));
         }
     }
 }

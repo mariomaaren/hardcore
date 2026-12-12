@@ -101,8 +101,8 @@ class PermissionUtilTest {
     void testSendSecurityBlockMessage() {
         PermissionUtil.sendSecurityBlockMessage(sender);
 
-        verify(sender).sendMessage(MessageUtil.colorize("&cSecurity Error: On the Limbo server, OP status cannot be used to execute this command."));
-        verify(sender).sendMessage(MessageUtil.colorize("&7Either /deop yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission &e(ssoggysouls.bypass-limbo-op-security)&7."));
+        verify(sender).sendMessage(MessageUtil.get("security-limbo-op-blocked"));
+        verify(sender).sendMessage(MessageUtil.get("security-limbo-op-hint"));
     }
 
     @Test
@@ -118,7 +118,7 @@ class PermissionUtilTest {
     void testSendSecurityBlockMessagePlayer() {
         PermissionUtil.sendSecurityBlockMessage(player);
 
-        verify(player).sendMessage(MessageUtil.colorize("&cSecurity Error: On the Limbo server, OP status cannot be used to execute this command."));
+        verify(player).sendMessage(MessageUtil.get("security-limbo-op-blocked"));
         verify(player).sendMessage(org.mockito.ArgumentMatchers.any(net.kyori.adventure.text.Component.class));
     }
 

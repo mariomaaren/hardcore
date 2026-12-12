@@ -17,7 +17,7 @@ public final class CommandUtil {
      */
     public static boolean checkPermission(CommandSender sender, String permission) {
         if (!sender.hasPermission(permission)) {
-            sender.sendMessage(MessageUtil.colorize("&cYou don't have permission to use this command."));
+            sender.sendMessage(MessageUtil.get("no-permission"));
             return false;
         }
         return true;

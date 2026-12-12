@@ -38,6 +38,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 import org.ssoggy.ssoggysouls.SSoggySouls;
+import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 
@@ -106,12 +107,9 @@ public class HeadDropListener implements Listener {
     private void sendDeathLocationMessage(Player player, Location deathLoc, World world) {
         if (plugin.isHrmDeathLocationMsg()) {
             String coords = deathLoc.getBlockX() + " " + deathLoc.getBlockY() + " " + deathLoc.getBlockZ();
-            player.sendRichMessage("<gray><italic>You died at <click:copy_to_clipboard:'" + coords + "'>"
-                    + "<hover:show_text:'<gray>Click to copy coordinates</gray>'>"
-                    + deathLoc.getBlockX() + ", " + deathLoc.getBlockY() + ", " + deathLoc.getBlockZ()
-                    + "</hover></click> in "
-                    + net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(world.getName())
-                    + "</italic></gray>");
+            player.sendRichMessage(MessageUtil.getRaw("death-location",
+                    "coords", coords + " (" + deathLoc.getBlockX() + ", " + deathLoc.getBlockY() + ", " + deathLoc.getBlockZ() + ")",
+                    "world", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(world.getName())));
         }
     }
 

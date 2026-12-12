@@ -39,7 +39,7 @@ class CommandUtilTest {
         boolean result = CommandUtil.checkPermission(sender, "some.permission");
 
         assertFalse(result);
-        verify(sender).sendMessage(MessageUtil.colorize("&cYou don't have permission to use this command."));
+        verify(sender).sendMessage(MessageUtil.get("no-permission"));
     }
 
     @Test

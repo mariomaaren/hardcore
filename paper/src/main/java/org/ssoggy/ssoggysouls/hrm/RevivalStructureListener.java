@@ -76,14 +76,14 @@ public class RevivalStructureListener implements Listener {
 
             if (!isDead) {
                 String name = skullOwner.getName() != null ? skullOwner.getName() : "Player";
-                sendError(placer, net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(name) + " is not dead!");
+                sendError(placer, MessageUtil.get("revive-not-dead", "player", name));
                 Bukkit.getScheduler().runTask(plugin, () -> playErrorEffect(placed));
                 return;
             }
 
             boolean success = db.revivePlayer(ownerUuid, plugin.getLivesOnRevive());
             if (!success) {
-                sendError(placer, "Failed to revive. Check console.");
+                sendError(placer, MessageUtil.get("command-error-database"));
                 return;
             }
 
@@ -251,9 +251,9 @@ public class RevivalStructureListener implements Listener {
         }
     }
 
-    private static void sendError(Player player, String message) {
+    private static void sendError(Player player, String colorizedMessage) {
         Bukkit.getScheduler().runTask(SSoggySouls.getInstance(), () ->
-                player.sendRichMessage("<red>" + message + "</red>"));
+                player.sendMessage(colorizedMessage));
     }
 
     private static void playErrorEffect(Block block) {
