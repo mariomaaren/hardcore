@@ -44,6 +44,7 @@
 # Plugin Features & Updates
 # ───────────────────────────────────────────────────────────────────────────────
 # Check for plugin updates on startup (GitHub: SSoggy-Group/SSoggySouls-for-Hardcore)
+# Shows a console banner and notifies OPs/admins in-game on join with a Modrinth link
 check-for-updates: true
 
 # Display hardcore-style hearts on the client (cosmetic only, no gameplay change)

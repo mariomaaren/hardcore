@@ -833,7 +833,7 @@ ______________________________________________________________________
 ## Advanced Options
 
 ```yaml
-check-for-updates: true          # Check for new versions (GitHub releases)
+check-for-updates: true          # Check for new versions (GitHub releases); OPs also get an in-game notice on join
 
 hardcore-hearts: true            # Display hardcore hearts cosmetically
 
