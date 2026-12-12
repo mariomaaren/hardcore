@@ -54,19 +54,27 @@ public final class RevivalPlus {
     }
 
     public static void disable() {
+        // Limbo servers never run RPStatic.init, so every RPStatic field is null here;
+        // never let one failing shutdown abort the rest or escape onDisable().
         shutdownStorage(RPStatic.DEAD_STORAGE);
         shutdownStorage(RPStatic.STATS_STORAGE);
         shutdownStorage(RPStatic.SOCIAL_STORAGE);
         shutdownStorage(RPStatic.USERNAME_CACHE);
-        org.ssoggy.ssoggysouls.hrm.dlc.enums.GAMEMODESENUM.shutdownStorage();
+        try {
+            org.ssoggy.ssoggysouls.hrm.dlc.enums.GAMEMODESENUM.shutdownStorage();
+        } catch (Throwable ignored) {
+            // class init may have failed before this point; best effort only
+        }
     }
 
     private static void shutdownStorage(RPStorage storage) {
         if (storage == null) return;
         try {
             storage.shutdown();
-        } catch (Exception e) {
-            RPStatic.LOGGER.log(java.util.logging.Level.SEVERE, "Error shutting down RPStorage", e);
+        } catch (Throwable e) {
+            if (RPStatic.LOGGER != null) {
+                RPStatic.LOGGER.log(java.util.logging.Level.SEVERE, "Error shutting down RPStorage", e);
+            }
         }
     }
 }

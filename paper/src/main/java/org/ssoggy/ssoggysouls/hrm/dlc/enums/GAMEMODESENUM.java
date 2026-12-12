@@ -90,14 +90,14 @@ public enum GAMEMODESENUM {
         return switch(gm) {
             case GHOSTMODE -> {
                 GHOST_PLAYERS.add(playerUuid);
-                if (storage.setValueIfChanged(gmTable, uuidStr, player.getName())) {
+                if (storage != null && storage.setValueIfChanged(gmTable, uuidStr, player.getName())) {
                     storage.saveConfig();
                 }
                 yield (byte) 1;
             }
             default -> {
                 GHOST_PLAYERS.remove(playerUuid);
-                if (storage.hasValue(gmTable, uuidStr)) {
+                if (storage != null && storage.hasValue(gmTable, uuidStr)) {
                     storage.removeValue(gmTable, uuidStr);
                     storage.saveConfig();
                 }
@@ -139,12 +139,15 @@ public enum GAMEMODESENUM {
 
     static {
         gmTable = "ghostmodeplayers";
-        storage = new RPStorage(RPStatic.CLIENT, gmTable + ".yml");
+        // Limbo servers never init the DLC client (RPStatic.CLIENT == null); creating
+        // an RPStorage with a null plugin would NPE and kill class init with an
+        // ExceptionInInitializerError, which would then escape onDisable().
+        storage = RPStatic.CLIENT != null ? new RPStorage(RPStatic.CLIENT, gmTable + ".yml") : null;
         for (GAMEMODESENUM mode : values()) {
             BY_ID.put(mode.id, mode);
         }
         try {
-            Map<String, Object> table = storage.getTable(gmTable);
+            Map<String, Object> table = storage != null ? storage.getTable(gmTable) : null;
             if (table != null) {
                 for (String key : table.keySet()) {
                     try {
@@ -165,8 +168,9 @@ public enum GAMEMODESENUM {
             if (storage != null) {
                 storage.shutdown();
             }
-        } catch (Exception ignored) {
-            // best effort during shutdown
+        } catch (Throwable ignored) {
+            // best effort during shutdown; must never break plugin disable
+            // (a previously failed class init would surface here as an Error)
         }
     }
 }
