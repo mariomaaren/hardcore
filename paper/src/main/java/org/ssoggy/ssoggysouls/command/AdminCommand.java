@@ -525,7 +525,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         sendInfoHeader(sender, playerData);
         sendInfoDetails(sender, playerData);
-        send(sender, MessageUtil.colorize("&6&l═══════════════"));
+        send(sender, MessageUtil.get("admin-help-footer"));
     }
 
     private void sendInfoHeader(CommandSender sender, PlayerData data) {
