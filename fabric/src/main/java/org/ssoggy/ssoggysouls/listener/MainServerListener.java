@@ -258,16 +258,15 @@ public class MainServerListener {
         if (data == null) return; // grace period / unknown player: no life lost
 
         ServerPlayer current = server.getPlayerList().getPlayer(uuid);
+        if (current != null) {
+            org.ssoggy.ssoggysouls.util.DeathFxUtil.sendDeathLocationMessage(current, deathPos);
+        }
         if (!data.isDead()) {
             if (current != null) {
                 current.sendSystemMessage(MessageUtil.get(remaining == 1 ? "death-last-life" : "death-life-lost", "lives", remaining));
                 TitleUtil.show(current, remaining == 1 ? "title-last-life" : "title-life-lost", "lives", remaining);
             }
             return;
-        }
-
-        if (current != null) {
-            org.ssoggy.ssoggysouls.util.DeathFxUtil.sendDeathLocationMessage(current, deathPos);
         }
 
         // Drop the head in every mode (Paper does too), otherwise players sent to Limbo
