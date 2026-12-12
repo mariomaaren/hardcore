@@ -129,9 +129,9 @@ ______________________________________________________________________
 
 Administrator commands require the `ssoggysouls.admin` permission (op by default).
 
-### `/psadmin lives <player> <amount>`
+### `/psadmin lives <set|give|take> <player> <amount>`
 
-Set a player's life count to a specific value.
+Set, add, or remove a player's lives.
 
 **Permission:** `ssoggysouls.admin`\
 
@@ -250,6 +250,18 @@ Set or remove a player's grace period manually.
 
 - If the player already has an active grace period, you get a clickable
   confirm prompt (`/psadmin confirm overwrite|stack|cancel`)
+
+______________________________________________________________________
+
+### `/psadmin confirm <overwrite|stack|cancel>`
+
+Answer a pending grace-period confirmation from `/psadmin grace set`.
+
+- `overwrite` — replace the active grace period with the new duration
+- `stack` — add the new duration on top of the remaining time
+- `cancel` — abort the operation, keep the existing grace period
+
+Confirmations expire after 2 minutes.
 
 ______________________________________________________________________
 
