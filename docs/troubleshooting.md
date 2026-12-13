@@ -404,7 +404,7 @@ ______________________________________________________________________
 
 **(Note: This largely applies to `type: "mysql"`. If you are using `type: "sqlite"`, make sure your server has write permissions to the `plugins/SSoggySouls/` folder to generate the database.)** (On the loaders the SQLite file lives in `config/ssoggysouls/`.)
 
-> **Loaders fail fast:** on Fabric/Forge/NeoForge, a database that cannot be initialized aborts startup with `Failed to initialize SSoggySouls database (type: ...)` — the mod cannot track lives without a database, so it refuses to start. Fix the database settings in the mod config and restart. On Paper the plugin disables itself instead, with `Failed to connect to ...` in the console.
+> **Loaders fail fast:** on Fabric/Forge/NeoForge, a database that cannot be initialized aborts startup with `Failed to initialize SSoggySouls database (type: ...)` — the mod cannot track lives without a database, so it refuses to start. Fix the database settings in the mod config and restart. On Paper the plugin disables itself instead, logging `Failed to initialize the MySQL/SQLite database` plus a hint naming the config keys (`database.*`) or the data-folder permission cause.
 
 ### Symptoms
 
