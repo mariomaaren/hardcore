@@ -137,6 +137,8 @@ public class ExtraLifeManager implements Listener {
         String matName = plugin.getConfig().getString("extra-life.item-material", "NETHER_STAR");
         Material itemMaterial = (matName != null) ? Material.matchMaterial(matName) : null;
         if (itemMaterial == null) {
+            plugin.getLogger().warning("extra-life.item-material '" + matName
+                    + "' is not a valid material; falling back to NETHER_STAR");
             itemMaterial = Material.NETHER_STAR;
         }
 
