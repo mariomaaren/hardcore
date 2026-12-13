@@ -248,7 +248,11 @@ public class LimboServerListener {
     }
 
     private static boolean isExtraAllowedCommand(String command) {
-        java.util.List<String> extras = ConfigManager.getConfig().getLimboAllowedCommands();
+        return matchesExtraAllowedCommand(command, ConfigManager.getConfig().getLimboAllowedCommands());
+    }
+
+    // Pure helper, unit-testable without the loader runtime
+    static boolean matchesExtraAllowedCommand(String command, java.util.List<String> extras) {
         if (extras == null) return false;
         for (String extra : extras) {
             if (extra == null) continue;
