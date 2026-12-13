@@ -494,7 +494,7 @@ limbo:
     yaw: 0.0
     pitch: 0.0
 
-# --- FABRIC ONLY (ssoggysouls.json) ---
+# --- LOADERS (Fabric/Forge/NeoForge ssoggysouls.json) ---
 #  "limboAllowedCommands": [],
 #  "limboReminderIntervalSeconds": 15,
 #  "limboSpawnWorld": "minecraft:overworld",
@@ -539,10 +539,10 @@ reminder-interval-seconds: 15   # 0 disables it (also applies to dead spectators
 ```
 
 ```json
-"limboReminderIntervalSeconds": 15   // 0 disables (loaders)
+"limboReminderIntervalSeconds": 15   // 0 disables; also applies to dead players on Main (loaders)
 ```
 
-How often dead players in Limbo see the action-bar "waiting for a revive" reminder. Set to `0` to turn the reminder off entirely.
+How often dead players (in Limbo, and as spectators/ghosts on Main) see the action-bar "waiting for a revive" reminder. Set to `0` to turn the reminder off entirely.
 
 ### Spawn Location
 
