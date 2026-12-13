@@ -115,7 +115,7 @@ public class CommandRegistration {
             })
             .then(Commands.argument(PLAYER, StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        context.getSource().getServer().getPlayerNames(), builder))
+                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
                 .executes(context -> {
                     String targetName = StringArgumentType.getString(context, PLAYER);
                     CommandSourceStack source = context.getSource();
@@ -168,7 +168,7 @@ public class CommandRegistration {
             })
             .then(Commands.argument(PLAYER, StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        context.getSource().getServer().getPlayerNames(), builder))
+                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
                 .executes(context -> {
                     String targetName = StringArgumentType.getString(context, PLAYER);
                     CommandSourceStack source = context.getSource();
@@ -246,7 +246,7 @@ public class CommandRegistration {
             })
             .then(Commands.argument(PLAYER, StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        context.getSource().getServer().getPlayerNames(), builder))
+                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
                 .executes(context -> {
                     String targetName = StringArgumentType.getString(context, PLAYER);
                     context.getSource().sendFailure(MessageUtil.get("usage-psetlives-player", PLAYER, targetName).copy()

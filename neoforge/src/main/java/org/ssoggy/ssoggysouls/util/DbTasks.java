@@ -27,4 +27,11 @@ public final class DbTasks {
             }
         });
     }
+    /**
+     * Returns the online player names sorted case-insensitively, for stable tab-completion.
+     */
+    public static java.util.List<String> sortedNames(String[] names) {
+        return java.util.Arrays.stream(names).sorted(String.CASE_INSENSITIVE_ORDER).toList();
+    }
+
 }

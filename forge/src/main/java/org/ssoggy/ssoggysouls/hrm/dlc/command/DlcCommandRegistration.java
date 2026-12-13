@@ -150,7 +150,7 @@ public final class DlcCommandRegistration {
                         .executes(context -> executeTrust(context.getSource(), db, StringArgumentType.getString(context, ACTION), null))
                         .then(Commands.argument(PLAYER, StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                        context.getSource().getServer().getPlayerNames(),
+                                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()),
                                         builder))
                                 .executes(context -> executeTrust(context.getSource(), db,
                                         StringArgumentType.getString(context, ACTION),
@@ -208,7 +208,7 @@ public final class DlcCommandRegistration {
                 .executes(context -> sendDeathList(context.getSource(), db, null, null))
                 .then(Commands.argument(PLAYER, StringArgumentType.word())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                context.getSource().getServer().getPlayerNames(), builder))
+                                org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
                         .executes(context -> {
                             String targetName = StringArgumentType.getString(context, PLAYER);
                             runDbTask(context.getSource(), () -> {
@@ -269,7 +269,7 @@ public final class DlcCommandRegistration {
                 })
                 .then(Commands.argument(PLAYER, StringArgumentType.word())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                context.getSource().getServer().getPlayerNames(),
+                                org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()),
                                 builder))
                         .executes(context -> {
                             String targetName = StringArgumentType.getString(context, PLAYER);
