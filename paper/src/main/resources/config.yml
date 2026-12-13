@@ -359,6 +359,12 @@ main:
   # [CONFIG] DUAL SERVER: Configure on Main server (only matters if death-mode is "hybrid")
   hybrid-bossbar: true
 
+  # Boss bar color for the hybrid revive-window countdown (Paper boss bar).
+  # One of: BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW
+  # [CONFIG] SINGLE SERVER: Ignored with SQLite
+  # [CONFIG] DUAL SERVER: Configure on Main server (only matters if death-mode is "hybrid" and hybrid-bossbar is on)
+  hybrid-bossbar-color: RED
+
   # Show each player their own lives count in the tab-list footer (Paper only;
   # the loaders have no per-player tab footer). Footer text is customizable
   # via the tab-footer-alive / tab-footer-dead messages.

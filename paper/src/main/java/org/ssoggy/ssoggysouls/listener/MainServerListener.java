@@ -597,7 +597,7 @@ public class MainServerListener implements Listener {
         if (plugin.isHybridBossBarEnabled()) {
             org.bukkit.boss.BossBar bar = Bukkit.createBossBar(
                     MessageUtil.colorize(MessageUtil.getRaw("hybrid-bossbar-title", "time", formatTime(timeoutSeconds))),
-                    org.bukkit.boss.BarColor.RED, org.bukkit.boss.BarStyle.SOLID);
+                    plugin.getHybridBossBarColor(), org.bukkit.boss.BarStyle.SOLID);
             bar.setProgress(1.0);
             bar.addPlayer(player);
             org.bukkit.boss.BossBar previousBar = hybridBossBars.put(uuid, bar);

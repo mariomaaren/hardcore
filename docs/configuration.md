@@ -377,6 +377,7 @@ main:
   join-status-message: false      # Also remind returning players of their lives/status on every join
 
   hybrid-bossbar: true             # Boss bar countdown during the hybrid revive window (Paper only)
+  hybrid-bossbar-color: RED       # Boss bar color: BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW (Paper only)
   tab-lives-footer: true          # Show each player their own lives in the tab-list footer (Paper only)
 
 ```
@@ -391,6 +392,7 @@ The `tab-lives-footer` footer text is customizable via the `tab-footer-alive` / 
 death-mode: "hybrid"
 hybrid-timeout-seconds: 300
 hybrid-bossbar: true
+hybrid-bossbar-color: RED        # BLUE, GREEN, PINK, PURPLE, RED, WHITE or YELLOW
 
 ```
 
@@ -400,7 +402,7 @@ hybrid-bossbar: true
 
 - Team has 5 minutes (configurable) to revive them
 
-- While the window is open, the player sees a periodic action-bar countdown (every 5s) and, if `hybrid-bossbar: true`, a boss bar counting down in real time
+- While the window is open, the player sees a periodic action-bar countdown (every 5s) and, if `hybrid-bossbar: true`, a boss bar counting down in real time (color via `hybrid-bossbar-color`)
 
 - If not revived within timeout, player transfers to Limbo
 

@@ -90,6 +90,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
     private String deathMode;
     private int hybridTimeoutSeconds;
     private boolean hybridBossBar;
+    private org.bukkit.boss.BarColor hybridBossBarColor = org.bukkit.boss.BarColor.RED;
     private boolean tabLivesFooter;
     private int reviveCooldownSeconds;
     private boolean extraLifeEnabled;
@@ -436,6 +437,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         deathMode = resolveDeathMode(cfg.getString("main.death-mode", MODE_HYBRID));
         hybridTimeoutSeconds = cfg.getInt("main.hybrid-timeout-seconds", 300);
         hybridBossBar = cfg.getBoolean("main.hybrid-bossbar", true);
+        hybridBossBarColor = parseBossBarColor(cfg.getString("main.hybrid-bossbar-color", "RED"));
         tabLivesFooter = cfg.getBoolean("main.tab-lives-footer", true);
         welcomeMessage = cfg.getBoolean("main.welcome-message", true);
         joinStatusMessage = cfg.getBoolean("main.join-status-message", false);
@@ -726,6 +728,20 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
     public boolean isHybridBossBarEnabled() {
         return hybridBossBar;
+    }
+
+    public org.bukkit.boss.BarColor getHybridBossBarColor() {
+        return hybridBossBarColor;
+    }
+
+    private org.bukkit.boss.BarColor parseBossBarColor(String name) {
+        if (name == null) return org.bukkit.boss.BarColor.RED;
+        try {
+            return org.bukkit.boss.BarColor.valueOf(name.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            getLogger().warning("main.hybrid-bossbar-color '" + name + "' is not a valid BarColor; falling back to RED");
+            return org.bukkit.boss.BarColor.RED;
+        }
     }
 
     public boolean isTabLivesFooterEnabled() {
