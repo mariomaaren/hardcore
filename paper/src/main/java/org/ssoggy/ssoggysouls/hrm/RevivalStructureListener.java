@@ -116,7 +116,7 @@ public class RevivalStructureListener implements Listener {
 
         Player revived = Bukkit.getPlayer(revivedUuid);
         if (revived != null && revived.isOnline()) {
-            restoreAtStructure(revived, spawnLoc);
+            restoreAtStructure(plugin, revived, spawnLoc);
         } else {
             PENDING_REVIVALS.put(revivedUuid, spawnLoc);
             summoner.sendMessage(MessageUtil.get("revive-from-limbo",
@@ -124,7 +124,10 @@ public class RevivalStructureListener implements Listener {
         }
     }
 
-    public static void restoreAtStructure(Player revived, Location spawnLoc) {
+    public static void restoreAtStructure(SSoggySouls plugin, Player revived, Location spawnLoc) {
+        // Match the loaders and the other revive paths: ritual revives also grant the
+        // post-revive protection cooldown so the restored life isn't lost to an instant re-death.
+        plugin.getMainServerListener().grantReviveCooldown(revived.getUniqueId());
         revived.teleport(spawnLoc);
         revived.setGameMode(GameMode.SURVIVAL);
         revived.sendMessage(MessageUtil.get("revive-success"));
