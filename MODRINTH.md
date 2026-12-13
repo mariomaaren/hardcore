@@ -28,6 +28,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Configurable Limbo reminder interval** - `limbo.reminder-interval-seconds` (loaders: `"limboReminderIntervalSeconds"`) controls how often dead players see the action-bar revive reminder; `0` disables it, on all four platforms.
 - **Configurable Limbo command whitelist** - dead players in Limbo can now run extra commands you choose via `limbo.allowed-commands` (loaders: `"limboAllowedCommands"`), on top of the built-in list, on all four platforms.
 - **`/psadmin help` on Paper** - the help panel is now reachable via `/psadmin help`, matching the loaders.
+- **Wrong-server guards (Paper)** - `/limbo` on Limbo and `/leavelimbo` on Main now say so (`limbo-not-in-limbo`) instead of firing a pointless transfer, matching the loaders.
 - **Configurable permission denials (Paper)** - `pstatus`, `limbo`, `leavelimbo`, `revivalconfig`, `trust`, `deathlist` and `ghostmode` now check their permission in code, so the denial text comes from the configurable `no-permission` message instead of a hardcoded `plugin.yml` string.
 
 ---

@@ -783,6 +783,7 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - **Configurable Limbo reminder interval** - `limbo.reminder-interval-seconds` (loaders: `"limboReminderIntervalSeconds"`) sets how often dead players see the action-bar revive reminder; `0` disables it, on all four platforms.
 - **Configurable Limbo command whitelist** - `limbo.allowed-commands` (loaders: `"limboAllowedCommands"`) lets dead players run extra commands in Limbo (e.g. `/home`, `/deathlist`) on top of the built-in list, on all four platforms; applies on `/psadmin reload`.
 - **`/psadmin help` on Paper** - the full help panel is now also reachable via `/psadmin help`, matching the loaders.
+- **Wrong-server guards (Paper)** - `/limbo` on Limbo and `/leavelimbo` on Main now report `limbo-not-in-limbo` instead of transferring, matching the loaders.
 
 **Full Changelog:** [v4.6.25...v4.6.26](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/compare/v4.6.25...v4.6.26)
 

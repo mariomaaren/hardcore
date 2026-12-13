@@ -91,6 +91,16 @@ class VisitLimboCommandTest {
     }
 
     @Test
+    void testAlreadyOnLimboServer() {
+        when(plugin.isLimboServer()).thenReturn(true);
+        Player player = mock(Player.class);
+        boolean result = cmd.onCommand(player, command, "limbo", new String[0]);
+        assertTrue(result);
+        verify(player).sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+        serverTransferUtilMock.verify(() -> ServerTransferUtil.sendToLimbo(any()), never());
+    }
+
+    @Test
     void testNullSender() {
         boolean result = cmd.onCommand(null, command, "visitlimbo", new String[0]);
         assertTrue(result);

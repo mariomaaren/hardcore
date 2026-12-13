@@ -38,6 +38,11 @@ public class VisitLimboCommand implements CommandExecutor {
             player.sendMessage(MessageUtil.get("limbo-visit-single-server"));
             return;
         }
+        // Already on Limbo: nothing to travel to (matches the loaders)
+        if (plugin.isLimboServer()) {
+            player.sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+            return;
+        }
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
 

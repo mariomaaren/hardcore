@@ -56,6 +56,7 @@ class LeaveLimboCommandTest {
         mocks = MockitoAnnotations.openMocks(this);
         when(plugin.getDatabaseManager()).thenReturn(db);
         when(plugin.getLogger()).thenReturn(logger);
+        when(plugin.isLimboServer()).thenReturn(true);
         cmd = new LeaveLimboCommand(plugin);
 
         commandUtilMock = Mockito.mockStatic(CommandUtil.class);
@@ -92,6 +93,16 @@ class LeaveLimboCommandTest {
         if (mocks != null) {
             mocks.close();
         }
+    }
+
+    @Test
+    void testNotOnLimboServer() {
+        when(plugin.isLimboServer()).thenReturn(false);
+        Player player = mock(Player.class);
+        boolean result = cmd.onCommand(player, command, "leavelimbo", new String[0]);
+        assertTrue(result);
+        verify(player).sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+        serverTransferUtilMock.verify(() -> ServerTransferUtil.sendToMain(any()), never());
     }
 
     @Test

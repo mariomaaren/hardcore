@@ -102,11 +102,13 @@ Visit the Limbo server as a living player to interact with dead teammates. You c
 
 - - Dead players cannot leave Limbo until revived
 
+- - Using it while already on Limbo (or `/leavelimbo` while not on Limbo) tells you so instead of transferring
+
 ______________________________________________________________________
 
 ### `/leavelimbo`
 
-Return from Limbo to Main server. Only works for living players visiting Limbo.
+Return from Limbo to Main server. Only works for living players visiting Limbo. Only usable on the Limbo server.
 
 **Permission:** `ssoggysouls.visit` (default: true)\
 

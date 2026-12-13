@@ -705,6 +705,8 @@ messages:
 
   # Message when trying to visit Limbo on a single-server (SQLite) setup
   limbo-visit-single-server: "&cThis server has no Limbo to visit (single-server mode)."
+  # Message when /limbo or /leavelimbo is used on the wrong server
+  limbo-not-in-limbo: "&cYou are not on the Limbo server."
 
   # Message shown when a command can only be used by players
   command-only-players: "&cOnly players can use this command."

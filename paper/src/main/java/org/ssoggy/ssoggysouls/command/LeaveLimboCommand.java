@@ -35,6 +35,11 @@ public class LeaveLimboCommand implements CommandExecutor {
     }
 
     private void handleLeave(Player player) {
+        // Not on Limbo: nothing to leave (matches the loaders)
+        if (!plugin.isLimboServer()) {
+            player.sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+            return;
+        }
         // Run asynchronously to check player death status from database
         // during the initial join delay
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
