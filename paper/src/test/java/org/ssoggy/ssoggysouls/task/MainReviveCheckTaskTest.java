@@ -61,6 +61,54 @@ class MainReviveCheckTaskTest {
     }
 
     @Test
+    void testDeadSpectatorGetsReminderWhenIntervalEnabled() {
+        MainReviveCheckTask task = new MainReviveCheckTask(plugin);
+        UUID uuid = UUID.randomUUID();
+
+        org.bukkit.configuration.file.FileConfiguration cfg =
+                mock(org.bukkit.configuration.file.FileConfiguration.class);
+        when(cfg.getInt("limbo.reminder-interval-seconds", 15)).thenReturn(15);
+        when(plugin.getConfig()).thenReturn(cfg);
+
+        Player mockPlayer = mock(Player.class);
+        when(mockPlayer.getUniqueId()).thenReturn(uuid);
+        when(mockPlayer.isOnline()).thenReturn(true);
+        when(mockPlayer.getGameMode()).thenReturn(GameMode.SPECTATOR);
+        when(mockPlayer.hasPermission(anyString())).thenReturn(false);
+        mockedBukkit.when(() -> Bukkit.getPlayer(uuid)).thenReturn(mockPlayer);
+
+        task.addSpectator(uuid);
+        when(db.arePlayersDead(any())).thenReturn(Map.of(uuid, true));
+        task.run();
+
+        verify(mockPlayer).sendActionBar(any(net.kyori.adventure.text.Component.class));
+    }
+
+    @Test
+    void testDeadSpectatorGetsNoReminderWhenDisabled() {
+        MainReviveCheckTask task = new MainReviveCheckTask(plugin);
+        UUID uuid = UUID.randomUUID();
+
+        org.bukkit.configuration.file.FileConfiguration cfg =
+                mock(org.bukkit.configuration.file.FileConfiguration.class);
+        when(cfg.getInt("limbo.reminder-interval-seconds", 15)).thenReturn(0);
+        when(plugin.getConfig()).thenReturn(cfg);
+
+        Player mockPlayer = mock(Player.class);
+        when(mockPlayer.getUniqueId()).thenReturn(uuid);
+        when(mockPlayer.isOnline()).thenReturn(true);
+        when(mockPlayer.getGameMode()).thenReturn(GameMode.SPECTATOR);
+        when(mockPlayer.hasPermission(anyString())).thenReturn(false);
+        mockedBukkit.when(() -> Bukkit.getPlayer(uuid)).thenReturn(mockPlayer);
+
+        task.addSpectator(uuid);
+        when(db.arePlayersDead(any())).thenReturn(Map.of(uuid, true));
+        task.run();
+
+        verify(mockPlayer, never()).sendActionBar(any(net.kyori.adventure.text.Component.class));
+    }
+
+    @Test
     void testAddRemoveSpectator() {
         MainReviveCheckTask task = new MainReviveCheckTask(plugin);
         UUID uuid = UUID.randomUUID();

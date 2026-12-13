@@ -483,7 +483,7 @@ Configure the Limbo server (only applies on Limbo server).
 limbo:
   check-interval-seconds: 3       # How often to check for revivals
   allowed-commands: []             # Extra commands dead players may run in Limbo
-  reminder-interval-seconds: 15   # Action-bar revive reminder for dead players (0 = off)
+  reminder-interval-seconds: 15   # Action-bar revive reminder for dead players, in Limbo and as spectators/ghosts on Main (0 = off)
 
 # --- BUKKIT ONLY ---
   spawn:
@@ -535,7 +535,7 @@ Dead players on Limbo can only run a built-in list of commands (`/msg`, `/tell`,
 ### Revive Reminder Interval
 
 ```yaml
-reminder-interval-seconds: 15   # 0 disables the reminder
+reminder-interval-seconds: 15   # 0 disables it (also applies to dead spectators/ghosts on Main)
 ```
 
 ```json

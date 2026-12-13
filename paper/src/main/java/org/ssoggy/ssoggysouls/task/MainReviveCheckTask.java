@@ -24,6 +24,7 @@ public class MainReviveCheckTask extends BukkitRunnable {
 
     private final SSoggySouls plugin;
     private final Set<UUID> trackedSpectators = ConcurrentHashMap.newKeySet();
+    private final java.util.Map<UUID, Long> lastReminder = new ConcurrentHashMap<>();
 
     public MainReviveCheckTask(SSoggySouls plugin) {
         this.plugin = plugin;
@@ -51,7 +52,10 @@ public class MainReviveCheckTask extends BukkitRunnable {
             plugin.debug("Main revive check: scanning " + trackedSpectators.size() + " spectator(s)...");
         }
 
+        lastReminder.keySet().retainAll(trackedSpectators);
+
         Set<UUID> snapshot = new java.util.HashSet<>(trackedSpectators);
+        sendReminders(snapshot);
         org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "main revive check", () -> {
             java.util.Map<UUID, Boolean> deathStatuses = plugin.getDatabaseManager().arePlayersDead(snapshot);
             List<UUID> revived = new ArrayList<>();
@@ -70,6 +74,28 @@ public class MainReviveCheckTask extends BukkitRunnable {
                 Bukkit.getScheduler().runTask(plugin, () -> restoreAll(revived));
             }
         });
+    }
+
+    /**
+     * Periodically shows dead spectators on Main an action-bar reminder that they are
+     * waiting for a revive. Shares limbo.reminder-interval-seconds with the Limbo
+     * reminder; 0 disables it.
+     */
+    private void sendReminders(Set<UUID> snapshot) {
+        int intervalSeconds = plugin.getConfig() != null
+                ? plugin.getConfig().getInt("limbo.reminder-interval-seconds", 15) : 15;
+        if (intervalSeconds <= 0) return;
+        long intervalMs = intervalSeconds * 1000L;
+        long now = System.currentTimeMillis();
+        for (UUID uuid : snapshot) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p == null || !p.isOnline()) continue;
+            Long last = lastReminder.get(uuid);
+            if (last != null && now - last < intervalMs) continue;
+            lastReminder.put(uuid, now);
+            p.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                    .legacyAmpersand().deserialize(MessageUtil.getRaw("limbo-reminder")));
+        }
     }
 
     private void restoreAll(List<UUID> uuids) {

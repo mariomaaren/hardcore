@@ -112,14 +112,24 @@ public class GhostModeEvents {
         }
     }
 
+    private static long tickCounter = 0;
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return;
+
+        tickCounter++;
+        int reminderSeconds = ConfigManager.getConfig().getLimboReminderIntervalSeconds();
+        boolean remind = reminderSeconds > 0 && tickCounter % (reminderSeconds * 20L) == 0;
 
         for (UUID uuid : GHOST_CACHE) {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(uuid);
             if (player != null) {
                 enforceGhostRestrictions(player);
+                if (remind) {
+                    // Action-bar reminder so dead players know they are waiting for a revive
+                    player.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("limbo-reminder"), true);
+                }
             }
         }
     }
