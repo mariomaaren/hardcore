@@ -189,6 +189,12 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
+### Q: Which commands can dead players use in Limbo?
+
+**A:** Dead players in Limbo can always use `/msg`, `/tell`, `/r`, `/reply`, `/help`, `/list`, `/pstatus`, `/psadmin`, `/psa`, `/revive` and `/psetlives`. To allow more (e.g. `/home` or `/deathlist`), add them to `limbo.allowed-commands` in the Limbo server's `config.yml` (`"limboAllowedCommands"` in the loaders' `ssoggysouls.json`) and run `/psadmin reload`. The "waiting for a revive" action-bar reminder interval is tunable via `limbo.reminder-interval-seconds` (`0` disables it).
+
+______________________________________________________________________
+
 ### Q: What's the revive cooldown?
 
 **A:** After being revived, you're protected for **30 seconds** (configurable):
