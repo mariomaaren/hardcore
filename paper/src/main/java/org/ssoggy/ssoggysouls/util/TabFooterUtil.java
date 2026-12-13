@@ -44,13 +44,29 @@ public final class TabFooterUtil {
 
     /** Applies the current setting to every online player (used after /psadmin reload). */
     public static void refreshAll(SSoggySouls plugin) {
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            if (plugin.isTabLivesFooterEnabled()) {
-                refresh(plugin, p.getUniqueId());
-            } else {
+        if (!plugin.isTabLivesFooterEnabled()) {
+            for (Player p : Bukkit.getOnlinePlayers()) {
                 p.setPlayerListFooter(null);
             }
+            return;
         }
+        java.util.Set<UUID> uuids = new java.util.HashSet<>();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            uuids.add(p.getUniqueId());
+        }
+        if (uuids.isEmpty()) return;
+        // One batched DB read instead of one query per online player
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            java.util.Map<UUID, PlayerData> all = plugin.getDatabaseManager().loadMultiple(uuids);
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    PlayerData data = all.get(p.getUniqueId());
+                    if (data != null && p.isOnline() && plugin.isTabLivesFooterEnabled()) {
+                        p.setPlayerListFooter(footer(plugin, data.getLives(), data.isDead(), data.getDeaths()));
+                    }
+                }
+            });
+        });
     }
 
     private static String footer(SSoggySouls plugin, int lives, boolean dead, int deaths) {
