@@ -38,7 +38,7 @@ commands:
 
   psadmin:
     description: SSoggySouls admin commands
-    usage: /psadmin <subcommand> [args]  (lives|grace|kill|revive|reset|info|reload|debug|confirm|version)
+    usage: /psadmin <subcommand> [args]  (lives|grace|kill|revive|reset|info|reload|debug|confirm|version|help)
     aliases: [psa]
     # No permission node here: the command class checks it itself so the
     # denial message comes from the configurable messages.no-permission key.

@@ -43,7 +43,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     private static final String SUB_CONFIRM = "confirm";
 
     private static final List<String> SUB_COMMANDS = Arrays.asList(
-            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM, "debug", "version");
+            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM, "debug", "version", "help");
     private static final List<String> LIVES_ACTIONS = Arrays.asList("set", "give", "take");
     private static final List<String> GRACE_ACTIONS = Arrays.asList("set", "remove");
     private static final List<String> CONFIRM_ACTIONS = Arrays.asList("overwrite", "stack", "cancel");
@@ -127,6 +127,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "reload"   -> handleReload(sender);
             case "debug"    -> handleDebug(sender, args);
             case "version"  -> handleVersion(sender);
+            case "help"     -> sendHelp(sender);
             case SUB_CONFIRM  -> handleGraceConfirm(sender, args);
             default -> CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin"), "/psadmin ");
         }
