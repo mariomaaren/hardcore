@@ -628,6 +628,9 @@ extra-life:
 # Chat Message Configuration
 # All messages support Bukkit color codes: &0-&f for colors, &l for bold, etc.
 # Use \n for line breaks
+# Messages rendered as rich text (menus, death list, usage hints) also support
+# MiniMessage tags, e.g. <click:copy_to_clipboard:'X1 Y2 Z3'>, <hover:show_text:'...'>,
+# <gold>, <bold>. Placeholders like %player% / %lives% / %time% are substituted per message.
 # [CONFIG] SINGLE SERVER: Configure as desired
 # [CONFIG] DUAL SERVER: Keep messages the same on both servers for consistency
 # You CAN customize them per server if you want different greetings though, but it's not needed.
