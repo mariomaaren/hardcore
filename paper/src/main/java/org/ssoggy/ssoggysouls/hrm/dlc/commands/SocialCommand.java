@@ -234,7 +234,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
             if (ctx.targetPlayer.getPlayer() instanceof Player targetOnline) {
                 RPCommandOutput targetMessage = new RPCommandOutput();
                 targetMessage.success = COMMANDOUTPUTENUM.TRUE;
-                targetMessage.message =  MessageUtil.getRaw("trust-friends", "player", ctx.player.getName());
+                targetMessage.message =  MessageUtil.getRaw("trust-friends", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(ctx.player.getName()));
                 targetOnline.sendRichMessage(targetMessage.toString());
             }
         } else { // Trust Player

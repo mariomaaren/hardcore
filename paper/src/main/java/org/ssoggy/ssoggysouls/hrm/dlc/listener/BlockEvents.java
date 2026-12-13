@@ -84,7 +84,7 @@ public class BlockEvents implements Listener {
                     message.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("spectate-started", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(destroyer.getName()));
                     destroyed.sendRichMessage(message.toString());
                     destroyed.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
-                        .deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-carried-by", "player", destroyer.getName())));
+                        .deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-carried-by", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(destroyer.getName()))));
                 }
             }
         }

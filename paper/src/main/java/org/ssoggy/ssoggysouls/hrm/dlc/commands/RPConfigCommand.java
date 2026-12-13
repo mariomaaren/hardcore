@@ -53,6 +53,11 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
     private static final String CMD_PREFIX = "/revivalconfig ";
     private static final String AQUA_LABEL_SUFFIX = ":</aqua> ";
 
+    // Escape user-derived values before they land in MiniMessage-rendered output
+    private static String esc(String value) {
+        return net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(value == null ? "" : value);
+    }
+
     private static String buildErrorComponent(String baseCommand, String invalidArg) {
         String safeBase = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(baseCommand);
         String safeInvalid = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(invalidArg);
@@ -101,7 +106,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
     private void executeTimerCMD(String who, String where, RPCommandOutput result, String label) {
         if (!RPStatic.CONFIG_TIMERS.containsKey(where)) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-timer", "key", where);
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-timer", "key", esc(where));
             return;
         }
         try {
@@ -114,23 +119,23 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
             byte status = RPConfig.setConfigTimer(where, whoInt);
             result.success = COMMANDOUTPUTENUM.valueOf(status);
             result.message = (status == 1)
-                    ? org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set", "key", where, "value", whoInt)
+                    ? org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set", "key", esc(where), "value", whoInt)
                     : org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set-failed");
         } catch (NumberFormatException e) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-timer-not-number", "label", label, "key", where);
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-timer-not-number", "label", esc(label), "key", esc(where));
         }
     }
 
     private void executeGameruleCMD(String who, String where, RPCommandOutput result) {
         if (!RPStatic.CONFIG_RULES.containsKey(where)) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-gamerule", "key", where);
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-gamerule", "key", esc(where));
             return;
         }
         boolean whoBool = Boolean.parseBoolean(who);
         result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setConfigRule(where, whoBool));
-        result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set", "key", where, "value", whoBool);
+        result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set", "key", esc(where), "value", whoBool);
     }
 
     private void executeStructureCMD(String who, String what, String where, RPCommandOutput result) {
@@ -140,7 +145,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
         OPTIONEDITENUM action = OPTIONEDITENUM.getEnumFromVal(what);
         if (!RPStatic.BLOCK_TAGS.containsKey(where)) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-structure", "key", where);
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-structure", "key", esc(where));
             return;
         }
         if (action == null) {
@@ -163,14 +168,14 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     whoSet.add(whoMat);
                     result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
                     whoName = whoMat.name();
-                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-added", "block", whoName, "key", where);
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-added", "block", esc(whoName), "key", esc(where));
 
                     break;
                 }
 
                 whoSet = new java.util.LinkedHashSet<>(BlocksHolder.SET_BLOCKS);
                 result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
-                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-added-all", "key", where);
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-added-all", "key", esc(where));
                 break;
             case OPTIONEDITENUM.REMOVE: // remove
                 if (!Objects.equals(who, "ALL")) {
@@ -186,17 +191,17 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     whoSet.remove(whoMat);
                     result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
                     whoName = whoMat.name();
-                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-removed", "block", whoName, "key", where);
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-removed", "block", esc(whoName), "key", esc(where));
                     return;
                 }
 
                 whoSet = Set.of();
                 result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
-                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-removed-all", "key", where);
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-removed-all", "key", esc(where));
                 break;
             case OPTIONEDITENUM.RESET: // reset
                 result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.resetBlockTag(where));
-                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-reset", "key", where);
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-reset", "key", esc(where));
                 break;
         }
     }
@@ -258,7 +263,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                 for (Material mat : materials) {
                     names.add(mat.name());
                 }
-                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-contents", "key", args[1], "list", names.toString());
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-contents", "key", esc(args[1]), "list", esc(names.toString()));
                 break;
             case 3:
                 if (!Objects.equals(args[2], "reset")) {
@@ -289,7 +294,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     break;
                 }
                 result.success = COMMANDOUTPUTENUM.INFO;
-                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-value", "key", args[1], "value", RPStatic.CONFIG_RULES.get(args[1]).toString());
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-value", "key", esc(args[1]), "value", esc(RPStatic.CONFIG_RULES.get(args[1]).toString()));
                 break;
             default:
                 executeGameruleCMD(args[2], args[1], result);
@@ -311,7 +316,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     break;
                 }
                 result.success = COMMANDOUTPUTENUM.INFO;
-                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-value", "key", args[1], "value", RPStatic.CONFIG_TIMERS.get(args[1]) + "s");
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-value", "key", esc(args[1]), "value", esc(RPStatic.CONFIG_TIMERS.get(args[1]) + "s"));
                 break;
             default:
                 executeTimerCMD(args[2], args[1], result, label);
