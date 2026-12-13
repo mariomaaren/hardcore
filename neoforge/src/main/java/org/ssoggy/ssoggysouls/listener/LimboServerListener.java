@@ -178,8 +178,23 @@ public class LimboServerListener {
         String clean = fullCommand.trim().toLowerCase(java.util.Locale.ROOT);
         String[] tokens = clean.split("\\s+");
         String command = tokens.length > 0 ? tokens[0] : "";
-        return WHITELISTED_COMMANDS.contains(command) || WHITELISTED_COMMANDS.contains("/" + command);
+        return WHITELISTED_COMMANDS.contains(command) || WHITELISTED_COMMANDS.contains("/" + command)
+                || isExtraAllowedCommand(command);
     }
+
+    private static boolean isExtraAllowedCommand(String command) {
+        java.util.List<String> extras = ConfigManager.getConfig().getLimboAllowedCommands();
+        if (extras == null) return false;
+        for (String extra : extras) {
+            if (extra == null) continue;
+            String norm = extra.trim().toLowerCase(java.util.Locale.ROOT);
+            if (norm.isEmpty()) continue;
+            if (!norm.startsWith("/")) norm = "/" + norm;
+            if (norm.equals(command) || norm.equals("/" + command)) return true;
+        }
+        return false;
+    }
+
 
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {

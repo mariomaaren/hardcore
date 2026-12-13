@@ -480,6 +480,7 @@ Configure the Limbo server (only applies on Limbo server).
 ```yaml
 limbo:
   check-interval-seconds: 3       # How often to check for revivals
+  allowed-commands: []             # Extra commands dead players may run in Limbo
 
 # --- BUKKIT ONLY ---
   spawn:
@@ -491,6 +492,7 @@ limbo:
     pitch: 0.0
 
 # --- FABRIC ONLY (ssoggysouls.json) ---
+#  "limboAllowedCommands": [],
 #  "limboSpawnWorld": "minecraft:overworld",
 #  "limboSpawnX": 0.5,
 #  "limboSpawnY": 100.0,
@@ -513,6 +515,18 @@ How frequently the Limbo server checks the database for revival requests. Lower 
 - `3` - Balanced (default, recommended)
 
 - `5` - Less responsive (low database load)
+
+### Allowed Commands in Limbo
+
+```yaml
+allowed-commands: []    # e.g. ["/spawn", "/home", "/deathlist"]
+```
+
+```json
+"limboAllowedCommands": []    // e.g. ["/spawn", "/home", "/deathlist"]  (loaders)
+```
+
+Dead players on Limbo can only run a built-in list of commands (`/msg`, `/tell`, `/r`, `/reply`, `/help`, `/list`, `/pstatus`, `/psadmin`, `/psa`, `/revive`, `/psetlives`). Add your own here — entries may be written with or without the leading slash. Useful for letting dead players teleport home (`/home`), see public deaths (`/deathlist`), or similar. Changes apply on `/psadmin reload` or restart.
 
 ### Spawn Location
 

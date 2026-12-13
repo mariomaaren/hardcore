@@ -101,6 +101,7 @@ public class ConfigManager {
         // --- Security ---
         private boolean limboOpSecurityCheck = true;
         private java.util.List<String> limboTrustedAdmins = new java.util.ArrayList<>();
+        private java.util.List<String> limboAllowedCommands = new java.util.ArrayList<>(); // limbo.allowed-commands
 
         // --- Database Connection ---
         private String databaseType = "sqlite"; // "sqlite" or "mysql"
@@ -390,6 +391,7 @@ public class ConfigManager {
         public float getLimboSpawnPitch() { return limboSpawnPitch; }
         public boolean isLimboOpSecurityCheck() { return limboOpSecurityCheck; }
         public java.util.List<String> getLimboTrustedAdmins() { return limboTrustedAdmins; }
+        public java.util.List<String> getLimboAllowedCommands() { return limboAllowedCommands; }
         public String getDatabaseType() { return databaseType; }
         public String getDatabaseHost() { return databaseHost; }
         public int getDatabasePort() { return databasePort; }
@@ -485,6 +487,7 @@ public class ConfigManager {
         public void setLimboSpawnPitch(float pitch) { limboSpawnPitch = pitch; }
         public void setLimboOpSecurityCheck(boolean check) { limboOpSecurityCheck = check; }
         public void setLimboTrustedAdmins(java.util.Collection<String> admins) { limboTrustedAdmins = normalizeStringList(admins); }
+        public void setLimboAllowedCommands(java.util.Collection<String> commands) { limboAllowedCommands = normalizeStringList(commands); }
         public void setDatabaseType(String type) { databaseType = type; }
         public void setDatabaseHost(String host) { databaseHost = host; }
         public void setDatabasePort(int port) { databasePort = port; }

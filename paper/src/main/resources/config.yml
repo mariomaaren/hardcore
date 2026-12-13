@@ -270,6 +270,14 @@ limbo:
   # [CONFIG] DUAL SERVER: Configure as desired on both servers
   check-interval-seconds: 3
 
+  # Extra commands dead players may still run while trapped in Limbo, on top of
+  # the built-in list (/msg /tell /r /reply /help /list /pstatus /psadmin /psa
+  # /revive /psetlives). Entries may be written with or without the leading slash.
+  # Example: ["/spawn", "/home", "/deathlist"]
+  # [CONFIG] SINGLE SERVER: Skip this setting (ignored)
+  # [CONFIG] DUAL SERVER: Configure on Limbo server (ignored on Main)
+  allowed-commands: []
+
   # Spawn location for dead players in Limbo
   # [CONFIG] SINGLE SERVER: Skip this setting (ignored)
   # [CONFIG] DUAL SERVER: Configure on Limbo server (ignored on Main)

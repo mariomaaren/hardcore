@@ -243,8 +243,23 @@ public class LimboServerListener {
     private static boolean isWhitelistedCommand(String message) {
         String[] tokens = message.trim().split("\\s+");
         String command = tokens.length > 0 ? tokens[0].toLowerCase(Locale.ROOT) : "";
-        return WHITELISTED_COMMANDS.contains(command) || WHITELISTED_COMMANDS.contains("/" + command);
+        return WHITELISTED_COMMANDS.contains(command) || WHITELISTED_COMMANDS.contains("/" + command)
+                || isExtraAllowedCommand(command);
     }
+
+    private static boolean isExtraAllowedCommand(String command) {
+        java.util.List<String> extras = ConfigManager.getConfig().getLimboAllowedCommands();
+        if (extras == null) return false;
+        for (String extra : extras) {
+            if (extra == null) continue;
+            String norm = extra.trim().toLowerCase(java.util.Locale.ROOT);
+            if (norm.isEmpty()) continue;
+            if (!norm.startsWith("/")) norm = "/" + norm;
+            if (norm.equals(command) || norm.equals("/" + command)) return true;
+        }
+        return false;
+    }
+
 
     public static boolean shouldBlockCommand(ServerPlayer player, String command) {
         if (db == null) return false;

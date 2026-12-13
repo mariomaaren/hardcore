@@ -94,6 +94,38 @@ class LimboServerListenerTest {
     }
 
     @Test
+    void testCommandPreprocessExtraAllowedCommandFromConfigAllowed() {
+        org.bukkit.configuration.file.YamlConfiguration cfg = new org.bukkit.configuration.file.YamlConfiguration();
+        cfg.set("limbo.allowed-commands", java.util.List.of("spawn", "/deathlist"));
+        when(plugin.getConfig()).thenReturn(cfg);
+        LimboServerListener configured = new LimboServerListener(plugin, checkTask);
+
+        Player player = mock(Player.class);
+        when(player.getGameMode()).thenReturn(GameMode.ADVENTURE);
+        when(player.hasPermission(anyString())).thenReturn(false);
+
+        PlayerCommandPreprocessEvent event = mock(PlayerCommandPreprocessEvent.class);
+        when(event.getPlayer()).thenReturn(player);
+        when(event.getMessage()).thenReturn("/spawn home");
+
+        configured.onCommandPreprocess(event);
+
+        verify(event, never()).setCancelled(true);
+
+        PlayerCommandPreprocessEvent event2 = mock(PlayerCommandPreprocessEvent.class);
+        when(event2.getPlayer()).thenReturn(player);
+        when(event2.getMessage()).thenReturn("/deathlist");
+        configured.onCommandPreprocess(event2);
+        verify(event2, never()).setCancelled(true);
+
+        PlayerCommandPreprocessEvent event3 = mock(PlayerCommandPreprocessEvent.class);
+        when(event3.getPlayer()).thenReturn(player);
+        when(event3.getMessage()).thenReturn("/home");
+        configured.onCommandPreprocess(event3);
+        verify(event3).setCancelled(true);
+    }
+
+    @Test
     void testCommandPreprocessWhitelistedCommandAllowed() {
         Player player = mock(Player.class);
         when(player.getGameMode()).thenReturn(GameMode.ADVENTURE);
