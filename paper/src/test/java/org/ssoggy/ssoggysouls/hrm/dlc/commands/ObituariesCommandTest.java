@@ -9,6 +9,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -47,6 +48,13 @@ class ObituariesCommandTest {
     private Command command;
     private MockedStatic<TabCompleteUtil> tabCompleteUtilMock;
     private MockedStatic<org.bukkit.Bukkit> bukkitMock;
+
+    @BeforeAll
+    static void loadMessages() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
+    }
 
     @BeforeEach
     void setUp() throws IOException {
@@ -91,6 +99,7 @@ class ObituariesCommandTest {
     @Test
     void testSenderNotPlayer() {
         CommandSender sender = mock(CommandSender.class);
+        when(sender.hasPermission(anyString())).thenReturn(true);
         boolean result = cmd.onCommand(sender, command, "deathlist", new String[0]);
         assertTrue(result);
         verify(sender).sendMessage(MessageUtil.get("command-only-players"));
@@ -99,6 +108,7 @@ class ObituariesCommandTest {
     @Test
     void testNoPublicDeathsCurrently() {
         Player player = mock(Player.class);
+        when(player.hasPermission(anyString())).thenReturn(true);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
 
         boolean result = cmd.onCommand(player, command, "deathlist", new String[0]);
@@ -114,6 +124,7 @@ class ObituariesCommandTest {
         config.set("hrm.trusted-obituary-after", 60L);
 
         Player player = mock(Player.class);
+        when(player.hasPermission(anyString())).thenReturn(true);
         UUID viewerUuid = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(viewerUuid);
 
@@ -144,6 +155,7 @@ class ObituariesCommandTest {
     @Test
     void testPublicDeathsTooRecentForFriends() {
         Player player = mock(Player.class);
+        when(player.hasPermission(anyString())).thenReturn(true);
         UUID viewerUuid = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(viewerUuid);
 
@@ -169,6 +181,7 @@ class ObituariesCommandTest {
     @Test
     void testViewerOwnDeathVisibleImmediately() {
         Player player = mock(Player.class);
+        when(player.hasPermission(anyString())).thenReturn(true);
         UUID viewerUuid = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(viewerUuid);
 
@@ -194,6 +207,7 @@ class ObituariesCommandTest {
     @Test
     void testPublicDeathsNullWorldFallback() {
         Player player = mock(Player.class);
+        when(player.hasPermission(anyString())).thenReturn(true);
         UUID viewerUuid = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(viewerUuid);
 

@@ -23,6 +23,9 @@ public class LeaveLimboCommand implements CommandExecutor {
     @Override
     @SuppressWarnings("java:S3516")
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (sender != null && !org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(sender, "ssoggysouls.visit")) {
+            return true;
+        }
         if (sender instanceof Player player) {
             handleLeave(player);
         } else {

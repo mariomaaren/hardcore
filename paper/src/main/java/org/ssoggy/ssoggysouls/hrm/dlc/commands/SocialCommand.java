@@ -57,6 +57,9 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
     @SuppressWarnings("java:S3516") // onCommand always returns true by design (Bukkit CommandExecutor convention)
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "ssoggysouls.trust")) {
+            return true;
+        }
 
         boolean failArgs = args.length < 2;
         RPCommandOutput output = new RPCommandOutput();

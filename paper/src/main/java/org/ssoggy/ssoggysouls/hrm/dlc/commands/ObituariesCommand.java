@@ -51,6 +51,9 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "ssoggysouls.deathlist")) {
+            return true;
+        }
         if (!(cmdSender instanceof Player)) {
             cmdSender.sendMessage(MessageUtil.get("command-only-players"));
             return true;

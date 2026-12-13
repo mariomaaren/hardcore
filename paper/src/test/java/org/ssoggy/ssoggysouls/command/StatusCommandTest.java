@@ -68,6 +68,7 @@ class StatusCommandTest {
         bukkitMock.when(Bukkit::getScheduler).thenReturn(scheduler);
 
         commandUtilMock = Mockito.mockStatic(CommandUtil.class);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(any(), any())).thenReturn(true);
         tabCompleteUtilMock = Mockito.mockStatic(TabCompleteUtil.class);
 
         doAnswer(invocation -> {

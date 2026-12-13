@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -38,6 +39,13 @@ class SocialCommandTest {
     private MockedStatic<TabCompleteUtil> tabCompleteUtilMock;
     private SocialCommand command;
     private Command mockCmd;
+
+    @BeforeAll
+    static void loadMessages() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
+    }
 
     @BeforeEach
     void setUp() throws IOException {
@@ -77,6 +85,7 @@ class SocialCommandTest {
     @Test
     void testCommandNoArgs() {
         CommandSender sender = mock(CommandSender.class);
+        org.mockito.Mockito.when(sender.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         boolean result = command.onCommand(sender, mockCmd, "trust", new String[0]);
         assertTrue(result);
 
@@ -88,6 +97,7 @@ class SocialCommandTest {
     @Test
     void testConsoleSender() {
         CommandSender sender = mock(CommandSender.class);
+        org.mockito.Mockito.when(sender.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         boolean result = command.onCommand(sender, mockCmd, "trust", new String[]{"info"});
         assertTrue(result);
         verify(sender).sendMessage(MessageUtil.get("command-only-players"));
@@ -96,6 +106,7 @@ class SocialCommandTest {
     @Test
     void testSelfTargetFails() {
         Player player = mock(Player.class);
+        org.mockito.Mockito.when(player.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         UUID uuid = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(uuid);
         when(player.getName()).thenReturn("SelfUser");
@@ -115,6 +126,7 @@ class SocialCommandTest {
     @Test
     void testInfoSelf() {
         Player player = mock(Player.class);
+        org.mockito.Mockito.when(player.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         UUID uuid = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(uuid);
 
@@ -129,11 +141,13 @@ class SocialCommandTest {
     @Test
     void testRevokeFriendsDemotesTargetToTrusted() {
         Player player = mock(Player.class);
+        org.mockito.Mockito.when(player.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         UUID playerUuid = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(playerUuid);
         when(player.getName()).thenReturn("Player1");
 
         Player target = mock(Player.class);
+        org.mockito.Mockito.when(target.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         UUID targetUuid = UUID.randomUUID();
         when(target.getUniqueId()).thenReturn(targetUuid);
         when(target.getName()).thenReturn("Player2");
@@ -158,6 +172,7 @@ class SocialCommandTest {
     @Test
     void testTabComplete() {
         CommandSender sender = mock(CommandSender.class);
+        org.mockito.Mockito.when(sender.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         tabCompleteUtilMock.when(() -> TabCompleteUtil.filterStartsWith(Mockito.anyList(), Mockito.eq("")))
                 .thenReturn(List.of("grant", "revoke", "block", "info"));
 

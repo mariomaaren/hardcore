@@ -204,6 +204,9 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
     @SuppressWarnings("java:S3516") // onCommand always returns true by design (Bukkit CommandExecutor convention)
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "revivalplus.commands")) {
+            return true;
+        }
         RPCommandOutput result = new RPCommandOutput();
         String plOpt1 = args.length == 0 ? "" : args[0];
         String opt1 = cmdKeywords.getOrDefault(plOpt1.toLowerCase(), "");

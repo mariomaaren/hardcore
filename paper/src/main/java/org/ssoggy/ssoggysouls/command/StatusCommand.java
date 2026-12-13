@@ -34,6 +34,9 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
         if (sender == null) {
             return false;
         }
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(sender, "ssoggysouls.status")) {
+            return true;
+        }
         String targetName;
 
         if (args.length >= 1) {

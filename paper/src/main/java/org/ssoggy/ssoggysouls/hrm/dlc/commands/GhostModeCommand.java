@@ -39,6 +39,9 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
 
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "revivalplus.commands")) {
+            return true;
+        }
         // Console has no player to ghost without an explicit argument
         if (args.length == 0 && !(cmdSender instanceof Player)) {
             RPCommandOutput usage = new RPCommandOutput();

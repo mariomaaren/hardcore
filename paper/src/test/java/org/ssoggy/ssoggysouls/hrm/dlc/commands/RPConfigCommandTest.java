@@ -36,6 +36,13 @@ class RPConfigCommandTest {
     private Command command;
     private CommandSender sender;
 
+    @org.junit.jupiter.api.BeforeAll
+    static void loadMessages() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
+    }
+
     @BeforeEach
     void setUp() throws IOException {
         tempDir = Files.createTempDirectory("rpconfigtest").toFile();
@@ -56,6 +63,7 @@ class RPConfigCommandTest {
         cmd = new RPConfigCommand();
         command = mock(Command.class);
         sender = mock(CommandSender.class);
+        when(sender.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
     }
 
     @AfterEach

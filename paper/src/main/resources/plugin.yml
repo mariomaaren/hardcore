@@ -25,10 +25,10 @@ commands:
     # denial message comes from the configurable messages.no-permission key.
 
   pstatus:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Check a player's hardcore status (lives, death state)
     usage: /pstatus [player]
-    permission: ssoggysouls.status
-    permission-message: "&cYou don't have permission to use this command."
 
   psetlives:
     description: Set a player's life count
@@ -51,38 +51,42 @@ commands:
     # (a plugin.yml permission would block non-OPs before that config is ever consulted).
 
   limbo:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Visit the Limbo world as a living player
     usage: /limbo
     aliases: [visitlimbo]
-    permission: ssoggysouls.visit
-    permission-message: "&cYou don't have permission to visit Limbo."
 
   leavelimbo:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Leave Limbo and return to Main (visitors only)
     usage: /leavelimbo
     aliases: [hub]
-    permission: ssoggysouls.visit
-    permission-message: "&cYou don't have permission to use this command."
 
   revivalconfig:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Configure the built-in RevivalPlus (HRM DLC) options in-game
-    permission: 'revivalplus.commands'
     usage: /revivalconfig <type:STRUCTURE/GAMERULE/TIMER> <setting:blocktag/configrule> <option:structoption/boolean/number> [blockid:block]
   
   trust:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Trust other players to see your death location when you have died.
-    permission: 'ssoggysouls.trust'
     usage: /trust <action:trustoption/info> [target:player]
   
   deathlist:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Shows the available public death locations on the server.
-    permission: 'ssoggysouls.deathlist'
     usage: /deathlist [target:player]
     aliases: [obituaries]
   
   ghostmode:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Updates player gamemode to ghostmode.
-    permission: 'revivalplus.commands'
     usage: /ghostmode [target:player]
 
 permissions:
