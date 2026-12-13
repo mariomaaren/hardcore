@@ -256,7 +256,6 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         String mode = isLimboServer ? "LIMBO SERVER" : "MAIN SERVER";
         String version = getPluginMeta().getVersion();
 
-        // you see this ascii art is alot better than the updatechecker one am i right
         getLogger().info("");
         getLogger().info(BORDER_TOP);
         getLogger().info(BORDER_EMPTY);
@@ -277,7 +276,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         getLogger().log(Level.INFO, "║   Version: {0}║", String.format("%-49s", version));
         getLogger().log(Level.INFO, "║   Mode:    {0}║", String.format("%-49s", mode));
         getLogger().info(BORDER_EMPTY);
-        getLogger().info("║    ☠ Hardcore Lives • Limbo Exile • Revive System ☠         ║");
+        getLogger().info("║        Hardcore Lives • Limbo Exile • Revive System         ║");
         getLogger().info(BORDER_EMPTY);
         getLogger().info(BORDER_BOTTOM);
         getLogger().info("");

@@ -12,7 +12,6 @@ import org.bukkit.plugin.Plugin;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-// i know the ascii art is crack and overlaps but i really dont care its the thought that counts am i right
 public class UpdateChecker {
     private static final String GITHUB_API = "https://api.github.com/repos/SSoggyTacoMan/SSoggySouls-for-Hardcore/releases/latest";
     private static final String DOWNLOAD_PAGE = "https://modrinth.com/project/Pb03qu6T";
@@ -121,7 +120,7 @@ public class UpdateChecker {
             plugin.getLogger().info("");
             plugin.getLogger().info(BORDER_TOP);
             plugin.getLogger().info(BORDER_EMPTY);
-            plugin.getLogger().info("║              ⚡ UPDATE AVAILABLE ⚡                           ║");
+            plugin.getLogger().info("║                    ~ UPDATE AVAILABLE ~                     ║");
             plugin.getLogger().info(BORDER_EMPTY);
             plugin.getLogger().log(Level.INFO, "║   Current version: {0}║", String.format("%-41s", currentVersion));
             plugin.getLogger().log(Level.INFO, "║   Latest version:  {0}║", String.format("%-41s", latestVersion));

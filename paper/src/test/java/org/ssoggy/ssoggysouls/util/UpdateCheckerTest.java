@@ -157,7 +157,7 @@ class UpdateCheckerTest {
 
         updateChecker.checkForUpdates();
 
-        verify(logger).info("║              ⚡ UPDATE AVAILABLE ⚡                           ║");
+        verify(logger).info("║                    ~ UPDATE AVAILABLE ~                     ║");
         assertEquals("1.1.0", updateChecker.getPendingUpdateVersion(),
                 "pending update version should be exposed for the in-game join notification");
     }

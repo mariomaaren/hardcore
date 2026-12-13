@@ -134,7 +134,7 @@ public class UpdateChecker {
             SSoggySoulsMod.LOGGER.info("");
             SSoggySoulsMod.LOGGER.info(BORDER_TOP);
             SSoggySoulsMod.LOGGER.info(BORDER_EMPTY);
-            SSoggySoulsMod.LOGGER.info("║              ⚡ UPDATE AVAILABLE ⚡                           ║");
+            SSoggySoulsMod.LOGGER.info("║                    ~ UPDATE AVAILABLE ~                     ║");
             SSoggySoulsMod.LOGGER.info(BORDER_EMPTY);
             SSoggySoulsMod.LOGGER.info("║   Current version: {}║", String.format("%-41s", currentVersion));
             SSoggySoulsMod.LOGGER.info("║   Latest version:  {}║", String.format("%-41s", latestVersion));
