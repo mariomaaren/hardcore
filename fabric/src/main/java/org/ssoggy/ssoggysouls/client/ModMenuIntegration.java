@@ -60,9 +60,9 @@ public class ModMenuIntegration implements ModMenuApi {
             y = addToggle("Check For Updates", cfg::isCheckForUpdates, cfg::setCheckForUpdates,
                     "Checks for new SSoggySouls releases on startup and every 6 hours.", y);
 
-            // Limbo reminder interval cycles 0 (off) -> 5 -> 15 -> 30 -> 60 -> 0
+            // Revive-reminder interval (Limbo + dead players on Main) cycles 0 (off) -> 5 -> 15 -> 30 -> 60 -> 0
             this.addRenderableWidget(Button.builder(
-                Component.literal("Limbo Reminder: " + reminderLabel(cfg.getLimboReminderIntervalSeconds())),
+                Component.literal("Revive Reminder: " + reminderLabel(cfg.getLimboReminderIntervalSeconds())),
                 button -> {
                     int[] steps = {0, 5, 15, 30, 60};
                     int cur = cfg.getLimboReminderIntervalSeconds();
