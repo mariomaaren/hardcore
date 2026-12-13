@@ -40,6 +40,16 @@ class TabCompleteUtilTest {
     }
 
     @Test
+    void testGetOnlinePlayerNames_SortedAlphabetically() {
+        List<Player> players = List.of(createMockPlayer("Zed"), createMockPlayer("amy"));
+        mockedBukkit.when(Bukkit::getOnlinePlayers).thenReturn(players);
+
+        List<String> result = TabCompleteUtil.getOnlinePlayerNames("");
+
+        assertEquals(List.of("amy", "Zed"), result);
+    }
+
+    @Test
     void testGetOnlinePlayerNames_EmptyPrefix() {
         // Setup
         List<Player> players = List.of(
@@ -85,7 +95,7 @@ class TabCompleteUtilTest {
         List<String> result = TabCompleteUtil.getOnlinePlayerNames("al");
 
         // Verify
-        assertEquals(List.of("Alice", "Alex"), result);
+        assertEquals(List.of("Alex", "Alice"), result);
     }
 
     @Test

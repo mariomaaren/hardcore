@@ -30,6 +30,7 @@ public final class TabCompleteUtil {
                 names.add(name);
             }
         }
+        names.sort(String.CASE_INSENSITIVE_ORDER);
         return names;
     }
 
