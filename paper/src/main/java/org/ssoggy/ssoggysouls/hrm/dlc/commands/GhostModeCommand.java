@@ -54,7 +54,7 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
         String targetName = args.length == 0 ? cmdSender.getName() : args[0];
         RPCommandOutput result = new RPCommandOutput();
         // Name resolution can hit the Mojang API — never on the main thread
-        Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
             OfflinePlayer playerArg = org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(targetName);
 
             Bukkit.getScheduler().runTask(RPStatic.CLIENT, () -> {

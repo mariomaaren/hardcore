@@ -70,7 +70,7 @@ public class SetLivesCommand implements CommandExecutor, TabCompleter {
         }
 
         final int newLives = lives;
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             PlayerData data = db.getPlayerByName(targetName);
 
             if (data == null) {

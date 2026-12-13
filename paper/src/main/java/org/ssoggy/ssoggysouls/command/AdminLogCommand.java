@@ -75,7 +75,7 @@ public class AdminLogCommand implements CommandExecutor {
     }
 
     private void readAndDisplayLogAsync(CommandSender sender, File logFile, int linesToRead) {
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             org.ssoggy.ssoggysouls.command.action.AdminLogAction.AdminLogResult result =
                 org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, linesToRead);
 

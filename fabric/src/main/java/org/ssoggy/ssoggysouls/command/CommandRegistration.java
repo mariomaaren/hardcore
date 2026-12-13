@@ -48,6 +48,23 @@ public class CommandRegistration {
         // Utility class
     }
 
+    /**
+     * Runs a database-backed command task on the DB pool. Unlike a bare
+     * {@code CompletableFuture.runAsync}, an exception (e.g. the database went away
+     * mid-query) is logged and reported to the sender instead of vanishing silently.
+     */
+    static void runDbTask(CommandSourceStack source, Runnable body) { // visible for testing
+        CompletableFuture.runAsync(() -> {
+            try {
+                body.run();
+            } catch (Exception e) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.error("Async command task failed", e);
+                source.getServer().execute(() ->
+                        source.sendFailure(MessageUtil.get("command-error-database")));
+            }
+        }, DB_EXECUTOR);
+    }
+
     public static void register(SSoggySoulsMod plugin, DatabaseManager db) {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             registerStatusCommand(dispatcher, db);
@@ -86,7 +103,7 @@ public class CommandRegistration {
                         return 0;
                     }
                     String targetName = StringArgumentType.getString(context, PLAYER);
-                    CompletableFuture.runAsync(() -> executeRevive(targetName, source, db), DB_EXECUTOR);
+                    runDbTask(source, () -> executeRevive(targetName, source, db));
                     return 1;
                 })));
 
@@ -193,7 +210,7 @@ public class CommandRegistration {
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
         int amount = IntegerArgumentType.getInteger(context, "amount");
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -216,7 +233,7 @@ public class CommandRegistration {
                     applyAdminKill(source.getServer(), target);
                 }
             });
-        }, DB_EXECUTOR);
+        });
         return 1;
     }
 
@@ -227,7 +244,7 @@ public class CommandRegistration {
             return 0;
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -247,7 +264,7 @@ public class CommandRegistration {
                     applyAdminKill(source.getServer(), target);
                 }
             });
-        }, DB_EXECUTOR);
+        });
         return 1;
     }
 
@@ -274,7 +291,7 @@ public class CommandRegistration {
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
         String timeStr = set ? StringArgumentType.getString(context, "time") : null;
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -316,7 +333,7 @@ public class CommandRegistration {
             String formattedTime = org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(millis);
             AdminLogger.log(source.getTextName(), "Set grace period for " + data.getUsername() + " (" + formattedTime + ")");
             source.getServer().execute(() -> source.sendSuccess(() -> MessageUtil.get("admin-grace-set-duration", "player", data.getUsername(), "duration", formattedTime), true));
-        }, DB_EXECUTOR);
+        });
         return 1;
     }
 
@@ -336,7 +353,7 @@ public class CommandRegistration {
             source.sendFailure(MessageUtil.get("admin-confirm-expired"));
             return 0;
         }
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             long now = System.currentTimeMillis();
             switch (choice) {
                 case "overwrite" -> {
@@ -361,7 +378,7 @@ public class CommandRegistration {
                     source.getServer().execute(() -> source.sendFailure(MessageUtil.get("admin-confirm-invalid-option")));
                 }
             }
-        }, DB_EXECUTOR);
+        });
         return 1;
     }
 
@@ -401,7 +418,7 @@ public class CommandRegistration {
             return 0;
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -424,7 +441,7 @@ public class CommandRegistration {
                     org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(target);
                 }
             });
-        }, DB_EXECUTOR);
+        });
         return 1;
     }
 
@@ -465,7 +482,7 @@ public class CommandRegistration {
     private static int adminInfo(CommandContext<CommandSourceStack> context, DatabaseManager db) {
         CommandSourceStack source = context.getSource();
         String targetName = StringArgumentType.getString(context, PLAYER);
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -490,7 +507,7 @@ public class CommandRegistration {
                 source.sendSystemMessage(MessageUtil.get("admin-info-first-join", "time", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getFirstJoin()))));
                 source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getLastDeath()))));
             });
-        }, DB_EXECUTOR);
+        });
         return 1;
     }
 
@@ -517,7 +534,7 @@ public class CommandRegistration {
                     source.sendFailure(MessageUtil.get("limbo-visit-single-server"));
                     return 0;
                 }
-                CompletableFuture.runAsync(() -> {
+                runDbTask(source, () -> {
                     boolean dead = db.isPlayerDead(player.getUUID());
                     source.getServer().execute(() -> {
                         if (dead) {
@@ -527,7 +544,7 @@ public class CommandRegistration {
                             org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToLimbo(player);
                         }
                     });
-                }, DB_EXECUTOR);
+                });
                 return 1;
             })
         );
@@ -547,7 +564,7 @@ public class CommandRegistration {
                         source.sendFailure(MessageUtil.get("limbo-not-in-limbo"));
                         return 0;
                     }
-                    CompletableFuture.runAsync(() -> {
+                    runDbTask(source, () -> {
                         boolean dead = db.isPlayerDead(player.getUUID());
                         source.getServer().execute(() -> {
                             if (dead) {
@@ -557,7 +574,7 @@ public class CommandRegistration {
                                 org.ssoggy.ssoggysouls.util.ServerTransferUtil.sendToMain(player);
                             }
                         });
-                    }, DB_EXECUTOR);
+                    });
                     return 1;
                 })
             );
@@ -602,7 +619,7 @@ public class CommandRegistration {
                 }
                 ServerPlayer player = source.getPlayer();
 
-                CompletableFuture.runAsync(() -> {
+                runDbTask(source, () -> {
                     PlayerData data = db.getPlayer(player.getUUID());
                     source.getServer().execute(() -> {
                         if (data != null) {
@@ -621,7 +638,7 @@ public class CommandRegistration {
                             source.sendFailure(MessageUtil.get("status-not-found", PLAYER, player.getScoreboardName()));
                         }
                     });
-                }, DB_EXECUTOR);
+                });
                 return 1;
             })
             .then(Commands.argument(PLAYER, StringArgumentType.word())
@@ -631,7 +648,7 @@ public class CommandRegistration {
                     String targetName = StringArgumentType.getString(context, PLAYER);
                     CommandSourceStack source = context.getSource();
 
-                    CompletableFuture.runAsync(() -> {
+                    runDbTask(source, () -> {
                         PlayerData data = db.getPlayerByName(targetName);
                         if (data == null) {
                             source.getServer().execute(() ->
@@ -660,7 +677,7 @@ public class CommandRegistration {
                                         PLAYER, data.getUsername(),
                                         LIVES, data.getLives(), "deaths", data.getDeaths()), false));
                         }
-                    }, DB_EXECUTOR);
+                    });
                     return 1;
                 })
             )
@@ -689,7 +706,7 @@ public class CommandRegistration {
                         return 0;
                     }
 
-                    CompletableFuture.runAsync(() -> executeRevive(targetName, source, db), DB_EXECUTOR);
+                    runDbTask(source, () -> executeRevive(targetName, source, db));
                     return 1;
                 })
             )
@@ -777,7 +794,7 @@ public class CommandRegistration {
                             return 0;
                         }
 
-                        CompletableFuture.runAsync(() -> {
+                        runDbTask(source, () -> {
                             PlayerData data = db.getPlayerByName(targetName);
                             if (data == null) {
                                 source.getServer().execute(() ->
@@ -816,7 +833,7 @@ public class CommandRegistration {
                                         PLAYER, data.getUsername(), LIVES, lives), true);
                                 AdminLogger.log(source.getTextName(), "Set lives for " + data.getUsername() + " to " + lives);
                             });
-                        }, DB_EXECUTOR);
+                        });
                         return 1;
                     })
                 )
@@ -834,7 +851,7 @@ public class CommandRegistration {
     }
 
     private static int executeAdminLog(SSoggySoulsMod plugin, CommandSourceStack source, int lines) {
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
                     File logFile = plugin.getDataFolder().toPath().resolve(AdminLogger.LOG_FILE_NAME).toFile();
                     org.ssoggy.ssoggysouls.command.action.AdminLogAction.AdminLogResult result =
                         org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, lines);
@@ -864,7 +881,7 @@ public class CommandRegistration {
                             }
                         }
                 });
-        }, DB_EXECUTOR);
+        });
         return 1;
     }
 }

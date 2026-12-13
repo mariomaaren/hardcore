@@ -39,6 +39,24 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public final class DlcCommandRegistration {
+    /**
+     * Runs a database-backed DLC command task. Unlike a bare {@code CompletableFuture.runAsync},
+     * an exception (e.g. the database went away mid-query) is logged and reported to the
+     * sender instead of vanishing silently.
+     */
+    static void runDbTask(CommandSourceStack source, Runnable body) { // visible for testing
+        CompletableFuture.runAsync(() -> {
+            try {
+                body.run();
+            } catch (Exception e) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.error("Async DLC command task failed", e);
+                source.getServer().execute(() ->
+                        sendResult(source, DlcCommandResult.fail(
+                                org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("command-error-database"))));
+            }
+        });
+    }
+
     private static final String ACTION = "action";
     private static final String PLAYER = "player";
     private static final String GROUP = "group";
@@ -162,7 +180,7 @@ public final class DlcCommandRegistration {
             return 0;
         }
 
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             ResolvedPlayer target = resolvePlayer(source, db, targetName);
             source.getServer().execute(() -> {
                 if (target == null) {
@@ -193,7 +211,7 @@ public final class DlcCommandRegistration {
                                 context.getSource().getServer().getPlayerNames(), builder))
                         .executes(context -> {
                             String targetName = StringArgumentType.getString(context, PLAYER);
-                            CompletableFuture.runAsync(() -> {
+                            runDbTask(context.getSource(), () -> {
                                 ResolvedPlayer target = resolvePlayer(context.getSource(), db, targetName);
                                 context.getSource().getServer().execute(() -> {
                                     if (target == null) {
@@ -265,7 +283,7 @@ public final class DlcCommandRegistration {
     }
 
     private static int setGhostMode(CommandSourceStack source, DatabaseManager db, ServerPlayer target) {
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             db.setLives(target.getUUID(), 0);
             DlcNames.cache(target.getUUID(), target.getScoreboardName());
             new DlcStats(target.getUUID()).incrementStat(DlcStat.DEATHS, 1);

@@ -25,14 +25,14 @@ public class VisitLimboCommand implements CommandExecutor {
             return true;
         }
         if (sender instanceof Player player) {
-            handleVisit(player);
+            handleVisit(sender, player);
         } else if (sender != null) {
             sender.sendMessage(MessageUtil.get("command-only-players"));
         }
         return true;
     }
 
-    private void handleVisit(Player player) {
+    private void handleVisit(CommandSender sender, Player player) {
         // Single-server (SQLite) setups have no Limbo server to travel to
         if (plugin.isSingleServerMode()) {
             player.sendMessage(MessageUtil.get("limbo-visit-single-server"));
@@ -43,7 +43,7 @@ public class VisitLimboCommand implements CommandExecutor {
             player.sendMessage(MessageUtil.get("limbo-not-in-limbo"));
             return;
         }
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
 
             Bukkit.getScheduler().runTask(plugin, () -> {

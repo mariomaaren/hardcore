@@ -148,7 +148,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         int amount = parseIntOrError(sender, args[3], "/psadmin lives " + action + " " + targetName + " ");
         if (amount < 0) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeLivesChange(sender, targetName, action, amount));
     }
 
@@ -207,7 +207,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         String action = args[1].toLowerCase();
         String targetName = args[2];
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeGraceChange(sender, args, targetName, action));
     }
 
@@ -331,7 +331,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         String choice = args[1].toLowerCase();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeGraceConfirm(sender, pending, choice));
     }
 
@@ -393,7 +393,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         String targetName = args[1];
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeKill(sender, targetName));
     }
 
@@ -440,7 +440,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         if (livesToRestore < 0) return;
 
         final int lives = livesToRestore;
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeRevive(sender, targetName, lives));
     }
 
@@ -480,7 +480,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         String targetName = args[1];
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeReset(sender, targetName));
     }
 
@@ -512,7 +512,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         String targetName = args[1];
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeInfo(sender, targetName));
     }
 

@@ -78,8 +78,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         // "/trust info" with no target: list every relation
         if (failArgs) {
             // Username resolution can hit the Mojang API on a cache miss — never on the main thread
-            org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
-                    .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, () -> {
+            org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
                 showTrustList(output, new RPSocial(playerUUID), null);
                 org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
                         .runTask(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT,
@@ -91,8 +90,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         // Keep the typed casing: offline-mode UUIDs are derived from the exact name.
         // Name resolution can hit the Mojang API — resolve off the main thread.
         String targetName = args[1].trim();
-        org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
-                .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
             Player onlineTarget = Bukkit.getPlayerExact(targetName);
             OfflinePlayer targetPlayer = onlineTarget != null ? onlineTarget
                     : org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(targetName);
@@ -109,8 +107,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
 
                 if (tryRelationship(ctx, args)) {
                     // YAML file write: keep it off the main thread
-                    org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
-                            .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, social::saveChanges);
+                    org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, ctx.sender(), () -> social.saveChanges());
                 } else {
                     showTrustList(output, social, targetPlayerUUID);
                 }
@@ -164,8 +161,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                     break;
             }
             if (changed) {
-                org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
-                        .runTaskAsynchronously(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, ctx.social::saveChanges);
+                org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, ctx.sender(), () -> ctx.social.saveChanges());
             }
             return true;
         } catch (IllegalArgumentException ignore) {

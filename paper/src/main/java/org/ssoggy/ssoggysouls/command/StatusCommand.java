@@ -53,7 +53,7 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
         final boolean self = sender instanceof org.bukkit.entity.Player p
                 && p.getName().equalsIgnoreCase(name);
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             PlayerData data = db.getPlayerByName(name);
 
             final String message;

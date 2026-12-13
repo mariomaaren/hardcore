@@ -33,6 +33,23 @@ public class CommandRegistration {
         // Utility class
     }
 
+    /**
+     * Runs a database-backed command task. Unlike a bare {@code CompletableFuture.runAsync},
+     * an exception (e.g. the database went away mid-query) is logged and reported to the
+     * sender instead of vanishing silently.
+     */
+    static void runDbTask(CommandSourceStack source, Runnable body) { // visible for testing
+        CompletableFuture.runAsync(() -> {
+            try {
+                body.run();
+            } catch (Exception e) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.error("Async command task failed", e);
+                source.getServer().execute(() ->
+                        source.sendFailure(MessageUtil.get("command-error-database")));
+            }
+        });
+    }
+
     private static final String PLAYER = "player";
     private static final String LIVES = "lives";
     private static DatabaseManager db;
@@ -73,7 +90,7 @@ public class CommandRegistration {
                 }
                 ServerPlayer player = source.getPlayer();
 
-                CompletableFuture.runAsync(() -> {
+                runDbTask(source, () -> {
                     PlayerData data = db.getPlayer(player.getUUID());
                     source.getServer().execute(() -> {
                         if (data != null) {
@@ -102,7 +119,7 @@ public class CommandRegistration {
                     String targetName = StringArgumentType.getString(context, PLAYER);
                     CommandSourceStack source = context.getSource();
 
-                    CompletableFuture.runAsync(() -> {
+                    runDbTask(source, () -> {
                         PlayerData data = db.getPlayerByName(targetName);
                         if (data == null) {
                             source.getServer().execute(() ->
@@ -160,7 +177,7 @@ public class CommandRegistration {
                         return 0;
                     }
 
-                    CompletableFuture.runAsync(() -> executeRevive(targetName, source));
+                    runDbTask(source, () -> executeRevive(targetName, source));
                     return 1;
                 })
             )
@@ -248,7 +265,7 @@ public class CommandRegistration {
                             return 0;
                         }
 
-                        CompletableFuture.runAsync(() -> {
+                        runDbTask(source, () -> {
                             PlayerData data = db.getPlayerByName(targetName);
                             if (data == null) {
                                 source.getServer().execute(() ->
@@ -307,7 +324,7 @@ public class CommandRegistration {
 
     private static int executeAdminLog(CommandSourceStack source, int lines) {
         {
-            CompletableFuture.runAsync(() -> {
+            runDbTask(source, () -> {
                     File logFile = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve(SSoggySoulsMod.MODID).resolve(AdminLogger.LOG_FILE_NAME).toFile();
                     org.ssoggy.ssoggysouls.command.action.AdminLogAction.AdminLogResult result =
                         org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, lines);
@@ -364,7 +381,7 @@ public class CommandRegistration {
                     source.sendFailure(MessageUtil.get("limbo-visit-single-server"));
                     return 0;
                 }
-                CompletableFuture.runAsync(() -> {
+                runDbTask(source, () -> {
                     boolean dead = db.isPlayerDead(player.getUUID());
                     source.getServer().execute(() -> {
                         if (dead) {
@@ -394,7 +411,7 @@ public class CommandRegistration {
                         source.sendFailure(MessageUtil.get("limbo-not-in-limbo"));
                         return 0;
                     }
-                    CompletableFuture.runAsync(() -> {
+                    runDbTask(source, () -> {
                         boolean dead = db.isPlayerDead(player.getUUID());
                         source.getServer().execute(() -> {
                             if (dead) {
@@ -464,7 +481,7 @@ public class CommandRegistration {
                         return 0;
                     }
                     String targetName = StringArgumentType.getString(context, PLAYER);
-                    CompletableFuture.runAsync(() -> executeRevive(targetName, source));
+                    runDbTask(source, () -> executeRevive(targetName, source));
                     return 1;
                 })));
 
@@ -571,7 +588,7 @@ public class CommandRegistration {
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
         int amount = IntegerArgumentType.getInteger(context, "amount");
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -605,7 +622,7 @@ public class CommandRegistration {
             return 0;
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -652,7 +669,7 @@ public class CommandRegistration {
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
         String timeStr = set ? StringArgumentType.getString(context, "time") : null;
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -714,7 +731,7 @@ public class CommandRegistration {
             source.sendFailure(MessageUtil.get("admin-confirm-expired"));
             return 0;
         }
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             long now = System.currentTimeMillis();
             switch (choice) {
                 case "overwrite" -> {
@@ -779,7 +796,7 @@ public class CommandRegistration {
             return 0;
         }
         String targetName = StringArgumentType.getString(context, PLAYER);
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));
@@ -844,7 +861,7 @@ public class CommandRegistration {
     private static int adminInfo(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         String targetName = StringArgumentType.getString(context, PLAYER);
-        CompletableFuture.runAsync(() -> {
+        runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
                 source.getServer().execute(() -> source.sendFailure(MessageUtil.get("revive-not-found", PLAYER, targetName)));

@@ -89,7 +89,7 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
         final String finalTargetName = args.length >= 1 ? args[0].trim() : "";
         final Player finalPlayer = player;
         // Username resolution can hit the Mojang API on a cache miss — never on the main thread
-        org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
             RPCommandOutput result = buildDeathList(finalPlayer, finalTargetFilter, finalTargetName);
             org.bukkit.Bukkit.getScheduler().runTask(RPStatic.CLIENT,
                     () -> cmdSender.sendRichMessage(result.toString()));

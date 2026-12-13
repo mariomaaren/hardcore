@@ -51,7 +51,7 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
 
         String targetName = args[0];
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             PlayerData data = db.getPlayerByName(targetName);
 
             if (data == null) {
