@@ -395,7 +395,7 @@ public class MainServerListener implements Listener {
         long now = System.currentTimeMillis();
         // Run async to avoid blocking the main thread with DB writes
         // Trade-off: may lose very recent quit timestamps on crash, but prevents lag
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "setLastSeen", () ->
             db.setLastSeen(uuid, now)
         );
     }
@@ -718,7 +718,7 @@ public class MainServerListener implements Listener {
             grantReviveCooldown(uuid);
             hybridWindowUsed.remove(uuid);
 
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "hrm revive detect", () -> {
                 PlayerData data = db.getPlayer(uuid);
                 if (data != null && data.isDead()) {
                     plugin.getLogger().log(Level.INFO,

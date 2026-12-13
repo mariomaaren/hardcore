@@ -28,6 +28,7 @@ class DbTasksTest {
     private JavaPlugin plugin;
     private CommandSender sender;
     private BukkitScheduler scheduler;
+    private Logger logger;
 
     @BeforeEach
     void setUp() {
@@ -40,7 +41,8 @@ class DbTasksTest {
         Server server = mock(Server.class);
         when(server.getScheduler()).thenReturn(scheduler);
         when(plugin.getServer()).thenReturn(server);
-        when(plugin.getLogger()).thenReturn(Logger.getLogger("DbTasksTest"));
+        logger = mock(Logger.class);
+        when(plugin.getLogger()).thenReturn(logger);
     }
 
     @Test
@@ -60,5 +62,24 @@ class DbTasksTest {
         });
 
         verify(sender).sendMessage(contains("Unable to process your request"));
+    }
+
+    @Test
+    void runDbLoggedExecutesBody() {
+        AtomicBoolean ran = new AtomicBoolean(false);
+
+        DbTasks.runDbLogged(plugin, "test task", () -> ran.set(true));
+
+        assertTrue(ran.get(), "body should have run");
+    }
+
+    @Test
+    void runDbLoggedSwallowsAndLogsFailures() {
+        // Must not throw even when the body fails; the failure goes to the plugin log.
+        DbTasks.runDbLogged(plugin, "failing task", () -> {
+            throw new RuntimeException("simulated database failure");
+        });
+
+        verify(logger).warning(contains("failing task"));
     }
 }

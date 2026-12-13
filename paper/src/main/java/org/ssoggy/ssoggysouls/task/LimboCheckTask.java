@@ -57,7 +57,7 @@ public class LimboCheckTask extends BukkitRunnable {
         }
 
         Set<UUID> snapshot = new java.util.HashSet<>(trackedPlayers);
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "limbo revive check", () -> {
             List<UUID> toRelease = findRevivedPlayers(snapshot);
             if (!toRelease.isEmpty()) {
                 Bukkit.getScheduler().runTask(plugin, () -> releaseAll(toRelease));

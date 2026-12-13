@@ -19,6 +19,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Better `/pstatus`** - checking yourself now says "You have X lives" (first person) on all platforms, and the dead status no longer claims "(Limbo)" when you're in spectator/hybrid mode.
 - **Hybrid mode boss bar (Paper)** - in addition to the action-bar countdown, a boss bar now counts down the revive window in real time (`main.hybrid-bossbar`, color via `main.hybrid-bossbar-color`).
 - **Lives in the tab list (Paper)** - your own lives count (or "Dead — waiting for a revive") shows in the tab-list footer (`main.tab-lives-footer`, customizable `tab-footer-*` messages).
+- **Background DB tasks never fail silently (Paper)** - revive/join checks log failures with context instead of dropping them.
 - **No more silent command failures** - a database error while running a command now tells the sender (`command-error-database`) and logs the stack trace, on Paper, Fabric, Forge and NeoForge, instead of the command quietly doing nothing.
 - **Security audit trail** - Limbo OP security blocks are recorded in `admin.log` and viewable via `/adminlog`.
 - **Ghost-mode leash fix (Paper)** - the pull-back still runs every tick, but the sound/chat warning is now throttled to once per 2s (matching the loaders) instead of spamming every move.

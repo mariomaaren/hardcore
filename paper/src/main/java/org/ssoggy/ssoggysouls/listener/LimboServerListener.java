@@ -87,7 +87,7 @@ public class LimboServerListener implements Listener {
         }
 
         pendingJoinChecks.add(player.getUniqueId());
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "limbo join check", () -> {
             boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
 
             Bukkit.getScheduler().runTask(plugin, () -> {
@@ -228,7 +228,7 @@ public class LimboServerListener implements Listener {
         Location to = event.getTo() != null ? event.getTo().clone() : null;
         UUID uuid = player.getUniqueId();
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "limbo move check", () -> {
             boolean dead = plugin.getDatabaseManager().isPlayerDead(uuid);
 
             Bukkit.getScheduler().runTask(plugin, () -> {

@@ -71,7 +71,7 @@ public class RevivalStructureListener implements Listener {
         }
 
         // db checkkkkk
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "ritual revive check", () -> {
             boolean isDead = db.isPlayerDead(ownerUuid);
 
             if (!isDead) {

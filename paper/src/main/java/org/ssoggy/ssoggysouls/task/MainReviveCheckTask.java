@@ -52,7 +52,7 @@ public class MainReviveCheckTask extends BukkitRunnable {
         }
 
         Set<UUID> snapshot = new java.util.HashSet<>(trackedSpectators);
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "main revive check", () -> {
             java.util.Map<UUID, Boolean> deathStatuses = plugin.getDatabaseManager().arePlayersDead(snapshot);
             List<UUID> revived = new ArrayList<>();
 
