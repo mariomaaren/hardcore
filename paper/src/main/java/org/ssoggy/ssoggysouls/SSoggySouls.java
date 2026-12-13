@@ -441,6 +441,21 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         gracePeriodMillis = loadGracePeriod(cfg);
         livesOnRevive = cfg.getInt("lives.on-revive", 1);
         maxLives = cfg.getInt("lives.max-lives", 5);
+        if (defaultLives < 0) {
+            getLogger().warning("lives.default is negative (" + defaultLives + "); treating as 0.");
+            defaultLives = 0;
+        }
+        if (livesOnRevive < 0) {
+            getLogger().warning("lives.on-revive is negative (" + livesOnRevive + "); treating as 0.");
+            livesOnRevive = 0;
+        }
+        if (maxLives < 1) {
+            getLogger().warning("lives.max-lives is " + maxLives + " (must be at least 1); using 1.");
+            maxLives = 1;
+        }
+        if (defaultLives > maxLives) {
+            getLogger().warning("lives.default (" + defaultLives + ") exceeds lives.max-lives (" + maxLives + "); new players will start capped.");
+        }
 
         sendToLimboDelayTicks = cfg.getInt("main.send-to-limbo-delay-ticks", 60);
         spectatorOnDeath = cfg.getBoolean("main.spectator-on-death", true);

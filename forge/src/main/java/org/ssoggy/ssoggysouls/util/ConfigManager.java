@@ -28,6 +28,7 @@ public class ConfigManager {
                     config = new ModConfig();
                 } else {
                     config.mergeDefaultMessages();
+                    config.validateLives();
                 }
             } catch (IOException | com.google.gson.JsonParseException e) {
                 // Fall back to defaults in memory but leave the user's (possibly broken) file
@@ -37,6 +38,7 @@ public class ConfigManager {
             }
         } else {
             config = new ModConfig();
+            config.validateLives();
             save();
             org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.info("""
 
@@ -147,6 +149,25 @@ public class ConfigManager {
         private java.util.Map<String, String> messages = new java.util.HashMap<>();
 
         /** Adds default messages missing from an older config file, keeping configured ones. */
+                /** Logs warnings and clamps nonsensical lives settings. */
+        void validateLives() {
+            if (defaultLives < 0) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("defaultLives is negative (" + defaultLives + "); treating as 0.");
+                defaultLives = 0;
+            }
+            if (onReviveLives < 0) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("onReviveLives is negative (" + onReviveLives + "); treating as 0.");
+                onReviveLives = 0;
+            }
+            if (maxLives < 1) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("maxLives is " + maxLives + " (must be at least 1); using 1.");
+                maxLives = 1;
+            }
+            if (defaultLives > maxLives) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("defaultLives (" + defaultLives + ") exceeds maxLives (" + maxLives + "); new players will start capped.");
+            }
+        }
+
         void mergeDefaultMessages() {
             if (messages == null) {
                 messages = new java.util.HashMap<>();
