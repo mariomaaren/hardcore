@@ -408,4 +408,16 @@ public class MainServerListener {
         return true;
     }
 
+    /** Remaining post-revive protection in seconds (0 when none is active). */
+    public static long getReviveCooldownRemainingSeconds(UUID uuid) {
+        Long until = REVIVE_COOLDOWNS.get(uuid);
+        if (until == null) return 0L;
+        long remainingMs = until - System.currentTimeMillis();
+        if (remainingMs <= 0) {
+            REVIVE_COOLDOWNS.remove(uuid);
+            return 0L;
+        }
+        return (remainingMs + 999L) / 1000L;
+    }
+
 }

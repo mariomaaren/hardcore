@@ -744,6 +744,7 @@ messages:
   # --- Status Messages ---
   # /pstatus with no argument (your own status) — matches the loader wording
   status-self: "&aYou &7have &e%lives% &7lives remaining &8(%deaths% deaths)."
+  status-self-cooldown: "&bRevive protection: &e%time% &bremaining."
   status-self-dead: "&cYou are currently dead &8(died %time%, %deaths% deaths total)&7. Ask an admin to &e/revive &7you."
   status-self-grace: "&7You have &e%lives% &7lives &8(%deaths% deaths)&7. &bGrace period: &e%time_remaining% &bremaining."
 

@@ -80,7 +80,18 @@ public class StatusCommand implements CommandExecutor, TabCompleter {
                 }
             }
             // sendMessage must run on the main thread
-            Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                sender.sendMessage(message);
+                // Self status also shows any active post-revive protection
+                if (self && data != null && !data.isDead() && !data.isInGracePeriod(plugin.getGracePeriodMillis())) {
+                    long cooldownLeft = plugin.getMainServerListener() != null
+                            ? plugin.getMainServerListener().getReviveCooldownRemainingSeconds(data.getUuid()) : 0L;
+                    if (cooldownLeft > 0) {
+                        sender.sendMessage(MessageUtil.get("status-self-cooldown",
+                                "time", org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(cooldownLeft * 1000L)));
+                    }
+                }
+            });
         });
 
         return true;

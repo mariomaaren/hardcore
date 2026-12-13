@@ -133,6 +133,56 @@ class StatusCommandTest {
     }
 
     @Test
+    void testPlayerSelfCheckShowsReviveCooldown() {
+        Player player = mock(Player.class);
+        when(player.getName()).thenReturn("SelfPlayer");
+        java.util.UUID uuid = java.util.UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(uuid);
+
+        PlayerData data = mock(PlayerData.class);
+        when(data.getUuid()).thenReturn(uuid);
+        when(data.getUsername()).thenReturn("SelfPlayer");
+        when(data.isDead()).thenReturn(false);
+        when(data.isInGracePeriod(60000L)).thenReturn(false);
+        when(data.getLives()).thenReturn(3);
+        when(data.getDeaths()).thenReturn(2);
+        when(db.getPlayerByName("SelfPlayer")).thenReturn(data);
+
+        org.ssoggy.ssoggysouls.listener.MainServerListener listener =
+                mock(org.ssoggy.ssoggysouls.listener.MainServerListener.class);
+        when(listener.getReviveCooldownRemainingSeconds(uuid)).thenReturn(25L);
+        when(plugin.getMainServerListener()).thenReturn(listener);
+        when(plugin.getGracePeriodMillis()).thenReturn(60000L);
+
+        boolean result = cmd.onCommand(player, command, "pstatus", new String[0]);
+        assertTrue(result);
+        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3, "deaths", 2));
+        verify(player).sendMessage(MessageUtil.get("status-self-cooldown",
+                "time", org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(25000L)));
+    }
+
+    @Test
+    void testPlayerSelfCheckNoCooldownWhenListenerAbsent() {
+        Player player = mock(Player.class);
+        when(player.getName()).thenReturn("SelfPlayer");
+
+        PlayerData data = mock(PlayerData.class);
+        when(data.getUsername()).thenReturn("SelfPlayer");
+        when(data.isDead()).thenReturn(false);
+        when(data.isInGracePeriod(60000L)).thenReturn(false);
+        when(data.getLives()).thenReturn(3);
+        when(data.getDeaths()).thenReturn(2);
+        when(db.getPlayerByName("SelfPlayer")).thenReturn(data);
+        when(plugin.getMainServerListener()).thenReturn(null);
+        when(plugin.getGracePeriodMillis()).thenReturn(60000L);
+
+        boolean result = cmd.onCommand(player, command, "pstatus", new String[0]);
+        assertTrue(result);
+        verify(player).sendMessage(MessageUtil.get("status-self", "lives", 3, "deaths", 2));
+        verify(player, org.mockito.Mockito.never()).sendMessage(MessageUtil.get("status-self-cooldown", "time", org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(25000L)));
+    }
+
+    @Test
     void testTargetNotFound() {
         CommandSender sender = mock(CommandSender.class);
         when(db.getPlayerByName("NonExistent")).thenReturn(null);

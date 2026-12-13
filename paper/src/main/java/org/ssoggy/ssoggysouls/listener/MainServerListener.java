@@ -740,6 +740,21 @@ public class MainServerListener implements Listener {
     }
 
     /**
+     * Remaining post-revive protection for the player, in seconds (0 when none is active).
+     * Expired entries are cleaned up as a side effect.
+     */
+    public long getReviveCooldownRemainingSeconds(UUID uuid) {
+        Long until = reviveCooldowns.get(uuid);
+        if (until == null) return 0L;
+        long remainingMs = until - System.currentTimeMillis();
+        if (remainingMs <= 0) {
+            reviveCooldowns.remove(uuid);
+            return 0L;
+        }
+        return (remainingMs + 999L) / 1000L;
+    }
+
+    /**
      * Whether the player's latest death has been resolved as final and they are about to
      * respawn (read by other respawn listeners that run before this one's HIGHEST handler).
      * False while the outcome is still pending.

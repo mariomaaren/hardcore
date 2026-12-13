@@ -337,6 +337,7 @@ public class ConfigManager {
             messages.put("first-join-welcome", "§6Welcome, §e%player%§6! §7You start with §c%lives% lives§7. Type §e/pstatus §7to check your status.");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
             messages.put("status-self", "§7You have §e%lives% §7lives remaining §8(%deaths% deaths).");
+            messages.put("status-self-cooldown", "§bRevive protection: §e%time%§b remaining.");
             messages.put("status-not-found", "§cPlayer §e%player% §cnot found.");
             messages.put("status-other-dead", "§e%player% §cis dead §8(died %time%, %deaths% deaths total)§7. §8(/revive %player%)");
             messages.put("status-self-dead", "§cYou are currently dead §8(%deaths% deaths total)&7. Ask an admin to §e/revive §7you.");

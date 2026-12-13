@@ -105,6 +105,11 @@ public class CommandRegistration {
                                         "time_remaining", data.getGraceTimeRemaining(graceMillis), "deaths", data.getDeaths()), false);
                             } else {
                                 source.sendSuccess(() -> MessageUtil.get("status-self", LIVES, data.getLives(), "deaths", data.getDeaths()), false);
+                                long cooldownLeft = org.ssoggy.ssoggysouls.listener.ServerLifecycleListener.getReviveCooldownRemainingSeconds(data.getUuid());
+                                if (cooldownLeft > 0) {
+                                    source.sendSuccess(() -> MessageUtil.get("status-self-cooldown",
+                                            "time", org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(cooldownLeft * 1000L)), false);
+                                }
                             }
                         } else {
                             source.sendFailure(MessageUtil.get("status-not-found", PLAYER, player.getScoreboardName()));
