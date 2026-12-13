@@ -796,7 +796,15 @@ ______________________________________________________________________
 
 ## Command Help In-Game
 
-For quick help in-game, many servers support:
+SSoggySouls has its own built-in help panel (clickable, with per-command descriptions):
+
+```bash
+/psadmin help
+# or just /psadmin with no arguments (alias: /psa help)
+
+```
+
+For quick help from your server's help plugin, many servers also support:
 
 ```bash
 /help ssoggysouls
