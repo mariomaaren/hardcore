@@ -5,6 +5,8 @@ api-version: '26.1'
 author: SSoggyTacoMan
 description: Hardcore lives system with cross-server Limbo exile and revival mechanics
 website: https://modrinth.com/project/Pb03qu6T
+# Load after permission plugins so ssoggysouls.* nodes are registered before any check
+softdepend: [LuckPerms, PermissionsEx, UltraPermissions]
 
 # Proxy note:
 # - Install SSoggySouls only on backend Spigot/Paper/Purpur servers (Main and Limbo).
