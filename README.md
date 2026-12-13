@@ -11,7 +11,7 @@ A hardcore lives system mod/plugin for Minecraft 26.X (Supports Spigot, Paper, P
 
 > **Note:** Fabric, Forge, and NeoForge versions are currently in an early testing phase. Expect frequent updates and please report any bugs you find!
 >
-> **[Complete Documentation Wiki →](https://SSoggyTacoMan.github.io/SSoggySouls-for-Hardcore/)** - Installation guides, configuration reference, commands, troubleshooting, and more!
+> **[Complete Documentation Wiki →](https://ssoggysouls.ssoggy.me/)** - Installation guides, configuration reference, commands, troubleshooting, and more!
 
 ## Features
 
