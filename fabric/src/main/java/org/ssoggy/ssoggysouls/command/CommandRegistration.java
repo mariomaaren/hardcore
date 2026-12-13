@@ -684,7 +684,23 @@ public class CommandRegistration {
         );
     }
 
-    private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> dispatcher, SSoggySoulsMod plugin, DatabaseManager db) {
+        /**
+     * Tab suggestions for /revive: dead players (spectators) first, then everyone else,
+     * both groups sorted case-insensitively — mirrors Paper's ReviveCommand.
+     */
+    private static java.util.List<String> suggestDeadFirst(CommandSourceStack source) {
+        java.util.List<String> dead = new java.util.ArrayList<>();
+        java.util.List<String> alive = new java.util.ArrayList<>();
+        for (ServerPlayer p : source.getServer().getPlayerList().getPlayers()) {
+            (p.isSpectator() ? dead : alive).add(p.getScoreboardName());
+        }
+        dead.sort(String.CASE_INSENSITIVE_ORDER);
+        alive.sort(String.CASE_INSENSITIVE_ORDER);
+        dead.addAll(alive);
+        return dead;
+    }
+
+private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> dispatcher, SSoggySoulsMod plugin, DatabaseManager db) {
         dispatcher.register(Commands.literal("revive")
             .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
             .executes(context -> {
@@ -696,7 +712,7 @@ public class CommandRegistration {
             })
             .then(Commands.argument(PLAYER, StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
+                        suggestDeadFirst(context.getSource()), builder))
                 .executes(context -> {
                     String targetName = StringArgumentType.getString(context, PLAYER);
                     CommandSourceStack source = context.getSource();
