@@ -481,6 +481,7 @@ Configure the Limbo server (only applies on Limbo server).
 limbo:
   check-interval-seconds: 3       # How often to check for revivals
   allowed-commands: []             # Extra commands dead players may run in Limbo
+  reminder-interval-seconds: 15   # Action-bar revive reminder for dead players (0 = off)
 
 # --- BUKKIT ONLY ---
   spawn:
@@ -493,6 +494,7 @@ limbo:
 
 # --- FABRIC ONLY (ssoggysouls.json) ---
 #  "limboAllowedCommands": [],
+#  "limboReminderIntervalSeconds": 15,
 #  "limboSpawnWorld": "minecraft:overworld",
 #  "limboSpawnX": 0.5,
 #  "limboSpawnY": 100.0,
@@ -527,6 +529,18 @@ allowed-commands: []    # e.g. ["/spawn", "/home", "/deathlist"]
 ```
 
 Dead players on Limbo can only run a built-in list of commands (`/msg`, `/tell`, `/r`, `/reply`, `/help`, `/list`, `/pstatus`, `/psadmin`, `/psa`, `/revive`, `/psetlives`). Add your own here — entries may be written with or without the leading slash. Useful for letting dead players teleport home (`/home`), see public deaths (`/deathlist`), or similar. Changes apply on `/psadmin reload` or restart.
+
+### Revive Reminder Interval
+
+```yaml
+reminder-interval-seconds: 15   # 0 disables the reminder
+```
+
+```json
+"limboReminderIntervalSeconds": 15   // 0 disables (loaders)
+```
+
+How often dead players in Limbo see the action-bar "waiting for a revive" reminder. Set to `0` to turn the reminder off entirely.
 
 ### Spawn Location
 

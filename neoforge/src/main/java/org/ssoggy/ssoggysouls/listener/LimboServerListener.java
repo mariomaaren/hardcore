@@ -42,8 +42,7 @@ public class LimboServerListener {
     private static final Set<UUID> DEAD_PLAYERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final int DEAD_CACHE_REFRESH_TICKS = 100;
     private static final int VOID_CHECK_TICKS = 20;
-    // Action-bar reminder for dead players, every 15s
-    private static final int REMINDER_TICKS = 300;
+    // Action-bar reminder for dead players (interval from limboReminderIntervalSeconds)
 
     private static boolean isCachedDead(UUID uuid) {
         return DEAD_PLAYERS.contains(uuid);
@@ -84,7 +83,8 @@ public class LimboServerListener {
         if (tick % VOID_CHECK_TICKS == 0) {
             rescueFromVoid(server);
         }
-        if (tick % REMINDER_TICKS == 0) {
+        int reminderTicks = ConfigManager.getConfig().getLimboReminderIntervalSeconds() * 20;
+        if (reminderTicks > 0 && tick % reminderTicks == 0) {
             sendReminders(server);
         }
         if (db != null && tick % DEAD_CACHE_REFRESH_TICKS == 0) {

@@ -780,6 +780,7 @@ SSoggySouls includes automatic update checking via the GitHub releases API (down
 - **Release readiness** - Modrinth changelog is auto-generated from `git log` since the last tag; Forge/NeoForge jars embed the mod icon; plugin.yml and loader mod metadata carry Modrinth/GitHub links; the docs site (commands, configuration, FAQ, troubleshooting) is updated to match.
 - **Grace-period confirmation on loaders** - `/psadmin grace set` on a player with an active grace period now asks first (clickable `[Overwrite] [Stack] [Cancel]` buttons + `/psadmin confirm <overwrite|stack|cancel>`, 2-minute expiry) instead of silently overwriting, matching Paper; `grace remove` says when no grace is active; bare `/psadmin grace` and `grace set <player>` now show clickable usage lines.
 - **Configurable item names** - Extra Life / Revive Skull / player-head item names are now message keys (`extralife-name`, `skull-item-name`, `head-item-name`) on all four platforms.
+- **Configurable Limbo reminder interval** - `limbo.reminder-interval-seconds` (loaders: `"limboReminderIntervalSeconds"`) sets how often dead players see the action-bar revive reminder; `0` disables it, on all four platforms.
 - **Configurable Limbo command whitelist** - `limbo.allowed-commands` (loaders: `"limboAllowedCommands"`) lets dead players run extra commands in Limbo (e.g. `/home`, `/deathlist`) on top of the built-in list, on all four platforms; applies on `/psadmin reload`.
 - **`/psadmin help` on Paper** - the full help panel is now also reachable via `/psadmin help`, matching the loaders.
 

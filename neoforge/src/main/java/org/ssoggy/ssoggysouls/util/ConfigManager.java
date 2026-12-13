@@ -102,6 +102,7 @@ public class ConfigManager {
         private boolean limboOpSecurityCheck = true;
         private java.util.List<String> limboTrustedAdmins = new java.util.ArrayList<>();
         private java.util.List<String> limboAllowedCommands = new java.util.ArrayList<>(); // limbo.allowed-commands
+        private int limboReminderIntervalSeconds = 15; // limbo.reminder-interval-seconds
 
         // --- Database Connection ---
         private String databaseType = "sqlite"; // "sqlite" or "mysql"
@@ -392,6 +393,7 @@ public class ConfigManager {
         public boolean isLimboOpSecurityCheck() { return limboOpSecurityCheck; }
         public java.util.List<String> getLimboTrustedAdmins() { return limboTrustedAdmins; }
         public java.util.List<String> getLimboAllowedCommands() { return limboAllowedCommands; }
+        public int getLimboReminderIntervalSeconds() { return limboReminderIntervalSeconds; }
         public String getDatabaseType() { return databaseType; }
         public String getDatabaseHost() { return databaseHost; }
         public int getDatabasePort() { return databasePort; }
@@ -488,6 +490,7 @@ public class ConfigManager {
         public void setLimboOpSecurityCheck(boolean check) { limboOpSecurityCheck = check; }
         public void setLimboTrustedAdmins(java.util.Collection<String> admins) { limboTrustedAdmins = normalizeStringList(admins); }
         public void setLimboAllowedCommands(java.util.Collection<String> commands) { limboAllowedCommands = normalizeStringList(commands); }
+        public void setLimboReminderIntervalSeconds(int seconds) { limboReminderIntervalSeconds = Math.max(0, seconds); }
         public void setDatabaseType(String type) { databaseType = type; }
         public void setDatabaseHost(String host) { databaseHost = host; }
         public void setDatabasePort(int port) { databasePort = port; }

@@ -278,6 +278,12 @@ limbo:
   # [CONFIG] DUAL SERVER: Configure on Limbo server (ignored on Main)
   allowed-commands: []
 
+  # How often (in seconds) dead players see the action-bar "waiting for a revive"
+  # reminder. Set to 0 to disable the reminder.
+  # [CONFIG] SINGLE SERVER: Skip this setting (ignored)
+  # [CONFIG] DUAL SERVER: Configure on Limbo server (ignored on Main)
+  reminder-interval-seconds: 15
+
   # Spawn location for dead players in Limbo
   # [CONFIG] SINGLE SERVER: Skip this setting (ignored)
   # [CONFIG] DUAL SERVER: Configure on Limbo server (ignored on Main)

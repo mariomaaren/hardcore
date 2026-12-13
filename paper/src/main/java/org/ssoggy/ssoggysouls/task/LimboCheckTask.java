@@ -23,7 +23,6 @@ public class LimboCheckTask extends BukkitRunnable {
 
     // Last action-bar reminder per dead player, so the Limbo wait doesn't feel like a soft-lock
     private final java.util.Map<UUID, Long> lastReminder = new ConcurrentHashMap<>();
-    private static final long REMINDER_INTERVAL_MS = 15_000L;
 
     public LimboCheckTask(SSoggySouls plugin) {
         this.plugin = plugin;
@@ -68,12 +67,17 @@ public class LimboCheckTask extends BukkitRunnable {
 
     /** Periodically shows dead players an action-bar reminder that they're waiting for a revive. */
     private void sendReminders() {
+        // Read live so /psadmin reload picks up limbo.reminder-interval-seconds; 0 disables
+        int intervalSeconds = plugin.getConfig() != null
+                ? plugin.getConfig().getInt("limbo.reminder-interval-seconds", 15) : 15;
+        if (intervalSeconds <= 0) return;
+        long intervalMs = intervalSeconds * 1000L;
         long now = System.currentTimeMillis();
         for (UUID uuid : trackedPlayers) {
             Player p = Bukkit.getPlayer(uuid);
             if (p == null || !p.isOnline()) continue;
             Long last = lastReminder.get(uuid);
-            if (last != null && now - last < REMINDER_INTERVAL_MS) continue;
+            if (last != null && now - last < intervalMs) continue;
             lastReminder.put(uuid, now);
             p.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
                     .legacyAmpersand().deserialize(MessageUtil.getRaw("limbo-reminder")));
