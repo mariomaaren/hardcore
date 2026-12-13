@@ -39,7 +39,7 @@ public class ReviveSkullManager {
                 return InteractionResult.PASS;
             }
 
-            CompletableFuture.runAsync(() -> {
+            org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("revive skull menu open", () -> {
                 PlayerData data = db.getPlayer(serverPlayer.getUUID());
                 if (!canUseReviveFeatures(serverPlayer, data)) {
                     refreshPlayerDataAsync(serverPlayer, db);
@@ -119,7 +119,7 @@ public class ReviveSkullManager {
                 // Close immediately (we're on the server thread) so repeated clicks can't queue extra heads
                 spe.closeContainer();
 
-                CompletableFuture.runAsync(() -> {
+                org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("revive skull use", () -> {
                     PlayerData data = db.getPlayer(ownerUuid);
                     spe.level().getServer().execute(() -> {
                         if (data == null || !data.isDead()) {

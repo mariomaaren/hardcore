@@ -206,7 +206,7 @@ public class ServerLifecycleListener {
         // Quitting at the death screen must not leave a stale pending marker behind
         DEATH_PENDING.remove(uuid);
         long now = System.currentTimeMillis();
-        CompletableFuture.runAsync(() -> db.setLastSeen(uuid, now), DB_EXECUTOR);
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("setLastSeen", () -> db.setLastSeen(uuid, now));
     }
 
     @SubscribeEvent
@@ -359,14 +359,14 @@ public class ServerLifecycleListener {
         if (DEATH_PENDING.contains(uuid)) return;
 
         MinecraftServer server = player.level().getServer();
-        CompletableFuture.runAsync(() -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("respawn dead check", () -> {
             if (db.isPlayerDead(uuid)) {
                 server.execute(() -> {
                     ServerPlayer current = server.getPlayerList().getPlayer(uuid);
                     if (current != null) handleRespawnSync(current);
                 });
             }
-        }, DB_EXECUTOR);
+        });
     }
 
     private static void handleRespawnSync(ServerPlayer player) {

@@ -45,7 +45,7 @@ public class ReviveSkullManager {
             return false;
         }
 
-        CompletableFuture.runAsync(() -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("revive skull menu open", () -> {
             List<PlayerData> deadPlayers = db.getDeadPlayers();
 
             serverPlayer.level().getServer().execute(() -> {
@@ -122,7 +122,7 @@ public class ReviveSkullManager {
                 spe.closeContainer();
 
                 // The menu may be stale: only hand out heads of players who are still dead
-                CompletableFuture.runAsync(() -> {
+                org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("revive skull use", () -> {
                     PlayerData data = db == null ? null : db.getPlayer(ownerUuid);
                     spe.level().getServer().execute(() -> {
                         if (data == null || !data.isDead()) {
