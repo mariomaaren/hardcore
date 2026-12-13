@@ -922,6 +922,7 @@ messages:
   admin-info-offline: "&cOffline"
   admin-info-gamemode: "&a%mode%"
   admin-info-grace: "&7Grace: %status%"
+  admin-info-cooldown: "&7Revive protection: &e%time% &7remaining."
   admin-grace-remaining: "&a%time% remaining"
   admin-grace-disabled: "&7Disabled"
   admin-grace-expired: "&7Expired"

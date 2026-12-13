@@ -904,6 +904,13 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
                 source.sendSystemMessage(MessageUtil.get("admin-info-online", "status",
                         target != null ? MessageUtil.getRaw("admin-info-gamemode", "mode", target.gameMode.getGameModeForPlayer()) : MessageUtil.getRaw("admin-info-offline")));
                 source.sendSystemMessage(MessageUtil.get("admin-info-grace", "status", graceStatus(data)));
+                if (!data.isDead()) {
+                    long cooldownLeft = org.ssoggy.ssoggysouls.listener.ServerLifecycleListener.getReviveCooldownRemainingSeconds(data.getUuid());
+                    if (cooldownLeft > 0) {
+                        source.sendSystemMessage(MessageUtil.get("admin-info-cooldown",
+                                "time", org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(cooldownLeft * 1000L)));
+                    }
+                }
                 source.sendSystemMessage(MessageUtil.get("admin-info-first-join", "time", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getFirstJoin()))));
                 source.sendSystemMessage(MessageUtil.get("admin-info-last-death", "time", data.getLastDeath() == 0 ? MessageUtil.getRaw("admin-info-never") : "§c" + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date(data.getLastDeath()))));
             });

@@ -246,6 +246,7 @@ public class ConfigManager {
             messages.put("admin-info-offline", "§cOffline");
             messages.put("admin-info-gamemode", "§a%mode%");
             messages.put("admin-info-grace", "§7Grace: %status%");
+            messages.put("admin-info-cooldown", "§7Revive protection: §e%time%§7 remaining.");
             messages.put("admin-grace-remaining", "§a%time% remaining");
             messages.put("admin-grace-disabled", "§7Disabled");
             messages.put("admin-grace-expired", "§7Expired");

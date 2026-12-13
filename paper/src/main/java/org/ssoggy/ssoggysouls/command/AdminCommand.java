@@ -562,6 +562,13 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         send(sender, MessageUtil.get("admin-info-online", "status", onlineStr));
         send(sender, MessageUtil.get("admin-info-grace", "status", buildGraceStatus(data)));
+        if (!data.isDead() && plugin.getMainServerListener() != null) {
+            long cooldownLeft = plugin.getMainServerListener().getReviveCooldownRemainingSeconds(data.getUuid());
+            if (cooldownLeft > 0) {
+                send(sender, MessageUtil.get("admin-info-cooldown", "time",
+                        org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(cooldownLeft * 1000L)));
+            }
+        }
         send(sender, MessageUtil.get("admin-info-first-join", "time", formatTimestamp(data.getFirstJoin())));
         send(sender, MessageUtil.get("admin-info-last-death", "time",
                 data.getLastDeath() == 0

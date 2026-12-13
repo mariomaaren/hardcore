@@ -187,6 +187,36 @@ class AdminCommandCoreTest {
     }
 
     @Test
+    void infoShowsReviveCooldownWhenActive() {
+        UUID uuid = UUID.randomUUID();
+        PlayerData pd = data(uuid, "Bob", 3, false);
+        when(db.getPlayerByName("Bob")).thenReturn(pd);
+
+        org.ssoggy.ssoggysouls.listener.MainServerListener listener =
+                mock(org.ssoggy.ssoggysouls.listener.MainServerListener.class);
+        when(listener.getReviveCooldownRemainingSeconds(uuid)).thenReturn(20L);
+        when(plugin.getMainServerListener()).thenReturn(listener);
+
+        cmd.onCommand(sender, command, "psadmin", new String[]{"info", "Bob"});
+
+        verify(sender).sendMessage(MessageUtil.get("admin-info-cooldown",
+                "time", org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(20000L)));
+    }
+
+    @Test
+    void infoHidesReviveCooldownWhenNoneActive() {
+        UUID uuid = UUID.randomUUID();
+        PlayerData pd = data(uuid, "Bob", 3, false);
+        when(db.getPlayerByName("Bob")).thenReturn(pd);
+        when(plugin.getMainServerListener()).thenReturn(null);
+
+        cmd.onCommand(sender, command, "psadmin", new String[]{"info", "Bob"});
+
+        verify(sender, never()).sendMessage(org.mockito.ArgumentMatchers.argThat(
+                (String s) -> s != null && s.contains("Revive protection")));
+    }
+
+    @Test
     void killOnAlreadyDeadPlayerReportsIt() {
         UUID uuid = UUID.randomUUID();
         PlayerData pd = data(uuid, "Bob", 0, true);
