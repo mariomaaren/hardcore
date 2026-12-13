@@ -60,9 +60,32 @@ public class ModMenuIntegration implements ModMenuApi {
             y = addToggle("Check For Updates", cfg::isCheckForUpdates, cfg::setCheckForUpdates,
                     "Checks for new SSoggySouls releases on startup and every 6 hours.", y);
 
+            // Limbo reminder interval cycles 0 (off) -> 5 -> 15 -> 30 -> 60 -> 0
+            this.addRenderableWidget(Button.builder(
+                Component.literal("Limbo Reminder: " + reminderLabel(cfg.getLimboReminderIntervalSeconds())),
+                button -> {
+                    int[] steps = {0, 5, 15, 30, 60};
+                    int cur = cfg.getLimboReminderIntervalSeconds();
+                    int next = 0;
+                    for (int i = 0; i < steps.length; i++) {
+                        if (steps[i] == cur) { next = steps[(i + 1) % steps.length]; break; }
+                    }
+                    cfg.setLimboReminderIntervalSeconds(next);
+                    button.setMessage(Component.literal("Limbo Reminder: " + reminderLabel(next)));
+                    ConfigManager.save();
+                }
+            ).bounds(this.width / 2 - 100, y, 200, 20)
+            .tooltip(Tooltip.create(Component.literal("How often dead players in Limbo see the 'waiting for a revive' action-bar reminder, in seconds. OFF disables it.")))
+            .build());
+            y += 22;
+
             // Back button
             this.addRenderableWidget(Button.builder(Component.translatable("gui.back"), ignored -> this.minecraft.setScreenAndShow(this.parent))
                 .bounds(this.width / 2 - 100, this.height - 30, 200, 20).build());
+        }
+
+        private static String reminderLabel(int seconds) {
+            return seconds <= 0 ? "OFF" : seconds + "s";
         }
 
         private int addToggle(String label, Supplier<Boolean> getter, Consumer<Boolean> setter,
