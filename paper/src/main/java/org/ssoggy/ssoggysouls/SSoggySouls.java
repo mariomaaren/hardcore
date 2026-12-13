@@ -428,6 +428,14 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         debugMode = cfg.getBoolean("debug", false);
         mainServerName = cfg.getString("main-server-name", "main");
         limboServerName = cfg.getString("limbo-server-name", MODE_LIMBO);
+        if (!isSingleServerMode()) {
+            if (mainServerName == null || mainServerName.isBlank()) {
+                getLogger().warning("main-server-name is blank - proxy transfers to the Main server will fail. Set it to the server name from your proxy config (velocity.toml).");
+            }
+            if (limboServerName == null || limboServerName.isBlank()) {
+                getLogger().warning("limbo-server-name is blank - proxy transfers to the Limbo server will fail. Set it to the server name from your proxy config (velocity.toml).");
+            }
+        }
 
         defaultLives = cfg.getInt("lives.default", 2);
         gracePeriodMillis = loadGracePeriod(cfg);

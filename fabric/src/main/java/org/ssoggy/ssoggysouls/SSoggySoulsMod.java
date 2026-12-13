@@ -81,6 +81,21 @@ public class SSoggySoulsMod implements ModInitializer, PluginContext {
             ConfigManager.getConfig().setSendToLimboOnDeath(false);
         }
 
+        // Warn early when proxy server names are blank (transfers would silently fail)
+
+        if (!ConfigManager.getConfig().isSingleServerDatabase()) {
+
+            String mainName = ConfigManager.getConfig().getMainServerName();
+
+            String limboName = ConfigManager.getConfig().getLimboServerName();
+
+            if (mainName == null || mainName.isBlank()) LOGGER.warn("mainServerName is blank - proxy transfers to the Main server will fail. Set it to the server name from your proxy config.");
+
+            if (limboName == null || limboName.isBlank()) LOGGER.warn("limboServerName is blank - proxy transfers to the Limbo server will fail. Set it to the server name from your proxy config.");
+
+        }
+
+
         if (ConfigManager.getConfig().isLimboServer()) {
             LOGGER.info("Starting in LIMBO server mode...");
             LimboServerListener.register(databaseManager);

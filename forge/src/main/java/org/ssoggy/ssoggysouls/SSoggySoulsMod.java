@@ -71,6 +71,21 @@ public class SSoggySoulsMod implements PluginContext {
         // Set Database instances
         CommandRegistration.setDatabase(databaseManager);
 
+        // Warn early when proxy server names are blank (transfers would silently fail)
+
+        if (!ConfigManager.getConfig().isSingleServerDatabase()) {
+
+            String mainName = ConfigManager.getConfig().getMainServerName();
+
+            String limboName = ConfigManager.getConfig().getLimboServerName();
+
+            if (mainName == null || mainName.isBlank()) LOGGER.warn("mainServerName is blank - proxy transfers to the Main server will fail. Set it to the server name from your proxy config.");
+
+            if (limboName == null || limboName.isBlank()) LOGGER.warn("limboServerName is blank - proxy transfers to the Limbo server will fail. Set it to the server name from your proxy config.");
+
+        }
+
+
         if (ConfigManager.getConfig().isLimboServer()) {
             MinecraftForge.EVENT_BUS.register(LimboServerListener.class);
             LimboServerListener.setDatabase(databaseManager);
