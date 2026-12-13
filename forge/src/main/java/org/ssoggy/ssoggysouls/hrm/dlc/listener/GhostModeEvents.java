@@ -121,7 +121,9 @@ public class GhostModeEvents {
 
         tickCounter++;
         int reminderSeconds = ConfigManager.getConfig().getLimboReminderIntervalSeconds();
-        boolean remind = reminderSeconds > 0 && tickCounter % (reminderSeconds * 20L) == 0;
+        // On a Limbo server the Limbo tick already sends this reminder; don't double up
+        boolean remind = reminderSeconds > 0 && !ConfigManager.getConfig().isLimboServer()
+                && tickCounter % (reminderSeconds * 20L) == 0;
 
         for (UUID uuid : GHOST_CACHE) {
             ServerPlayer player = event.server().getPlayerList().getPlayer(uuid);
