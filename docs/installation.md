@@ -195,11 +195,11 @@ The `pool-size` setting controls how many database connections are maintained:
 
 Get the latest version:
 
-- [GitHub Releases](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/releases)
+- [GitHub Releases](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/releases)
 
 - [Modrinth](https://modrinth.com/project/Pb03qu6T)
 
-Download `SSoggySouls-4.6.24.jar` (or latest version).
+Download `SSoggySouls-4.6.25.jar` (or latest version).
 
 ### Installation Steps
 
@@ -210,14 +210,14 @@ Download `SSoggySouls-4.6.24.jar` (or latest version).
 **For Single Server Setups:**
 
 ```text
-Server: /plugins/SSoggySouls-4.6.24.jar
+Server: /plugins/SSoggySouls-4.6.25.jar
 ```
 
 **For 2-Server Setups (Main + Limbo):**
 
 ```text
-Main Server: /plugins/SSoggySouls-4.6.24.jar
-Limbo Server: /plugins/SSoggySouls-4.6.24.jar
+Main Server: /plugins/SSoggySouls-4.6.25.jar
+Limbo Server: /plugins/SSoggySouls-4.6.25.jar
 ```
 
 1. **Start your server(s)** to generate config files
@@ -294,7 +294,7 @@ try = [
 
 ### For BungeeCord/Waterfall
 
-> **Note:** BungeeCord/Waterfall support is untested. Please [report](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/issues) if you test it!
+> **Note:** BungeeCord/Waterfall support is untested. Please [report](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/issues) if you test it!
 
 **In BungeeCord `config.yml`:**
 
@@ -561,7 +561,7 @@ Check console logs for:
 
 ### Mistake 6: Different Plugin Versions
 
-**Wrong:** Main server has v3.2.6, Limbo has v4.6.24
+**Wrong:** Main server has v3.2.6, Limbo has v4.6.25
 
 **Right:** Both servers must use the exact same version
 
@@ -597,7 +597,7 @@ Now that SSoggySouls is installed:
 
 - [FAQ](faq)
 
-- [Report Issues](https://github.com/SSoggy-Group/SSoggySouls-for-Hardcore/issues)
+- [Report Issues](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/issues)
 
 ______________________________________________________________________
 
