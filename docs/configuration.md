@@ -827,6 +827,8 @@ messages:
 
 > **Tip:** Every player-facing string is a message key on all platforms — including item names and lore, menu titles, command output, and click hints. On Paper they live in `config.yml` under `messages:`; on Fabric/Forge/NeoForge they live in the mod config file under the `messages` map. Run `/psadmin reload` (or `/revivalconfig reload`) to apply edits without a restart.
 
+> **MiniMessage (Paper):** messages rendered as rich text — menus, the death list, usage hints, titles — also support MiniMessage tags on Paper: `<gold>`, `<bold>`, `<click:copy_to_clipboard:'...'>`, `<click:suggest_command:'/revive '>`, `<hover:show_text:'...'>`. Placeholders like `%player%`, `%lives%`, `%time%`, `%deaths%` are substituted per message. Loaders render plain §-codes only.
+
 ### Color Codes
 
 - `&0` = Black
