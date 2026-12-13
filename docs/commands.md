@@ -392,7 +392,7 @@ ______________________________________________________________________
 
 ### `/adminlog [lines]`
 
-View the admin abuse action log directly in-game. By default, reads the last 15 lines.
+View the admin abuse action log directly in-game. By default, reads the last 15 lines. When the current `admin.log` has fewer lines than requested, the remainder is read from the rotated `admin.log.1` backup (the log rotates past 5 MB on every platform).
 
 **Permission:** `ssoggysouls.adminlog` (default: op)\
 
