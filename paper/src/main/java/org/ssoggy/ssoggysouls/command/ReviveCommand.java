@@ -120,6 +120,8 @@ public class ReviveCommand implements CommandExecutor, TabCompleter {
                     others.add(name);
                 }
             }
+            dead.sort(String.CASE_INSENSITIVE_ORDER);
+            others.sort(String.CASE_INSENSITIVE_ORDER);
             dead.addAll(others);
             return dead;
         }
