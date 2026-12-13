@@ -68,3 +68,4 @@ yamper/
 # Runtime server logs (accidentally committed once; test runs rewrite them)
 logs/
 */logs/
+.sunfire/
