@@ -42,10 +42,10 @@ public class ModMenuIntegration implements ModMenuApi {
                     button.setMessage(Component.literal("Default Lives: " + cfg.getDefaultLives()));
                     ConfigManager.save();
                 }
-            ).bounds(this.width / 2 - 100, y, 200, 20)
+            ).bounds(this.width / 2 - 100, y, 200, 18)
             .tooltip(Tooltip.create(Component.literal("Sets the default number of lives a new player starts with (1-10).")))
             .build());
-            y += 22;
+            y += 20;
 
             y = addToggle("Drop Heads", cfg::isDropHeads, cfg::setDropHeads,
                     "Dead players drop their head at the death location (used for revival rituals).", y);
@@ -59,6 +59,10 @@ public class ModMenuIntegration implements ModMenuApi {
                     "Shows particles around players in ghost (spectator) mode.", y);
             y = addToggle("Check For Updates", cfg::isCheckForUpdates, cfg::setCheckForUpdates,
                     "Checks for new SSoggySouls releases on startup and every 6 hours.", y);
+            y = addToggle("Welcome Message", cfg::isWelcomeMessage, cfg::setWelcomeMessage,
+                    "Greets first-time players with their starting lives and a /pstatus hint.", y);
+            y = addToggle("Join Status Reminder", cfg::isJoinStatusMessage, cfg::setJoinStatusMessage,
+                    "Reminds returning players of their lives/status on every join.", y);
 
             // Revive-reminder interval (Limbo + dead players on Main) cycles 0 (off) -> 5 -> 15 -> 30 -> 60 -> 0
             this.addRenderableWidget(Button.builder(
@@ -71,13 +75,13 @@ public class ModMenuIntegration implements ModMenuApi {
                         if (steps[i] == cur) { next = steps[(i + 1) % steps.length]; break; }
                     }
                     cfg.setLimboReminderIntervalSeconds(next);
-                    button.setMessage(Component.literal("Limbo Reminder: " + reminderLabel(next)));
+                    button.setMessage(Component.literal("Revive Reminder: " + reminderLabel(next)));
                     ConfigManager.save();
                 }
-            ).bounds(this.width / 2 - 100, y, 200, 20)
-            .tooltip(Tooltip.create(Component.literal("How often dead players in Limbo see the 'waiting for a revive' action-bar reminder, in seconds. OFF disables it.")))
+            ).bounds(this.width / 2 - 100, y, 200, 18)
+            .tooltip(Tooltip.create(Component.literal("How often dead players (in Limbo and on Main) see the 'waiting for a revive' action-bar reminder, in seconds. OFF disables it.")))
             .build());
-            y += 22;
+            y += 20;
 
             // Back button
             this.addRenderableWidget(Button.builder(Component.translatable("gui.back"), ignored -> this.minecraft.setScreenAndShow(this.parent))
@@ -97,10 +101,10 @@ public class ModMenuIntegration implements ModMenuApi {
                     button.setMessage(Component.literal(label + ": " + (getter.get() ? "ON" : "OFF")));
                     ConfigManager.save();
                 }
-            ).bounds(this.width / 2 - 100, y, 200, 20)
+            ).bounds(this.width / 2 - 100, y, 200, 18)
             .tooltip(Tooltip.create(Component.literal(tooltip)))
             .build());
-            return y + 22;
+            return y + 20;
         }
 
         @Override

@@ -538,6 +538,8 @@ public class ConfigManager {
         public void setStairBlockTag(java.util.Collection<String> blocks) { stairBlockTag = normalizeBlockList(blocks); }
         public void setDebug(boolean d) { debug = d; }
         public void setCheckForUpdates(boolean check) { checkForUpdates = check; }
+        public void setWelcomeMessage(boolean welcome) { welcomeMessage = welcome; }
+        public void setJoinStatusMessage(boolean joinStatus) { joinStatusMessage = joinStatus; }
 
         private static java.util.List<String> normalizeBlockList(java.util.Collection<String> blocks) {
             java.util.List<String> normalized = new java.util.ArrayList<>();
