@@ -366,6 +366,7 @@ public class ConfigManager {
             messages.put("limbo-visit-single-server", "§cThis server has no Limbo to visit (single-server mode).");
             messages.put("limbo-leaving", "§7Returning to the main world...");
             messages.put("limbo-spawn-set", "§aLimbo spawn set to your current location.");
+            messages.put("not-limbo-server", "§cThis command can only be used on the Limbo server.");
             messages.put("limbo-not-in-limbo", "§cYou are not on the Limbo server.");
             messages.put("revival-structure-incomplete", "§cThe revival structure is incomplete! §7Ore block, fence on top, soul sand corners, stair edges, flowers, then the head.");
             messages.put("revival-structure-missing", "§cMissing: §e%parts%");

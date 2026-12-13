@@ -41,6 +41,13 @@ public class SetLimboSpawnCommand implements CommandExecutor {
             return false;
         }
 
+        // The Limbo spawn is only meaningful on the Limbo server; running this on
+        // Main would write Main's world name into limbo.spawn
+        if (!plugin.isLimboServer()) {
+            player.sendMessage(MessageUtil.get("not-limbo-server"));
+            return true;
+        }
+
         Location loc = player.getLocation();
         if (loc == null) {
             return false;

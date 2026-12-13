@@ -50,6 +50,7 @@ class SetLimboSpawnCommandTest {
     @BeforeEach
     void setUp() {
         mocks = MockitoAnnotations.openMocks(this);
+        when(plugin.isLimboServer()).thenReturn(true);
         cmd = new SetLimboSpawnCommand(plugin);
 
         bukkitMock = Mockito.mockStatic(Bukkit.class);
@@ -83,6 +84,19 @@ class SetLimboSpawnCommandTest {
         if (mocks != null) {
             mocks.close();
         }
+    }
+
+    @Test
+    void testNotOnLimboServer() {
+        when(plugin.isLimboServer()).thenReturn(false);
+        Player player = mock(Player.class);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(player, "ssoggysouls.admin")).thenReturn(true);
+        permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(player, plugin)).thenReturn(false);
+
+        boolean result = cmd.onCommand(player, command, "setlimbospawn", new String[0]);
+        assertTrue(result);
+        verify(player).sendMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("not-limbo-server"));
+        verify(plugin, org.mockito.Mockito.never()).saveLimboSpawn(org.mockito.ArgumentMatchers.any());
     }
 
     @Test

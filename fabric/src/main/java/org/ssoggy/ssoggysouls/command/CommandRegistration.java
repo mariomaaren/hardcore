@@ -573,6 +573,10 @@ public class CommandRegistration {
                 }
                 ServerPlayer player = source.getPlayer();
                 var cfg = org.ssoggy.ssoggysouls.util.ConfigManager.getConfig();
+                if (!cfg.isLimboServer()) {
+                    source.sendFailure(MessageUtil.get("not-limbo-server"));
+                    return 0;
+                }
                 cfg.setLimboSpawnWorld(player.level().dimension().identifier().toString());
                 cfg.setLimboSpawnX(player.getX());
                 cfg.setLimboSpawnY(player.getY());

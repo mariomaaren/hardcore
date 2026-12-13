@@ -751,6 +751,7 @@ messages:
 
   # --- Admin Command Messages ---
   limbo-spawn-set: "&aLimbo spawn set to your current location."
+  not-limbo-server: "&cThis command can only be used on the Limbo server."
   lives-set: "&aSet &e%player%&a's lives to &e%lives%&a."
   admin-lives-updated: "&a%action% lives for &e%player%&a. Now: &e%lives%"
   admin-grace-set-duration: "&aGrace period set for &e%player%&a (%duration% from now)."
