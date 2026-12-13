@@ -88,6 +88,24 @@ class MySQLManagerTest {
     }
 
     @Test
+    void testClampPort() {
+        Logger logger = Logger.getAnonymousLogger();
+        org.junit.jupiter.api.Assertions.assertEquals(3306, MySQLManager.clampPort(70000, logger));
+        org.junit.jupiter.api.Assertions.assertEquals(3306, MySQLManager.clampPort(0, logger));
+        org.junit.jupiter.api.Assertions.assertEquals(3306, MySQLManager.clampPort(-5, logger));
+        org.junit.jupiter.api.Assertions.assertEquals(3307, MySQLManager.clampPort(3307, logger));
+        org.junit.jupiter.api.Assertions.assertEquals(65535, MySQLManager.clampPort(65535, logger));
+    }
+
+    @Test
+    void testClampPoolSize() {
+        Logger logger = Logger.getAnonymousLogger();
+        org.junit.jupiter.api.Assertions.assertEquals(1, MySQLManager.clampPoolSize(0, logger));
+        org.junit.jupiter.api.Assertions.assertEquals(1, MySQLManager.clampPoolSize(-3, logger));
+        org.junit.jupiter.api.Assertions.assertEquals(8, MySQLManager.clampPoolSize(8, logger));
+    }
+
+    @Test
     void testGetPlayerFound() throws SQLException {
         when(preparedStatement.executeQuery()).thenReturn(resultSet);
         when(resultSet.next()).thenReturn(true);

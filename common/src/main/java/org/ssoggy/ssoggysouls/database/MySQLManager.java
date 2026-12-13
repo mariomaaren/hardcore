@@ -39,7 +39,7 @@ public class MySQLManager extends AbstractDatabaseManager {
     public void initialize() throws DatabaseInitializationException {
         try {
             String host = SqlSafety.requireValidJdbcParam(plugin.getConfigString("database.host", "localhost"), "database.host");
-            int port = plugin.getConfigInt("database.port", 3306);
+            int port = clampPort(plugin.getConfigInt("database.port", 3306), plugin.getLogger());
             String dbName = SqlSafety.requireValidJdbcParam(plugin.getConfigString("database.name", "minecraft"), "database.name");
             String user = plugin.getConfigString("database.username", "minecraft");
             String pass = plugin.getConfigString("database.password", "");
@@ -47,7 +47,7 @@ public class MySQLManager extends AbstractDatabaseManager {
                 plugin.getLogger().log(Level.SEVERE, "Database password cannot be empty. Running MySQL without a password is not allowed.");
                 throw new DatabaseInitializationException("MySQL database password is empty in config.");
             }
-            int poolSize = plugin.getConfigInt("database.pool-size", 5);
+            int poolSize = clampPoolSize(plugin.getConfigInt("database.pool-size", 5), plugin.getLogger());
             String configuredTableName = plugin.getConfigString("database.table-name", "hardcore_players");
             String sslMode = SqlSafety.requireValidJdbcParam(plugin.getConfigString("database.ssl-mode", "VERIFY_IDENTITY"), "database.ssl-mode");
             if (!SqlSafety.isIdentifier(configuredTableName)) {
@@ -205,5 +205,23 @@ public class MySQLManager extends AbstractDatabaseManager {
                 + "key_ VARCHAR(50) PRIMARY KEY,"
                 + "version VARCHAR(50)"
                 + ") DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+    }
+
+    /** Clamps the configured MySQL port into 1-65535, logging when it had to change. Visible for testing. */
+    static int clampPort(int port, java.util.logging.Logger logger) {
+        if (port < 1 || port > 65535) {
+            logger.log(Level.SEVERE, "database.port {0} is out of range (1-65535); using 3306.", port);
+            return 3306;
+        }
+        return port;
+    }
+
+    /** Clamps the configured pool size to at least 1, logging when it had to change. Visible for testing. */
+    static int clampPoolSize(int poolSize, java.util.logging.Logger logger) {
+        if (poolSize < 1) {
+            logger.log(Level.WARNING, "database.pool-size {0} must be at least 1; using 1.", poolSize);
+            return 1;
+        }
+        return poolSize;
     }
 }

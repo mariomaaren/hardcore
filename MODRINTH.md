@@ -14,6 +14,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 
 - **Every message is configurable, on every platform** - admin commands, admin log, DLC commands (`/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig`), ritual errors, security blocks, item lore and menu titles all use message keys on Paper, Fabric, Forge and NeoForge, enforced by a cross-platform parity test.
 - **Lives config sanity checks** - negative `lives.default`/`lives.on-revive` are clamped to 0, `lives.max-lives` below 1 is raised to 1, and `default > max` logs a warning, on all four platforms.
+- **MySQL config clamps** - `database.port` outside 1-65535 falls back to 3306 and `database.pool-size` below 1 falls back to 1 (with a logged warning), via testable `clampPort`/`clampPoolSize` helpers.
 - **Startup warning for blank proxy server names** - in dual-server mode, a blank `main-server-name`/`limbo-server-name` (loaders: `mainServerName`/`limboServerName`) now logs a clear warning on all four platforms instead of failing transfers silently.
 - **Dead-player revive reminder everywhere** - the action-bar "waiting for a revive" reminder now also shows to dead spectators/ghosts on the main server (all platforms), not just in Limbo; interval via `limbo.reminder-interval-seconds`, `0` = off.
 - **`/psadmin` upgrades everywhere** - new `version` and `help` subcommands, clickable usage, and full `/psadmin info` parity (online status, grace, first join, last death) across all platforms; `/deathlist [player]` filter on loaders.
