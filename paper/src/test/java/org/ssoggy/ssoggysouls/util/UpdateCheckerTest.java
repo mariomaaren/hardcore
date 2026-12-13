@@ -6,8 +6,6 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -48,34 +46,8 @@ class UpdateCheckerTest {
         when(server.getScheduler()).thenReturn(scheduler);
     }
 
-    @Test
-    void testParseVersionPart() {
-        UpdateChecker updateChecker = new UpdateChecker(plugin, httpClient);
-
-        assertEquals(1, updateChecker.parseVersionPart("1"));
-        assertEquals(10, updateChecker.parseVersionPart("10"));
-        assertEquals(2, updateChecker.parseVersionPart("v2"));
-        assertEquals(3, updateChecker.parseVersionPart("beta3"));
-        assertEquals(0, updateChecker.parseVersionPart(""));
-        assertEquals(0, updateChecker.parseVersionPart("abc"));
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-        "1.0.1, 1.0.0, true",
-        "1.1.0, 1.0.0, true",
-        "2.0.0, 1.0.0, true",
-        "1.0.0, 1.0.0, false",
-        "1.0.0, 1.0.1, false",
-        "1.0.0, 1.1.0, false",
-        "1.0.0, 2.0.0, false",
-        "1.0.0.1, 1.0.0, true",
-        "1.0.0, 1.0.0.1, false"
-    })
-    void testIsNewerVersion(String latest, String current, boolean expected) {
-        UpdateChecker updateChecker = new UpdateChecker(plugin, httpClient);
-        assertEquals(expected, updateChecker.isNewerVersion(latest, current));
-    }
+    // Version comparison itself is tested in common's VersionUtilTest, which all
+    // four platforms' UpdateCheckers now delegate to.
 
     @Test
     void testCheckForUpdates_ThrowableError() {

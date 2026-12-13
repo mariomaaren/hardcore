@@ -69,7 +69,7 @@ public class UpdateChecker {
                             latestVersion = latestVersion.substring(1);
                         }
 
-                        if (isNewerVersion(latestVersion, currentVersion)) {
+                        if (VersionUtil.isNewerVersion(latestVersion, currentVersion)) {
                             showUpdateNotification(latestVersion);
                         } else {
                             SSoggySoulsMod.LOGGER.info("You are running the latest version!");
@@ -80,33 +80,6 @@ public class UpdateChecker {
                 });
     }
 
-    private boolean isNewerVersion(String latest, String current) {
-        String[] latestParts = latest.split("\\.");
-        String[] currentParts = current.split("\\.");
-
-        int maxLength = Math.max(latestParts.length, currentParts.length);
-
-        for (int i = 0; i < maxLength; i++) {
-            int latestPart = i < latestParts.length ? parseVersionPart(latestParts[i]) : 0;
-            int currentPart = i < currentParts.length ? parseVersionPart(currentParts[i]) : 0;
-
-            if (latestPart > currentPart) {
-                return true;
-            } else if (latestPart < currentPart) {
-                return false;
-            }
-        }
-
-        return false;
-    }
-
-    private int parseVersionPart(String part) {
-        try {
-            return Integer.parseInt(part.replaceAll("\\D", ""));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
-    }
 
     /**  the newer version found on the last check, or null if up to date */
     public static String getPendingUpdateVersion() {
