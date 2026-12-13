@@ -245,7 +245,10 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
             return true;
         } catch (DatabaseInitializationException e) {
             boolean isSqlite = isSqliteDatabaseType(dbType);
-            getLogger().log(Level.SEVERE, "Failed to connect to {0}! Disabling plugin.", isSqlite ? "SQLite" : "MySQL");
+            getLogger().log(Level.SEVERE, "Failed to initialize the {0} database - disabling SSoggySouls.", isSqlite ? "SQLite" : "MySQL");
+            getLogger().log(Level.SEVERE, isSqlite
+                    ? "Check file permissions for the plugin data folder (SQLite needs to create ssoggysouls.db there)."
+                    : "Check the database.* settings in config.yml (type, host, port, name, username, password, ssl-mode, table-name) - both Main and Limbo must use identical MySQL credentials.");
             getLogger().log(Level.SEVERE, "Initialization error details:", e);
             getServer().getPluginManager().disablePlugin(this);
             return false;
