@@ -282,7 +282,7 @@ lives:
 
   grace-period: "0"              # New player protection period ("24h", "2h30m", "90m"; "0" = disabled)
 
-  revive-cooldown-seconds: 30     # Post-revival death protection
+  revive-cooldown-seconds: 30     # Post-revival death protection (shown in /pstatus and /psadmin info while active)
 
 ```
 

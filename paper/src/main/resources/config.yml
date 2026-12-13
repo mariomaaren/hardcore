@@ -251,6 +251,7 @@ lives:
   # Cooldown after revive to prevent accidental death damage
   # Time in seconds during which death events are ignored
   # Recommended: 30 (gives 30 seconds of protection after revival)
+  # Shown to the player in /pstatus and to admins in /psadmin info while active
   # [CONFIG] SINGLE SERVER: Configure as desired
   # [CONFIG] DUAL SERVER: Keep the same on both servers
   revive-cooldown-seconds: 30
