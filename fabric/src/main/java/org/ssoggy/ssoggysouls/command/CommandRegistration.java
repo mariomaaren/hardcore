@@ -499,7 +499,8 @@ public class CommandRegistration {
      * mirroring the Paper plugin's VisitLimboCommand/LeaveLimboCommand.
      */
     private static void registerLimboTravelCommands(CommandDispatcher<CommandSourceStack> dispatcher, DatabaseManager db) {
-        dispatcher.register(Commands.literal("limbo")
+        for (String name : new String[]{"limbo", "visitlimbo"}) {
+        dispatcher.register(Commands.literal(name)
             .executes(context -> {
                 CommandSourceStack source = context.getSource();
                 if (!source.isPlayer()) {
@@ -530,6 +531,7 @@ public class CommandRegistration {
                 return 1;
             })
         );
+        }
 
         for (String name : new String[]{"leavelimbo", "hub"}) {
             dispatcher.register(Commands.literal(name)
