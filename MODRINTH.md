@@ -29,6 +29,7 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 - **Configurable Limbo command whitelist** - dead players in Limbo can now run extra commands you choose via `limbo.allowed-commands` (loaders: `"limboAllowedCommands"`), on top of the built-in list, on all four platforms.
 - **`/psadmin help` on Paper** - the help panel is now reachable via `/psadmin help`, matching the loaders.
 - **`/setlimbospawn` is now Limbo-only on every platform** - running it on Main is rejected (`not-limbo-server`) instead of writing Main's world name into `limbo.spawn`.
+- **Friendly wrong-server errors (Paper)** - `/limbo`, `/leavelimbo` and `/setlimbospawn` are now registered on both server roles, so using one on the wrong server gets the clear `limbo-not-in-limbo` / `not-limbo-server` message instead of a silent no-op.
 - **Wrong-server guards (Paper)** - `/limbo` on Limbo and `/leavelimbo` on Main now say so (`limbo-not-in-limbo`) instead of firing a pointless transfer, matching the loaders.
 - **Configurable permission denials (Paper)** - `pstatus`, `limbo`, `leavelimbo`, `revivalconfig`, `trust`, `deathlist` and `ghostmode` now check their permission in code, so the denial text comes from the configurable `no-permission` message instead of a hardcoded `plugin.yml` string.
 

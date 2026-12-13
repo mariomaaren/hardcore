@@ -396,16 +396,17 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
         PluginCommand adminlog = Objects.requireNonNull(getCommand("adminlog"));
         adminlog.setExecutor(adminLogCmd);
 
-        if (isLimboServer) {
-            PluginCommand setSpawn = Objects.requireNonNull(getCommand("setlimbospawn"));
-            setSpawn.setExecutor(new SetLimboSpawnCommand(this));
+        // Register the travel commands on BOTH server roles: the command classes guard
+        // the wrong-server case with a friendly message (matching the loaders), instead of
+        // the command silently doing nothing / showing the raw plugin.yml usage line.
+        PluginCommand visitLimbo = Objects.requireNonNull(getCommand(MODE_LIMBO));
+        visitLimbo.setExecutor(new VisitLimboCommand(this));
 
-            PluginCommand leaveLimbo = Objects.requireNonNull(getCommand("leavelimbo"));
-            leaveLimbo.setExecutor(new LeaveLimboCommand(this));
-        } else {
-            PluginCommand visitLimbo = Objects.requireNonNull(getCommand(MODE_LIMBO));
-            visitLimbo.setExecutor(new VisitLimboCommand(this));
-        }
+        PluginCommand leaveLimbo = Objects.requireNonNull(getCommand("leavelimbo"));
+        leaveLimbo.setExecutor(new LeaveLimboCommand(this));
+
+        PluginCommand setSpawn = Objects.requireNonNull(getCommand("setlimbospawn"));
+        setSpawn.setExecutor(new SetLimboSpawnCommand(this));
     }
 
     public void loadConfigValues() {
