@@ -65,6 +65,7 @@ commands:
     description: Leave Limbo and return to Main (visitors only)
     usage: /leavelimbo
     aliases: [hub]
+    aliases: [hub]
 
   revivalconfig:
     # No permission node here: the command class checks it itself so the
