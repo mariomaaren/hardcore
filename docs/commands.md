@@ -694,7 +694,7 @@ ______________________________________________________________________
 | Permission             | Description                  | Default | Commands                                  |
 | ---------------------- | ---------------------------- | ------- | ----------------------------------------- |
 
-| `ssoggysouls.admin`    | Full admin access            | op      | All `/psadmin` commands, `/setlimbospawn` |
+| `ssoggysouls.admin`    | Full admin access            | op      | All `/psadmin` commands, `/psetlives`, `/setlimbospawn` |
 | `ssoggysouls.adminlog` | View admin logs              | op      | `/adminlog`                               |
 | `ssoggysouls.revive`   | Revive dead players          | op      | `/revive`, `/psadmin revive`              |
 | `ssoggysouls.status`   | Check player status          | true    | `/pstatus`                                |
