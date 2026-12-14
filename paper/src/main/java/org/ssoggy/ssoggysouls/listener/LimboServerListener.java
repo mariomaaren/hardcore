@@ -32,6 +32,24 @@ public class LimboServerListener implements Listener {
     // Cache limbo spawn location to avoid repeated lookups
     private Location cachedLimboSpawn;
 
+    // Extra Limbo commands allowed for dead players, from limbo.allowed-commands
+    // (normalized to lowercase with a leading slash)
+    private java.util.Set<String> cachedExtraAllowedCommands = java.util.Set.of();
+
+    private static final java.util.Set<String> BUILTIN_WHITELISTED_COMMANDS = java.util.Set.of(
+            "/msg", "/tell", "/r", "/reply", "/help", "/list",
+            "/pstatus", "/psadmin", "/psa", "/revive", "/psetlives");
+
+    // Players whose join DB check is still in flight: treated as dead until it resolves,
+    // so the async window can't be used to run commands or take damage.
+    private final java.util.Set<UUID> pendingJoinChecks = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    // Null-safe: ConcurrentHashMap throws NPE on a null key
+    private boolean isPendingJoin(org.bukkit.entity.Player player) {
+        UUID uuid = player.getUniqueId();
+        return uuid != null && pendingJoinChecks.contains(uuid);
+    }
+
     public LimboServerListener(SSoggySouls plugin, LimboCheckTask checkTask) {
         this.plugin = plugin;
         this.checkTask = checkTask;
@@ -43,6 +61,18 @@ public class LimboServerListener implements Listener {
      */
     public void refreshLimboSpawnCache() {
         this.cachedLimboSpawn = plugin.getLimboSpawn();
+        java.util.Set<String> extras = new java.util.HashSet<>();
+        org.bukkit.configuration.file.FileConfiguration cfg = plugin.getConfig();
+        if (cfg != null) {
+            for (String entry : cfg.getStringList("limbo.allowed-commands")) {
+                if (entry == null) continue;
+                String norm = entry.trim().toLowerCase(java.util.Locale.ROOT);
+                if (norm.isEmpty()) continue;
+                if (!norm.startsWith("/")) norm = "/" + norm;
+                extras.add(norm);
+            }
+        }
+        this.cachedExtraAllowedCommands = java.util.Set.copyOf(extras);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -56,10 +86,12 @@ public class LimboServerListener implements Listener {
             return;
         }
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        pendingJoinChecks.add(player.getUniqueId());
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "limbo join check", () -> {
             boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
 
             Bukkit.getScheduler().runTask(plugin, () -> {
+                pendingJoinChecks.remove(player.getUniqueId());
                 if (!player.isOnline()) return;
 
                 if (isDead) {
@@ -79,6 +111,7 @@ public class LimboServerListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         checkTask.removePlayer(event.getPlayer().getUniqueId());
+        pendingJoinChecks.remove(event.getPlayer().getUniqueId());
     }
 
     /** Puts an online player into the dead Limbo state (e.g. after an admin kill on Limbo). */
@@ -153,21 +186,18 @@ public class LimboServerListener implements Listener {
             return;
         }
 
-        // Synchronously check gameMode to prevent command execution for dead limbo players without delay or performCommand injection
-        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE;
+        // Synchronously check gameMode to prevent command execution for dead limbo players without delay or performCommand injection.
+        // Players whose join check is still pending count as dead too, closing the async window.
+        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE || isPendingJoin(player);
         if (likelyLimboDead) {
             event.setCancelled(true);
             player.sendMessage(MessageUtil.get("limbo-cannot-leave"));
         }
     }
 
-    private static boolean isWhitelistedCommand(String command) {
-        return "/msg".equals(command) || "/tell".equals(command)
-                || "/r".equals(command) || "/reply".equals(command)
-                || "/help".equals(command) || "/list".equals(command)
-                || "/pstatus".equals(command)
-                || "/psadmin".equals(command) || "/psa".equals(command)
-                || "/revive".equals(command) || "/psetlives".equals(command);
+    private boolean isWhitelistedCommand(String command) {
+        return BUILTIN_WHITELISTED_COMMANDS.contains(command)
+                || cachedExtraAllowedCommands.contains(command);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -178,7 +208,7 @@ public class LimboServerListener implements Listener {
         if (limboSpawn != null
                 && limboSpawn.getWorld() != null
                 && player.getWorld().equals(limboSpawn.getWorld())
-                && player.getGameMode() == GameMode.ADVENTURE) {
+                && (player.getGameMode() == GameMode.ADVENTURE || isPendingJoin(player))) {
             event.setCancelled(true);
         }
     }
@@ -189,7 +219,7 @@ public class LimboServerListener implements Listener {
         if (player.hasPermission(PERM_BYPASS)) {
             return;
         }
-        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE;
+        boolean likelyLimboDead = player.getGameMode() == GameMode.ADVENTURE || isPendingJoin(player);
         if (likelyLimboDead) {
             event.setCancelled(true);
         }
@@ -198,7 +228,7 @@ public class LimboServerListener implements Listener {
         Location to = event.getTo() != null ? event.getTo().clone() : null;
         UUID uuid = player.getUniqueId();
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "limbo move check", () -> {
             boolean dead = plugin.getDatabaseManager().isPlayerDead(uuid);
 
             Bukkit.getScheduler().runTask(plugin, () -> {

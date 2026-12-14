@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
+import org.ssoggy.ssoggysouls.util.MessageUtil;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -45,12 +46,12 @@ public class ReviveSkullManager {
 
         event.setCanceled(true);
 
-        CompletableFuture.runAsync(() -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("revive skull menu open", () -> {
             List<PlayerData> deadPlayers = db.getDeadPlayers();
 
             serverPlayer.level().getServer().execute(() -> {
                 if (deadPlayers.isEmpty()) {
-                    serverPlayer.sendSystemMessage(Component.literal("No dead players found.").withStyle(net.minecraft.ChatFormatting.GRAY));
+                    serverPlayer.sendSystemMessage(MessageUtil.get("skull-no-dead"));
                     return;
                 }
                 openMenu(serverPlayer, deadPlayers);
@@ -81,7 +82,7 @@ public class ReviveSkullManager {
                         // Block all regular inventory interaction to prevent item theft
                     }
                 },
-                Component.literal("Revive - Select Player").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.BOLD)
+                net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-title"))
         ));
     }
 
@@ -121,22 +122,27 @@ public class ReviveSkullManager {
                 spe.closeContainer();
 
                 // The menu may be stale: only hand out heads of players who are still dead
-                CompletableFuture.runAsync(() -> {
+                org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("revive skull use", () -> {
                     PlayerData data = db == null ? null : db.getPlayer(ownerUuid);
                     spe.level().getServer().execute(() -> {
                         if (data == null || !data.isDead()) {
-                            spe.sendSystemMessage(Component.literal(name + " is no longer dead!").withStyle(net.minecraft.ChatFormatting.RED));
+                            spe.sendSystemMessage(MessageUtil.get("skull-already-revived", "player", name));
                             return;
                         }
 
                         ItemStack realHead = new ItemStack(Items.PLAYER_HEAD);
                         realHead.set(DataComponents.PROFILE, profile);
-                        realHead.set(DataComponents.CUSTOM_NAME, Component.literal(name + "'s Head").withStyle(net.minecraft.ChatFormatting.YELLOW));
+                        realHead.set(DataComponents.CUSTOM_NAME, MessageUtil.getNoPrefix("head-item-name", "player", name));
+                        realHead.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-fallen"),
+                                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-place"))));
 
                         if (!spe.getInventory().add(realHead)) {
                             spe.drop(realHead, false, net.minecraft.util.Prediction.SERVER_ONLY);
                         }
-                        spe.sendSystemMessage(Component.literal("Received " + name + "'s head.").withStyle(net.minecraft.ChatFormatting.GREEN));
+                        spe.sendSystemMessage(MessageUtil.get("skull-received-head", "player", name));
+                        spe.level().playSound(null, spe.getX(), spe.getY(), spe.getZ(),
+                                net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.4f);
                     });
                 });
             }
@@ -150,13 +156,25 @@ public class ReviveSkullManager {
                 data.getUsername()
         )));
         head.set(DataComponents.CUSTOM_NAME, Component.literal(data.getUsername()).withStyle(net.minecraft.ChatFormatting.RED));
+        java.util.List<Component> lore = new java.util.ArrayList<>();
+        lore.add(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-status"));
+        if (data.getLastDeath() > 0) {
+            lore.add(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-died",
+                    "time", new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))));
+        }
+        lore.add(Component.empty());
+        lore.add(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-menu-click"));
+        head.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lore));
         return head;
     }
 
     public static ItemStack createReviveSkullItem() {
         ItemStack item = new ItemStack(Items.PLAYER_HEAD);
-        item.set(DataComponents.CUSTOM_NAME, Component.literal("Revive Skull")
-                .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE, net.minecraft.ChatFormatting.BOLD));
+        item.set(DataComponents.CUSTOM_NAME, MessageUtil.getNoPrefix("skull-item-name"));
+        item.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-item-lore-desc"),
+                Component.empty(),
+                org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("skull-item-lore-use"))));
 
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("ReviveSkull", true);

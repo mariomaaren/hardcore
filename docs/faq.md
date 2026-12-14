@@ -98,6 +98,18 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
+### Q: What feedback do I get when I die or get revived?
+
+**A:** SSoggySouls shows a big center-screen title (LIFE LOST / FINAL WARNING / YOU HAVE FALLEN / REVIVED), plays a configurable sound, and posts your death coordinates with a click-to-copy button. In hybrid mode you also see a live action-bar countdown plus a boss-bar countdown of your remaining revive window (Paper; `main.hybrid-bossbar`), and while waiting in Limbo you get a periodic reminder. On Paper your own lives count also shows in the tab-list footer (`main.tab-lives-footer`). All of these are customizable in the `messages` section (`title-*`, `death-sound`/`revive-sound`, `death-location`, `hybrid-countdown`, `hybrid-bossbar-title`, `limbo-reminder`, `tab-footer-alive`/`tab-footer-dead`).
+
+______________________________________________________________________
+
+### Q: What happens the first time I join?
+
+**A:** You get a welcome message showing your starting lives and a `/pstatus` hint (disable with `main.welcome-message: false`, edit the text via the `first-join-welcome` message). If a grace period is configured, you're also told how long your protection lasts.
+
+______________________________________________________________________
+
 ### Q: Can I come back from 0 lives?
 
 **A:** Yes! If you reach 0 lives, you're exiled to Limbo (or become a spectator depending on death mode). Your teammates can revive you by:
@@ -116,7 +128,7 @@ ______________________________________________________________________
 
 ### Q: How long is the grace period?
 
-**A:** The grace period is **configurable** (default: 24 hours).
+**A:** The grace period is **configurable** (default: `"0"` = disabled; set e.g. `"24h"` to protect new players for a day).
 
 **Important:** The timer counts **only when you're online** (pauses when you log off).
 
@@ -174,6 +186,12 @@ ______________________________________________________________________
 - - Dead players cannot use `/leavelimbo`
 
 - - Dead players cannot visit Main until revived
+
+______________________________________________________________________
+
+### Q: Which commands can dead players use in Limbo?
+
+**A:** Dead players in Limbo can always use `/msg`, `/tell`, `/r`, `/reply`, `/help`, `/list`, `/pstatus`, `/psadmin`, `/psa`, `/revive` and `/psetlives`. To allow more (e.g. `/home` or `/deathlist`), add them to `limbo.allowed-commands` in the Limbo server's `config.yml` (`"limboAllowedCommands"` in the loaders' `ssoggysouls.json`) and run `/psadmin reload`. The "waiting for a revive" action-bar reminder interval is tunable via `limbo.reminder-interval-seconds` (`0` disables it); it also applies to dead spectators/ghosts on the main server.
 
 ______________________________________________________________________
 
@@ -255,31 +273,23 @@ Once the head is placed, the plugin auto-detects and revives the player!
 
 ______________________________________________________________________
 
-### Q: What ore block should I use?
+### Q: What center block should I use for the ritual?
 
-**A:** Any ore block works! Choose for:
+**A:** Any beacon-base block works (these are what the structure detects): Gold Block, Iron Block, Diamond Block, Emerald Block, Netherite Block, or a Beacon. Choose for:
 
-- **Difficulty** - Diamond = harder, Iron = easier
+- **Difficulty** - Diamond/Netherite = harder, Gold/Iron = easier
 
 - **Aesthetics** - Pick your favorite color
 
 - **Availability** - Use what you have most of
 
-Common choices:
-
-- Gold Ore = gold color, easy to find
-
-- Diamond Ore = blue, harder to find
-
-- Emerald Ore = green, matches nature theme
-
-- Any other ore works fine too!
+The block list is configurable via `hrm.ore-blocktag` in `config.yml`.
 
 ______________________________________________________________________
 
 ### Q: How do I get the Revive Skull?
 
-**A:** Craft it with this recipe (shapeless):
+**A:** Craft it with this shaped recipe:
 
 |                  |                |                  |
 | ---------------- | -------------- | ---------------- |
@@ -362,9 +372,9 @@ ______________________________________________________________________
 # From server console
 
 psadmin revive PlayerName
-psadmin lives PlayerName 5
+psadmin lives set PlayerName 5
 psadmin info PlayerName
-psadmin grace PlayerName 48
+psadmin grace set PlayerName 48h
 
 ```
 
@@ -555,7 +565,7 @@ ______________________________________________________________________
 - [ ] If player joined before grace was enabled, manually set:
 
   ```bash
-  /psadmin grace PlayerName 48
+  /psadmin grace set PlayerName 48h
 
 ```
 

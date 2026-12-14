@@ -199,7 +199,7 @@ Get the latest version:
 
 - [Modrinth](https://modrinth.com/project/Pb03qu6T)
 
-Download `SSoggySouls-4.6.25.jar` (or latest version).
+Download `SSoggySouls-Paper-4.6.25.jar` (or latest version).
 
 ### Installation Steps
 
@@ -210,14 +210,14 @@ Download `SSoggySouls-4.6.25.jar` (or latest version).
 **For Single Server Setups:**
 
 ```text
-Server: /plugins/SSoggySouls-4.6.25.jar
+Server: /plugins/SSoggySouls-Paper-4.6.25.jar
 ```
 
 **For 2-Server Setups (Main + Limbo):**
 
 ```text
-Main Server: /plugins/SSoggySouls-4.6.25.jar
-Limbo Server: /plugins/SSoggySouls-4.6.25.jar
+Main Server: /plugins/SSoggySouls-Paper-4.6.25.jar
+Limbo Server: /plugins/SSoggySouls-Paper-4.6.25.jar
 ```
 
 1. **Start your server(s)** to generate config files
@@ -244,18 +244,19 @@ ______________________________________________________________________
 
 ______________________________________________________________________
 
-## Forge & NeoForge Mod Installation
+## Forge, NeoForge & Fabric Mod Installation
 
-The Forge and NeoForge versions are installed similarly to the Bukkit version, but use the `mods/` folder.
+The Forge, NeoForge and Fabric versions are installed similarly to the Bukkit version, but use the `mods/` folder.
 
 ### Requirements
 
-- **Forge or NeoForge Loader** installed on your server (26.X).
+- **Forge or NeoForge:** the Forge/NeoForge loader installed on your server (26.X).
+- **Fabric:** Fabric Loader **and** Fabric API installed on your server (26.X). [Mod Menu](https://modrinth.com/mod/modmenu) is optional — it adds an in-game config screen with toggles for HRM, default lives, head drops, sounds and more.
 
 ### Installation Steps
 
-1. Place `SSoggySouls-Forge-X.X.X.jar` or `SSoggySouls-NeoForge-X.X.X.jar` into the `mods/` folder.
-2. Start the server to generate `config/ssoggysouls.toml` (or `ssoggysouls.json` depending on build).
+1. Place `SSoggySouls-Forge-X.X.X.jar`, `SSoggySouls-NeoForge-X.X.X.jar` or `SSoggySouls-Fabric-X.X.X.jar` into the `mods/` folder.
+2. Start the server to generate `config/ssoggysouls.json`.
 3. Stop the server and configure as needed.
 
 > **Note:** Fabric, Forge, and NeoForge versions are currently in an early testing phase. Expect frequent updates and please report any bugs you find!

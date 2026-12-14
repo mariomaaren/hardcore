@@ -9,9 +9,11 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
+import org.ssoggy.ssoggysouls.util.UpdateChecker;
 import org.ssoggy.ssoggysouls.hrm.HeadDropListener;
 import org.ssoggy.ssoggysouls.hrm.dlc.util.GhostState;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcDeaths;
+import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcServices;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcNames;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcStat;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcStats;
@@ -19,6 +21,7 @@ import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.ConfigManager;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
+import org.ssoggy.ssoggysouls.util.TitleUtil;
 
 import java.util.Objects;
 import java.util.Set;
@@ -53,9 +56,19 @@ public class ServerLifecycleListener {
     }
 
     @SubscribeEvent
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        // Flush queued DLC storage writes so nothing is lost on shutdown
+        DlcServices.shutdown();
+        if (db != null) {
+            db.shutdown(); // close the connection pool so SQLite WAL is checkpointed
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();
+        UpdateChecker.notifyPlayerIfUpdateAvailable(player);
         UUID uuid = player.getUUID();
         String name = player.getScoreboardName();
         MinecraftServer server = player.level().getServer();
@@ -78,6 +91,7 @@ public class ServerLifecycleListener {
             return;
         }
 
+        final boolean isNewPlayer = data == null;
         if (data == null) {
             long graceMs = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
             data = PlayerData.createNew(uuid, name,
@@ -94,7 +108,7 @@ public class ServerLifecycleListener {
         DlcNames.cache(uuid, name);
 
         final PlayerData finalData = data;
-        server.execute(() -> handleJoinSync(server, uuid, finalData));
+        server.execute(() -> handleJoinSync(server, uuid, finalData, isNewPlayer));
     }
 
     /** Grace period does not tick while offline (matches the Paper implementation). */
@@ -111,9 +125,39 @@ public class ServerLifecycleListener {
         db.setLastSeen(uuid, 0L);
     }
 
-    private static void handleJoinSync(MinecraftServer server, UUID uuid, PlayerData data) {
+    private static void handleJoinSync(MinecraftServer server, UUID uuid, PlayerData data, boolean isNewPlayer) {
         ServerPlayer player = server.getPlayerList().getPlayer(uuid);
         if (player == null) return;
+
+        if (isNewPlayer) {
+            if (ConfigManager.getConfig().isWelcomeMessage()) {
+                player.sendSystemMessage(MessageUtil.get("first-join-welcome",
+                        "player", player.getScoreboardName(), "lives", data.getLives()));
+            }
+            if (data.getGraceUntil() > 0) {
+                long graceMs = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
+                player.sendSystemMessage(MessageUtil.get("grace-remaining",
+                        "time_remaining", data.getGraceTimeRemaining(graceMs)));
+            }
+        }
+
+        if (!isNewPlayer && ConfigManager.getConfig().isJoinStatusMessage()) {
+            long graceMs = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
+            if (data.isDead()) {
+                player.sendSystemMessage(MessageUtil.get("status-other-dead",
+                        "player", data.getUsername(),
+                        "time", data.getLastDeath() > 0
+                                ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath()))
+                                : MessageUtil.getRawString("admin-info-never"),
+                        "deaths", data.getDeaths()));
+            } else if (data.isInGracePeriod(graceMs)) {
+                player.sendSystemMessage(MessageUtil.get("status-self-grace",
+                        "lives", data.getLives(),
+                        "time_remaining", data.getGraceTimeRemaining(graceMs), "deaths", data.getDeaths()));
+            } else {
+                player.sendSystemMessage(MessageUtil.get("status-self", "lives", data.getLives(), "deaths", data.getDeaths()));
+            }
+        }
 
         GlobalPos pending = org.ssoggy.ssoggysouls.hrm.RevivalStructureListener.consumePendingRevival(uuid);
         if (pending != null) {
@@ -128,6 +172,9 @@ public class ServerLifecycleListener {
         org.ssoggy.ssoggysouls.hrm.dlc.listener.GhostModeEvents.updateGhostStatus(uuid, data.isDead());
         if (data.isDead()) {
             if (ConfigManager.getConfig().isSendToLimboOnDeath()) {
+                player.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
                 ServerTransferUtil.sendToLimbo(player);
                 return;
             }
@@ -139,6 +186,8 @@ public class ServerLifecycleListener {
             setGhostModeAttributes(player, true);
             if (!alreadyGhost) {
                 player.sendSystemMessage(MessageUtil.get("ghost-mode-active"));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
             }
         } else if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE && player.isPermanentlyInvulnerable()) {
             // Only undo ghost state (marked by our persisted permanent invulnerability;
@@ -154,8 +203,10 @@ public class ServerLifecycleListener {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();
         UUID uuid = player.getUUID();
+        // Quitting at the death screen must not leave a stale pending marker behind
+        DEATH_PENDING.remove(uuid);
         long now = System.currentTimeMillis();
-        CompletableFuture.runAsync(() -> db.setLastSeen(uuid, now), DB_EXECUTOR);
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("setLastSeen", () -> db.setLastSeen(uuid, now));
     }
 
     @SubscribeEvent
@@ -194,16 +245,41 @@ public class ServerLifecycleListener {
         }
 
         int remaining = 0;
-        if (data == null
-                || data.isInGracePeriod(ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod()))) {
+        boolean inReviveCooldown = data != null && isInReviveCooldown(uuid);
+        boolean inGrace = data != null
+                && data.isInGracePeriod(ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod()));
+        if (inGrace) {
+            long graceMillis = ConfigManager.parseGracePeriod(ConfigManager.getConfig().getGracePeriod());
+            String remainingTime = data.getGraceTimeRemaining(graceMillis);
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(uuid);
+                if (p != null) p.sendSystemMessage(MessageUtil.get("grace-remaining", "time_remaining", remainingTime));
+            });
+        }
+        if (inReviveCooldown) {
+            server.execute(() -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(uuid);
+                if (p != null) p.sendSystemMessage(MessageUtil.get("death-cooldown"));
+            });
+        }
+        if (data == null || inReviveCooldown || inGrace) {
             data = null;
         } else {
-            remaining = data.decrementLife();
-            db.savePlayer(data);
-            new DlcStats(uuid).incrementStat(DlcStat.DEATHS, 1);
-            if (killer != null) {
-                DlcNames.cache(killer.getUUID(), killer.getScoreboardName());
-                new DlcStats(killer.getUUID()).incrementStat(DlcStat.KILLS, 1);
+            // Atomic guarded decrement: a concurrent revive (from Limbo) wins over this
+            // death instead of a full-row save clobbering it.
+            long deathTime = System.currentTimeMillis();
+            remaining = db.decrementLifeIfAlive(uuid, deathTime);
+            if (remaining < 0) {
+                data = null; // already dead or revived concurrently: no life lost
+            } else {
+                data.setLives(remaining);
+                data.setDead(remaining <= 0);
+                data.setLastDeath(deathTime);
+                new DlcStats(uuid).incrementStat(DlcStat.DEATHS, 1);
+                if (killer != null) {
+                    DlcNames.cache(killer.getUUID(), killer.getScoreboardName());
+                    new DlcStats(killer.getUUID()).incrementStat(DlcStat.KILLS, 1);
+                }
             }
         }
 
@@ -224,9 +300,13 @@ public class ServerLifecycleListener {
         if (data == null) return; // grace period / unknown player: no life lost
 
         ServerPlayer current = server.getPlayerList().getPlayer(uuid);
+        if (current != null) {
+            org.ssoggy.ssoggysouls.util.DeathFxUtil.sendDeathLocationMessage(current, deathPos);
+        }
         if (!data.isDead()) {
             if (current != null) {
-                current.sendSystemMessage(MessageUtil.get("death-life-lost", "lives", remaining));
+                current.sendSystemMessage(MessageUtil.get(remaining == 1 ? "death-last-life" : "death-life-lost", "lives", remaining));
+                TitleUtil.show(current, remaining == 1 ? "title-last-life" : "title-life-lost", "lives", remaining);
             }
             return;
         }
@@ -241,6 +321,8 @@ public class ServerLifecycleListener {
         if (ConfigManager.getConfig().isSendToLimboOnDeath()) {
             if (current != null) {
                 current.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
+                TitleUtil.show(current, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(current);
                 ServerTransferUtil.sendToLimbo(current);
             }
             return;
@@ -263,6 +345,8 @@ public class ServerLifecycleListener {
             current.setGameMode(GameType.ADVENTURE);
             setGhostModeAttributes(current, true);
             current.sendSystemMessage(MessageUtil.get("death-now-ghost"));
+            TitleUtil.show(current, "title-final-death");
+            org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(current);
         }
     }
 
@@ -275,18 +359,21 @@ public class ServerLifecycleListener {
         if (DEATH_PENDING.contains(uuid)) return;
 
         MinecraftServer server = player.level().getServer();
-        CompletableFuture.runAsync(() -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("respawn dead check", () -> {
             if (db.isPlayerDead(uuid)) {
                 server.execute(() -> {
                     ServerPlayer current = server.getPlayerList().getPlayer(uuid);
                     if (current != null) handleRespawnSync(current);
                 });
             }
-        }, DB_EXECUTOR);
+        });
     }
 
     private static void handleRespawnSync(ServerPlayer player) {
         if (ConfigManager.getConfig().isSendToLimboOnDeath()) {
+            player.sendSystemMessage(MessageUtil.get("death-sending-to-limbo"));
+            org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+            org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
             ServerTransferUtil.sendToLimbo(player);
             return;
         }
@@ -308,4 +395,36 @@ public class ServerLifecycleListener {
                     net.minecraft.world.effect.MobEffects.DARKNESS, GHOST_MODE_DARKNESS_DURATION_TICKS, 0, false, false));
         }
     }
+    // Post-revive protection: deaths within reviveCooldownSeconds of a revive cost no life
+    private static final java.util.Map<UUID, Long> REVIVE_COOLDOWNS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void grantReviveCooldown(UUID uuid) {
+        int seconds = ConfigManager.getConfig().getReviveCooldownSeconds();
+        if (seconds > 0) {
+            REVIVE_COOLDOWNS.put(uuid, System.currentTimeMillis() + seconds * 1000L);
+        }
+    }
+
+    public static boolean isInReviveCooldown(UUID uuid) {
+        Long until = REVIVE_COOLDOWNS.get(uuid);
+        if (until == null) return false;
+        if (System.currentTimeMillis() >= until) {
+            REVIVE_COOLDOWNS.remove(uuid);
+            return false;
+        }
+        return true;
+    }
+
+    /** Remaining post-revive protection in seconds (0 when none is active). */
+    public static long getReviveCooldownRemainingSeconds(UUID uuid) {
+        Long until = REVIVE_COOLDOWNS.get(uuid);
+        if (until == null) return 0L;
+        long remainingMs = until - System.currentTimeMillis();
+        if (remainingMs <= 0) {
+            REVIVE_COOLDOWNS.remove(uuid);
+            return 0L;
+        }
+        return (remainingMs + 999L) / 1000L;
+    }
+
 }

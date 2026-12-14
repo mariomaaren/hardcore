@@ -26,6 +26,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 
+import org.ssoggy.ssoggysouls.util.MessageUtil;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
@@ -57,6 +59,9 @@ class AdminLogCommandTest {
 
     @BeforeEach
     void setUp() throws IOException {
+        // Load the real bundled messages so key-based assertions are stable regardless of test order
+        MessageUtil.loadMessages(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new File("src/main/resources/config.yml")));
         mocks = MockitoAnnotations.openMocks(this);
         tempFolder = Files.createTempDirectory("adminlogtest").toFile();
 
@@ -104,7 +109,7 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(player, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(player).sendMessage(contains("You don't have permission"));
+        verify(player).sendMessage(eq(MessageUtil.get("adminlog-no-permission")));
     }
 
     @Test
@@ -175,7 +180,7 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(sender).sendMessage(contains("No admin log file found"));
+        verify(sender).sendMessage(eq(MessageUtil.get("adminlog-empty")));
     }
 
     @Test
@@ -192,8 +197,8 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[]{"10"});
         assertTrue(result);
-        verify(sender).sendMessage(contains("Admin Action Log"));
-        verify(sender).sendMessage(contains("══════════════════════"));
+        verify(sender).sendMessage(contains(MessageUtil.get("adminlog-header")));
+        verify(sender).sendMessage(contains(MessageUtil.get("adminlog-footer")));
     }
 
     @Test
@@ -222,7 +227,7 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(sender).sendMessage(contains("(Empty)"));
+        verify(sender).sendMessage(eq(MessageUtil.get("adminlog-empty-log")));
     }
 
     @Test
@@ -235,6 +240,6 @@ class AdminLogCommandTest {
 
         boolean result = cmd.onCommand(sender, command, "adminlog", new String[0]);
         assertTrue(result);
-        verify(sender).sendMessage(contains("Failed to read admin logs"));
+        verify(sender).sendMessage(eq(MessageUtil.get("admin-log-read-error")));
     }
 }

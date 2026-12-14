@@ -67,6 +67,7 @@ class PlayerRevivalUtilTest {
         testDir.mkdirs();
         when(plugin.getDataFolder()).thenReturn(testDir);
         when(plugin.getLogger()).thenReturn(logger);
+        when(plugin.getMainServerListener()).thenReturn(mock(org.ssoggy.ssoggysouls.listener.MainServerListener.class));
 
         RPStatic.CLIENT = plugin;
 
@@ -90,6 +91,13 @@ class PlayerRevivalUtilTest {
             runnable.run();
             return null;
         }).when(scheduler).runTaskLater(eq(plugin), any(Runnable.class), anyLong());
+
+        // Immediately execute scheduled runTaskAsynchronously calls
+        doAnswer(invocation -> {
+            Runnable runnable = invocation.getArgument(1);
+            runnable.run();
+            return null;
+        }).when(scheduler).runTaskAsynchronously(eq(plugin), any(Runnable.class));
 
         RPStatic.DEAD_LOCATIONS = new HashMap<>();
         RPStatic.DEAD_HOLDERS = new HashMap<>();
@@ -130,7 +138,10 @@ class PlayerRevivalUtilTest {
 
         PlayerRevivalUtil.restoreOnlineSpectator(plugin, playerData);
 
-        verify(scheduler).runTask(eq(plugin), any(Runnable.class));
+        // With null DLC state there is nothing to persist and no online player to restore,
+        // so no task is scheduled at all
+        verify(scheduler, never()).runTask(eq(plugin), any(Runnable.class));
+        verify(scheduler, never()).runTaskAsynchronously(eq(plugin), any(Runnable.class));
     }
 
     @Test

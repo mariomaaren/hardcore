@@ -53,11 +53,16 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
     private static final String CMD_PREFIX = "/revivalconfig ";
     private static final String AQUA_LABEL_SUFFIX = ":</aqua> ";
 
+    // Escape user-derived values before they land in MiniMessage-rendered output
+    private static String esc(String value) {
+        return net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(value == null ? "" : value);
+    }
+
     private static String buildErrorComponent(String baseCommand, String invalidArg) {
         String safeBase = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(baseCommand);
         String safeInvalid = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(invalidArg);
 
-        return "<click:suggest_command:'" + baseCommand + "'><hover:show_text:'<gray>Click to auto-fill this command</gray>'>" +
+        return "<click:suggest_command:'" + baseCommand + "'><hover:show_text:'" + org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("usage-autofill-hint-mm") + "'>" +
                safeBase + " >><red>" + safeInvalid + "</red><<</hover></click>";
     }
 
@@ -94,36 +99,43 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
     private void executeReloadCMD(RPCommandOutput result) {
         RPConfig.init();
         result.success = COMMANDOUTPUTENUM.INFO;
-        result.message = "reloading...";
-        result.details = "Supposed to do some crazy reload logic but it's not implemented yet."; //Optional
+        result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-reloading");
+        result.details = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-reload-details"); //Optional
     }
 
     private void executeTimerCMD(String who, String where, RPCommandOutput result, String label) {
         if (!RPStatic.CONFIG_TIMERS.containsKey(where)) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "Invalid timer: " + where;
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-timer", "key", esc(where));
             return;
         }
         try {
             int whoInt = Integer.parseInt(who);
             if (whoInt < 0) {
                 result.success = COMMANDOUTPUTENUM.FALSE;
-                result.message = "Timer value must be a non-negative number.";
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-timer-negative");
                 return;
             }
             byte status = RPConfig.setConfigTimer(where, whoInt);
             result.success = COMMANDOUTPUTENUM.valueOf(status);
-            result.message = (status == 1) ? "Set " + where + " to " + whoInt : "Failed to update configuration.";
+            result.message = (status == 1)
+                    ? org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set", "key", esc(where), "value", whoInt)
+                    : org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set-failed");
         } catch (NumberFormatException e) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "Timer value must be a number. Click to fix: <click:suggest_command:'/" + label + " timer " + where + " '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/" + label + " timer " + where + " </gray></hover></click>";
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-timer-not-number", "label", esc(label), "key", esc(where));
         }
     }
 
     private void executeGameruleCMD(String who, String where, RPCommandOutput result) {
+        if (!RPStatic.CONFIG_RULES.containsKey(where)) {
+            result.success = COMMANDOUTPUTENUM.FALSE;
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-gamerule", "key", esc(where));
+            return;
+        }
         boolean whoBool = Boolean.parseBoolean(who);
         result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setConfigRule(where, whoBool));
-        result.message = "Set " + where + " to " + whoBool;
+        result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-set", "key", esc(where), "value", whoBool);
     }
 
     private void executeStructureCMD(String who, String what, String where, RPCommandOutput result) {
@@ -133,12 +145,12 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
         OPTIONEDITENUM action = OPTIONEDITENUM.getEnumFromVal(what);
         if (!RPStatic.BLOCK_TAGS.containsKey(where)) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "Invalid structure: " + where;
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-structure", "key", esc(where));
             return;
         }
         if (action == null) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "Use add, remove, or reset.";
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-edit-usage");
             return;
         }
 
@@ -148,7 +160,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     whoMat = Material.getMaterial(who);
                     if (whoMat == null) {
                         result.success = COMMANDOUTPUTENUM.FALSE;
-                        result.message = "Invalid BlockMaterial entered";
+                        result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-block");
                         break;
                     }
 
@@ -156,21 +168,21 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     whoSet.add(whoMat);
                     result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
                     whoName = whoMat.name();
-                    result.message = "Added " + whoName + " to " + where;
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-added", "block", esc(whoName), "key", esc(where));
 
                     break;
                 }
 
                 whoSet = new java.util.LinkedHashSet<>(BlocksHolder.SET_BLOCKS);
                 result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
-                result.message = "Added everything to " + where;
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-added-all", "key", esc(where));
                 break;
             case OPTIONEDITENUM.REMOVE: // remove
                 if (!Objects.equals(who, "ALL")) {
                     whoMat = Material.getMaterial(who);
                     if (whoMat == null) {
                         result.success = COMMANDOUTPUTENUM.FALSE;
-                        result.message = "Invalid BlockMaterial entered";
+                        result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-invalid-block");
                         return;
                     }
 
@@ -179,17 +191,17 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     whoSet.remove(whoMat);
                     result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
                     whoName = whoMat.name();
-                    result.message = "Removed " + whoName + " from " + where;
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-removed", "block", esc(whoName), "key", esc(where));
                     return;
                 }
 
                 whoSet = Set.of();
                 result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.setBlockTag(where, whoSet));
-                result.message = "Removed everything from " + where;
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-removed-all", "key", esc(where));
                 break;
             case OPTIONEDITENUM.RESET: // reset
                 result.success = COMMANDOUTPUTENUM.valueOf(RPConfig.resetBlockTag(where));
-                result.message = "Reset values in " + where;
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-reset", "key", esc(where));
                 break;
         }
     }
@@ -197,6 +209,9 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
     @SuppressWarnings("java:S3516") // onCommand always returns true by design (Bukkit CommandExecutor convention)
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "revivalplus.commands")) {
+            return true;
+        }
         RPCommandOutput result = new RPCommandOutput();
         String plOpt1 = args.length == 0 ? "" : args[0];
         String opt1 = cmdKeywords.getOrDefault(plOpt1.toLowerCase(), "");
@@ -204,7 +219,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
         OPTIONCONFIGENUM option = OPTIONCONFIGENUM.getEnumFromVal(opt1);
         if (option == null) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "Please use <click:suggest_command:'/revivalconfig '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/revivalconfig \\<structure|gamerule|timer|reload\\></gray></hover></click>";
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-usage");
         } else {
             switch (option) {
                 case OPTIONCONFIGENUM.STRUCTURE -> handleStructure(args, result);
@@ -222,7 +237,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
 
         if (result.success == COMMANDOUTPUTENUM.NULL) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "Something went wrong, check the console for more details";
+            result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-error");
             RPStatic.LOGGER.severe(plOpt1);
         }
 
@@ -248,7 +263,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                 for (Material mat : materials) {
                     names.add(mat.name());
                 }
-                result.message = "Contents inside of <aqua>" + args[1] + AQUA_LABEL_SUFFIX + names;
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-contents", "key", esc(args[1]), "list", esc(names.toString()));
                 break;
             case 3:
                 if (!Objects.equals(args[2], "reset")) {
@@ -270,7 +285,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
             case 0, 1:
                 result.success = COMMANDOUTPUTENUM.FALSE;
                 result.message = buildErrorComponent(CMD_PREFIX + (args.length > 0 ? args[0] + " " : ""), "");
-                result.details = "Command is incomplete."; // Optional
+                result.details = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-incomplete"); // Optional
                 break;
             case 2:
                 if (!RPStatic.CONFIG_RULES.containsKey(args[1])) {
@@ -279,7 +294,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     break;
                 }
                 result.success = COMMANDOUTPUTENUM.INFO;
-                result.message = "<aqua>" + args[1] + AQUA_LABEL_SUFFIX + (RPStatic.CONFIG_RULES.get(args[1])).toString();
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-value", "key", esc(args[1]), "value", esc(RPStatic.CONFIG_RULES.get(args[1]).toString()));
                 break;
             default:
                 executeGameruleCMD(args[2], args[1], result);
@@ -292,7 +307,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
             case 0, 1:
                 result.success = COMMANDOUTPUTENUM.FALSE;
                 result.message = buildErrorComponent(CMD_PREFIX + (args.length > 0 ? args[0] + " " : ""), "");
-                result.details = "Command is incomplete."; // Optional
+                result.details = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-incomplete"); // Optional
                 break;
             case 2:
                 if (!RPStatic.CONFIG_TIMERS.containsKey(args[1])) {
@@ -301,7 +316,7 @@ public class RPConfigCommand implements CommandExecutor, TabCompleter {
                     break;
                 }
                 result.success = COMMANDOUTPUTENUM.INFO;
-                result.message = "<aqua>" + args[1] + AQUA_LABEL_SUFFIX + (RPStatic.CONFIG_TIMERS.get(args[1])).toString() + "s";
+                result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("config-value", "key", esc(args[1]), "value", esc(RPStatic.CONFIG_TIMERS.get(args[1]) + "s"));
                 break;
             default:
                 executeTimerCMD(args[2], args[1], result, label);

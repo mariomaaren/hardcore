@@ -32,13 +32,20 @@ public class SetLimboSpawnCommand implements CommandExecutor {
         }
 
         if (PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)) {
-            PermissionUtil.sendSecurityBlockMessage(sender);
+            PermissionUtil.sendSecurityBlockMessage(sender, plugin);
             return true;
         }
 
         if (!(sender instanceof Player player)) {
             sender.sendMessage(MessageUtil.get("command-only-players"));
             return false;
+        }
+
+        // The Limbo spawn is only meaningful on the Limbo server; running this on
+        // Main would write Main's world name into limbo.spawn
+        if (!plugin.isLimboServer()) {
+            player.sendMessage(MessageUtil.get("not-limbo-server"));
+            return true;
         }
 
         Location loc = player.getLocation();
@@ -52,7 +59,7 @@ public class SetLimboSpawnCommand implements CommandExecutor {
         World world = loc.getWorld();
         String worldName = world != null ? world.getName() : "unknown";
 
-        org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
             AdminLogger.log(plugin, player.getName(), "set the limbo spawn to " + String.format(java.util.Locale.ROOT, "%.1f, %.1f, %.1f", loc.getX(), loc.getY(), loc.getZ()) + " in " + worldName)
         );
 

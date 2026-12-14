@@ -27,6 +27,8 @@ SSoggySouls uses a `config.yml` file that is automatically generated when you fi
 
 **Location:** `plugins/SSoggySouls/config.yml` on both servers
 
+> **Upgrades:** On startup, SSoggySouls automatically adds any *new* default keys to your existing `config.yml` (your current values are never overwritten). New message/option keys introduced by an update will never be missing.
+
 > **Important:** After editing the config file, either:
 >
 > - Restart both servers, or
@@ -41,15 +43,15 @@ The Fabric version of SSoggySouls uses a `ssoggysouls.json` file for configurati
 
 **Location:** `config/ssoggysouls.json`
 
-> **Note:** Configuration options are mostly identical to the Bukkit version but use JSON format. You can edit this file manually while the server is stopped.
+> **Note:** Configuration options mirror the Bukkit version but use JSON format with camelCase keys — e.g. Paper's `hrm.drop-heads` is `"dropHeads": true` here, `lives.default` is `"defaultLives"`, `database.type` is `"databaseType"`. You can edit this file manually while the server is stopped.
 
 ______________________________________________________________________
 
 ## Forge & NeoForge Mod Configuration
 
-The Forge and NeoForge versions of SSoggySouls use either a `ssoggysouls.toml` or `ssoggysouls.json` file for configuration, depending on your version.
+The Forge and NeoForge versions of SSoggySouls use a `ssoggysouls.json` file for configuration.
 
-**Location:** `config/ssoggysouls.toml` (or `.json`)
+**Location:** `config/ssoggysouls.json`
 
 > **Note:** Configuration options are designed to be consistent across all versions (Bukkit, Fabric, Forge, and NeoForge). You can edit these files manually while the server is stopped.
 >
@@ -237,6 +239,8 @@ database:
   username: "root"               # MySQL username
   password: "CHANGE_ME_SECURE_PASSWORD"           # MySQL password - CHANGE THIS!
   pool-size: 5                   # Connection pool size
+  ssl-mode: "VERIFY_IDENTITY"    # MySQL SSL mode (PREFERRED/VERIFY_IDENTITY etc.)
+  max-pool-size: 1               # Extra emergency pool connections (usually 0-1)
   table-name: "hardcore_players" # Table name (default is fine)
 ```
 
@@ -276,9 +280,9 @@ lives:
 
   on-revive: 1                    # Lives restored when revived
 
-  grace-period: "24h"             # New player protection period
+  grace-period: "0"              # New player protection period ("24h", "2h30m", "90m"; "0" = disabled)
 
-  revive-cooldown-seconds: 30     # Post-revival death protection
+  revive-cooldown-seconds: 30     # Post-revival death protection (shown in /pstatus and /psadmin info while active)
 
 ```
 
@@ -324,7 +328,7 @@ How many lives a dead player gets back when revived. Options:
 ### Grace Period
 
 ```yaml
-grace-period: "24h"
+grace-period: "0"     # "0" = disabled (the default); e.g. "24h" protects new players for a day
 
 ```
 
@@ -369,7 +373,16 @@ main:
 
   send-to-limbo-delay-ticks: 20   # Delay before Limbo transfer (1 sec)
 
+  welcome-message: true           # Greet first-time players with their starting lives + /pstatus hint
+  join-status-message: false      # Also remind returning players of their lives/status on every join
+
+  hybrid-bossbar: true             # Boss bar countdown during the hybrid revive window (Paper only)
+  hybrid-bossbar-color: RED       # Boss bar color: BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW (Paper only)
+  tab-lives-footer: true          # Show each player their own lives in the tab-list footer (Paper only)
+
 ```
+
+The `tab-lives-footer` footer text is customizable via the `tab-footer-alive` / `tab-footer-dead` messages (Paper only — the loaders have no per-player tab footer). Both support `%lives%`, `%max%` and `%deaths%`.
 
 > **SQLite single-server note:** SQLite always uses spectator mode. Use MySQL with a proxy/Limbo server for `hybrid` or `limbo`.
 
@@ -378,6 +391,8 @@ main:
 ```yaml
 death-mode: "hybrid"
 hybrid-timeout-seconds: 300
+hybrid-bossbar: true
+hybrid-bossbar-color: RED        # BLUE, GREEN, PINK, PURPLE, RED, WHITE or YELLOW
 
 ```
 
@@ -386,6 +401,8 @@ hybrid-timeout-seconds: 300
 - Player loses a life and enters spectator mode on Main
 
 - Team has 5 minutes (configurable) to revive them
+
+- While the window is open, the player sees a periodic action-bar countdown (every 5s) and, if `hybrid-bossbar: true`, a boss bar counting down in real time (color via `hybrid-bossbar-color`)
 
 - If not revived within timeout, player transfers to Limbo
 
@@ -465,6 +482,8 @@ Configure the Limbo server (only applies on Limbo server).
 ```yaml
 limbo:
   check-interval-seconds: 3       # How often to check for revivals
+  allowed-commands: []             # Extra commands dead players may run in Limbo
+  reminder-interval-seconds: 15   # Action-bar revive reminder for dead players, in Limbo and as spectators/ghosts on Main (0 = off)
 
 # --- BUKKIT ONLY ---
   spawn:
@@ -475,10 +494,12 @@ limbo:
     yaw: 0.0
     pitch: 0.0
 
-# --- FABRIC ONLY (ssoggysouls.json) ---
+# --- LOADERS (Fabric/Forge/NeoForge ssoggysouls.json) ---
+#  "limboAllowedCommands": [],
+#  "limboReminderIntervalSeconds": 15,
 #  "limboSpawnWorld": "minecraft:overworld",
 #  "limboSpawnX": 0.5,
-#  "limboSpawnY": 65.0,
+#  "limboSpawnY": 100.0,
 #  "limboSpawnZ": 0.5,
 #  "limboSpawnYaw": 0.0,
 #  "limboSpawnPitch": 0.0
@@ -498,6 +519,30 @@ How frequently the Limbo server checks the database for revival requests. Lower 
 - `3` - Balanced (default, recommended)
 
 - `5` - Less responsive (low database load)
+
+### Allowed Commands in Limbo
+
+```yaml
+allowed-commands: []    # e.g. ["/spawn", "/home", "/deathlist"]
+```
+
+```json
+"limboAllowedCommands": []    // e.g. ["/spawn", "/home", "/deathlist"]  (loaders)
+```
+
+Dead players on Limbo can only run a built-in list of commands (`/msg`, `/tell`, `/r`, `/reply`, `/help`, `/list`, `/pstatus`, `/psadmin`, `/psa`, `/revive`, `/psetlives`). Add your own here — entries may be written with or without the leading slash. Useful for letting dead players teleport home (`/home`), see public deaths (`/deathlist`), or similar. Changes apply on `/psadmin reload` or restart.
+
+### Revive Reminder Interval
+
+```yaml
+reminder-interval-seconds: 15   # 0 disables it (also applies to dead spectators/ghosts on Main)
+```
+
+```json
+"limboReminderIntervalSeconds": 15   // 0 disables; also applies to dead players on Main (loaders)
+```
+
+How often dead players (in Limbo, and as spectators/ghosts on Main) see the action-bar "waiting for a revive" reminder. Set to `0` to turn the reminder off entirely.
 
 ### Spawn Location
 
@@ -564,6 +609,8 @@ drop-heads: true
 ```
 
 When a player loses all lives, their head drops at the death location. These heads are used in ritual structures for revival.
+
+Related options: `head-place-as-block` (place the head as a skull block instead of an item), `head-no-despawn` (heads never despawn), `head-fireproof` (heads survive fire/lava).
 
 ### Death Location Messages
 
@@ -648,11 +695,13 @@ lose-inventory: false                 # Do players drop inventory upon hardcore 
 restrict-menu-access: true            # Can ghosts open menus?
 creative-players-drop-heads: false    # Do creative players drop heads?
 keep-structure-base: true             # Does structure remain after revival?
-head-effects: true                    # Slowness/Health Boost/Resistance when wearing heads?
+head-wearing-effects: true            # Slowness/Health Boost/Resistance when wearing heads?
 head-burns-in-lava: false             # Do heads burn? (If false, placed as block)
 ritual-lightning-strike: true         # Strike lightning on revival?
 ritual-totem-effect: true             # Show totem animation on revival?
 ghost-mode-particles: false           # Show Dragon Breath particles for ghosts?
+death-sound: true                     # Dramatic sound when you lose your final life
+revive-sound: true                    # Sound when you are revived
 
 # -- TIMERS --
 trusted-obituary-after: 60            # Minutes until death is visible to 'trusted' in /deathlist
@@ -663,13 +712,17 @@ revive-resistance-ticks: 100          # Ticks of Resistance given after revive (
 revive-glowing-ticks: 100             # Ticks of Glowing given after revive
 
 # -- STRUCTURE BLOCK TAGS --
-# Customize the blocks used for the revival structure
+# Customize the blocks used for the revival structure.
+# Defaults (classic HRM ritual): soul sand corners, wither roses, a beacon-base
+# block in the center, any fence, any stairs — see config.yml for full lists.
 soul-sand-blocktag:
-  - "CRYING_OBSIDIAN"
-  - "OBSIDIAN"
+  - "SOUL_SAND"
+  - "SOUL_SOIL"
 flower-blocktag:
-  - "SOUL_TORCH"
-  - "REDSTONE_TORCH"
+  - "WITHER_ROSE"
+ore-blocktag:        # center block of the beacon base (see config.yml for the default list)
+fence-blocktag:       # any fence works for the frame
+stair-blocktag:       # any stairs work for the frame
 # ... (see config.yml for full lists)
 ```
 
@@ -765,9 +818,16 @@ messages:
   death-life-lost: "&cYou lost a life! &7Remaining: &e%lives%"
   death-last-life: "&c&l⚠ FINAL WARNING! &cYou are on your last life. Be careful!"
   revive-success: "&a&l✦ REVIVED! &aReturning to the world of the living..."
+  extralife-name: \"&a&lExtra Life\"        # Extra Life item name
+  skull-item-name: \"&d&lRevive Skull\"      # Revive Skull item name
+  head-item-name: \"&e%player%'s Head\"      # Dropped player head name
   # ... many more messages
 
 ```
+
+> **Tip:** Every player-facing string is a message key on all platforms — including item names and lore, menu titles, command output, and click hints. On Paper they live in `config.yml` under `messages:`; on Fabric/Forge/NeoForge they live in the mod config file under the `messages` map. Run `/psadmin reload` (or `/revivalconfig reload`) to apply edits without a restart.
+
+> **MiniMessage (Paper):** messages rendered as rich text — menus, the death list, usage hints, titles — also support MiniMessage tags on Paper: `<gold>`, `<bold>`, `<click:copy_to_clipboard:'...'>`, `<click:suggest_command:'/revive '>`, `<hover:show_text:'...'>`. Placeholders like `%player%`, `%lives%`, `%time%`, `%deaths%` are substituted per message. Loaders render plain §-codes only.
 
 ### Color Codes
 
@@ -807,13 +867,31 @@ messages:
 
 - `%lives%` - Player's current lives
 
+- `%deaths%` - Total deaths (shown in `/pstatus` and `/psadmin info`)
+
 - `%player%` - Player name
 
-- `%timeout%` - Timeout duration (hybrid mode)
+- `%timeout%` / `%time%` / `%duration%` - Durations and countdowns (hybrid mode, grace, revive window)
 
 - `%time_remaining%` - Grace period remaining
 
 - `%max%` - Maximum lives
+
+- `%coords%`, `%x%`, `%y%`, `%z%`, `%world%`, `%namespace%` - Death/head locations
+
+- `%uuid%` - Player UUID (click-to-copy in `/psadmin info`)
+
+- `%input%` - Invalid user input (e.g. a bad time format)
+
+- `%total%` - Stacked grace total remaining
+
+- `%state%` / `%status%` - On/off/debug state values
+
+- `%version%`, `%mode%`, `%db%` - Plugin version, server mode (main/limbo), database type (`/psadmin version`)
+
+- `%usage%`, `%desc%` - Admin help line parts
+
+- `%key%`, `%value%`, `%label%`, `%list%`, `%action%`, `%block%`, `%current%`, `%parts%`, `%relation%`, `%debug%`, `%age%` - DLC command output parts (`/revivalconfig`, `/deathlist`, `/trust`)
 
 ### Example: Custom Messages
 
@@ -832,7 +910,7 @@ ______________________________________________________________________
 ## Advanced Options
 
 ```yaml
-check-for-updates: true          # Check for new versions on Modrinth
+check-for-updates: true          # Check for new versions (GitHub releases) at startup and every 6h; OPs also get an in-game notice on join
 
 hardcore-hearts: true            # Display hardcore hearts cosmetically
 
@@ -847,7 +925,7 @@ check-for-updates: true
 
 ```
 
-When enabled, the plugin checks Modrinth on startup for newer versions and displays update notices in console.
+When enabled, the plugin checks the GitHub releases API on startup for newer versions and displays update notices in console (downloads are on Modrinth).
 
 ### Hardcore Hearts
 
@@ -868,6 +946,16 @@ debug: false
 ```
 
 Enable detailed debug logging to console. Only useful for troubleshooting. Turn on if you're having issues and need more information.
+
+### Admin Log
+
+```yaml
+admin-log:
+  allow-all-players: false   # true = anyone can run /adminlog
+  trusted-viewers: []        # UUIDs or usernames allowed to run /adminlog without OP
+```
+
+Every admin action (`/psadmin …`, `/psetlives`, `/revive`, `/setlimbospawn`) — and every command blocked by the Limbo OP security check — is appended to `plugins/SSoggySouls/admin.log` (rotated to `admin.log.1` past 5 MB). Players with the `ssoggysouls.adminlog` permission (default: OP), listed in `trusted-viewers`, or — if `allow-all-players` is `true` — everyone can view it in-game with `/adminlog [lines]`.
 
 ______________________________________________________________________
 

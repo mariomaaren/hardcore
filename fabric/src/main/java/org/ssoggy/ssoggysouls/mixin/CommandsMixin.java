@@ -3,7 +3,6 @@ package org.ssoggy.ssoggysouls.mixin;
 import com.mojang.brigadier.ParseResults;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +17,7 @@ public class CommandsMixin {
     private void onPerformCommand(ParseResults<CommandSourceStack> parseResults, String command, CallbackInfo ci) {
         CommandSourceStack source = parseResults.getContext().getSource();
         if (source.getEntity() instanceof ServerPlayer player && LimboServerListener.shouldBlockCommand(player, command)) {
-            player.sendSystemMessage(Component.literal("You cannot use commands in your current state."));
+            player.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.get("limbo-cannot-leave"));
             ci.cancel();
         }
     }

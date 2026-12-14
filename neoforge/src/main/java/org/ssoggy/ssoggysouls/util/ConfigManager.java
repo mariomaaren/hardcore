@@ -28,6 +28,7 @@ public class ConfigManager {
                     config = new ModConfig();
                 } else {
                     config.mergeDefaultMessages();
+                    config.validateLives();
                 }
             } catch (IOException | com.google.gson.JsonParseException e) {
                 // Fall back to defaults in memory but leave the user's (possibly broken) file
@@ -37,6 +38,7 @@ public class ConfigManager {
             }
         } else {
             config = new ModConfig();
+            config.validateLives();
             save();
             org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.info("""
                     
@@ -78,11 +80,13 @@ public class ConfigManager {
 
     public static class ModConfig {
         // --- Core Lives System ---
-        private int defaultLives = 3;
+        private int defaultLives = 2; // matches config.yml lives.default and the README
         private int onReviveLives = 1;
         private int maxLives = 5;
         private String gracePeriod = "0"; // e.g., "24h"
         private int reviveCooldownSeconds = 30;
+        private boolean welcomeMessage = true; // main.welcome-message
+        private boolean joinStatusMessage = false; // main.join-status-message
 
         // --- Database & Proxy (Multiplayer) ---
         private boolean isLimboServer = false;
@@ -99,6 +103,8 @@ public class ConfigManager {
         // --- Security ---
         private boolean limboOpSecurityCheck = true;
         private java.util.List<String> limboTrustedAdmins = new java.util.ArrayList<>();
+        private java.util.List<String> limboAllowedCommands = new java.util.ArrayList<>(); // limbo.allowed-commands
+        private int limboReminderIntervalSeconds = 15; // limbo.reminder-interval-seconds
 
         // --- Database Connection ---
         private String databaseType = "sqlite"; // "sqlite" or "mysql"
@@ -120,6 +126,9 @@ public class ConfigManager {
         private boolean ritualLightningStrike = true;
         private boolean ritualTotemEffect = true;
         private boolean leaveStructureBase = true;
+        private boolean deathSound = true;
+        private boolean deathLocationMessage = true;
+        private boolean reviveSound = true;
 
         // --- DLC / Ghost Mode ---
         private boolean loseInventory = false;
@@ -140,6 +149,25 @@ public class ConfigManager {
         private java.util.Map<String, String> messages = new java.util.HashMap<>();
 
         /** Adds default messages missing from an older config file, keeping configured ones. */
+                /** Logs warnings and clamps nonsensical lives settings. */
+        void validateLives() {
+            if (defaultLives < 0) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("defaultLives is negative (" + defaultLives + "); treating as 0.");
+                defaultLives = 0;
+            }
+            if (onReviveLives < 0) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("onReviveLives is negative (" + onReviveLives + "); treating as 0.");
+                onReviveLives = 0;
+            }
+            if (maxLives < 1) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("maxLives is " + maxLives + " (must be at least 1); using 1.");
+                maxLives = 1;
+            }
+            if (defaultLives > maxLives) {
+                org.ssoggy.ssoggysouls.SSoggySoulsMod.LOGGER.warn("defaultLives (" + defaultLives + ") exceeds maxLives (" + maxLives + "); new players will start capped.");
+            }
+        }
+
         void mergeDefaultMessages() {
             if (messages == null) {
                 messages = new java.util.HashMap<>();
@@ -149,15 +177,15 @@ public class ConfigManager {
 
         // --- Structure Block Tags ---
         @com.google.gson.annotations.SerializedName("soulSandBlocktag")
-        private java.util.List<String> soulSandBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("CRYING_OBSIDIAN", "OBSIDIAN"));
+        private java.util.List<String> soulSandBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("SOUL_SAND", "SOUL_SOIL"));
         @com.google.gson.annotations.SerializedName("flowerBlocktag")
-        private java.util.List<String> flowerBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("SOUL_TORCH", "REDSTONE_TORCH"));
+        private java.util.List<String> flowerBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("WITHER_ROSE"));
         @com.google.gson.annotations.SerializedName("oreBlocktag")
-        private java.util.List<String> oreBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("ENCHANTING_TABLE"));
+        private java.util.List<String> oreBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("BEACON", "GOLD_BLOCK", "IRON_BLOCK", "DIAMOND_BLOCK", "EMERALD_BLOCK", "NETHERITE_BLOCK"));
         @com.google.gson.annotations.SerializedName("fenceBlocktag")
         private java.util.List<String> fenceBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("OAK_FENCE", "SPRUCE_FENCE", "BIRCH_FENCE", "JUNGLE_FENCE", "ACACIA_FENCE", "DARK_OAK_FENCE", "MANGROVE_FENCE", "CHERRY_FENCE", "BAMBOO_FENCE", "CRIMSON_FENCE", "WARPED_FENCE", "NETHER_BRICK_FENCE"));
         @com.google.gson.annotations.SerializedName("stairBlocktag")
-        private java.util.List<String> stairBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("MAGMA_BLOCK"));
+        private java.util.List<String> stairBlockTag = new java.util.ArrayList<>(java.util.Arrays.asList("OAK_STAIRS", "SPRUCE_STAIRS", "BIRCH_STAIRS", "JUNGLE_STAIRS", "ACACIA_STAIRS", "DARK_OAK_STAIRS", "MANGROVE_STAIRS", "CHERRY_STAIRS", "BAMBOO_STAIRS", "CRIMSON_STAIRS", "WARPED_STAIRS", "STONE_STAIRS", "COBBLESTONE_STAIRS", "BRICK_STAIRS", "NETHER_BRICK_STAIRS", "QUARTZ_STAIRS", "SANDSTONE_STAIRS", "RED_SANDSTONE_STAIRS", "PRISMARINE_STAIRS", "PURPUR_STAIRS", "BLACKSTONE_STAIRS", "POLISHED_BLACKSTONE_STAIRS", "COBBLED_DEEPSLATE_STAIRS", "POLISHED_DEEPSLATE_STAIRS", "RED_NETHER_BRICK_STAIRS", "END_STONE_BRICK_STAIRS", "CUT_COPPER_STAIRS", "WAXED_CUT_COPPER_STAIRS"));
 
         // --- Debug ---
         private boolean debug = false;
@@ -168,17 +196,176 @@ public class ConfigManager {
             messages.put("usage-revive", "§cUsage: /revive <player>");
             messages.put("usage-psetlives", "§cUsage: /psetlives <player> <lives>");
             messages.put("usage-psetlives-player", "§cUsage: /psetlives %player% <lives>");
+            messages.put("usage-psadmin", "§cUsage: /psadmin <lives set|give|take <player> <n> | revive <player> | kill <player> | grace set|remove <player> [time] | confirm <overwrite|stack|cancel> | reset <player> | info <player> | reload | version | help | debug <on|off>");
+            messages.put("usage-psadmin-debug", "§cUsage: /psadmin debug <on|off>");
+            messages.put("admin-help-header", "§6§l══ SSoggySouls Admin ══");
+            messages.put("admin-help-footer", "§6§l═══════════════════════");
+            messages.put("admin-help-line", "§e%usage% §7- §f%desc%");
+            messages.put("admin-help-lives-set", "Set lives");
+            messages.put("admin-help-lives-give", "Add lives");
+            messages.put("admin-help-lives-take", "Remove lives");
+            messages.put("admin-help-grace-set", "Grant grace (e.g., 1h30m, 2h, 90m; a bare number means hours)");
+            messages.put("admin-help-grace-remove", "Remove grace");
+            messages.put("admin-help-confirm", "Confirm grace operation");
+            messages.put("admin-help-kill", "Force-kill");
+            messages.put("admin-help-revive", "Revive");
+            messages.put("admin-help-reset", "Reset to defaults");
+            messages.put("admin-help-info", "Detailed info");
+            messages.put("admin-help-reload", "Reload config");
+            messages.put("admin-help-version", "Show plugin version, mode and database type");
+            messages.put("admin-help-debug", "Toggle debug logging");
+            messages.put("admin-version", "§6SSoggySouls §ev%version% §7- mode: §e%mode% §7- database: §e%db% §7- debug: §e%debug%");
             messages.put("click-to-autofill", "§7Click to autofill");
             messages.put("admin-log-read-error", "§cCould not read the admin log. Check the server console.");
             messages.put("death-life-lost", "§cYou lost a life! §7Remaining: §e%lives%");
             messages.put("death-last-life", "§c§l⚠ FINAL WARNING! §cYou are on your last life. Be careful!");
             messages.put("revive-success", "§a§l✦ REVIVED! §aReturning to the world of the living...");
+            messages.put("title-revived", "§a§l✦ REVIVED ✦");
+            messages.put("reload-success", "§aConfiguration reloaded.");
+            messages.put("admin-debug-status", "§eDebug mode is currently %state%");
+            messages.put("admin-debug-on", "§aON");
+            messages.put("admin-debug-off", "§cOFF");
+            messages.put("admin-debug-toggled", "§eDebug mode %state%");
+            messages.put("admin-already-dead", "§c%player% is already dead.");
+            messages.put("admin-killed", "§c%player% §7has been force-killed.");
+            messages.put("admin-grace-removed", "§aGrace period removed for §e%player%§a.");
+            messages.put("admin-grace-invalid-time", "§cInvalid time format: %input%. Use e.g. 1h30m, 2h, 90m (a bare number means hours)");
+            messages.put("admin-grace-set-duration", "§aGrace period set for §e%player%§a (%duration% from now).");
+            messages.put("usage-psadmin-grace", "§cUsage: /psadmin grace <set|remove> <player> [time]");
+            messages.put("usage-psadmin-grace-set", "§cUsage: /psadmin grace set <player> <time> (e.g., 1h30m, 2h, 90m; a bare number means hours)");
+            messages.put("usage-psadmin-confirm", "§cUsage: /psadmin confirm <overwrite|stack|cancel>");
+            messages.put("admin-grace-none", "§e%player% §7does not have an active grace period.");
+            messages.put("admin-grace-active", "§e%player% §7already has an active grace period (§e%time_remaining% §7remaining).");
+            messages.put("admin-grace-overwritten", "§aGrace period overwritten for §e%player%§a (%duration% from now).");
+            messages.put("admin-grace-stacked", "§aGrace period stacked for §e%player%§a (total remaining: %total%).");
+            messages.put("admin-grace-cancelled", "§7Grace period operation cancelled.");
+            messages.put("admin-confirm-choose", "§7Choose an option:");
+            messages.put("admin-confirm-overwrite", "  §a/psadmin confirm overwrite §7- Overwrite with new grace period");
+            messages.put("admin-confirm-stack", "  §a/psadmin confirm stack §7- Stack (add time to existing)");
+            messages.put("admin-confirm-cancel", "  §a/psadmin confirm cancel §7- Cancel the operation");
+            messages.put("admin-confirm-none-pending", "§cNo pending grace confirmation found. Use /psadmin grace set first.");
+            messages.put("admin-confirm-expired", "§cGrace confirmation expired. Please run /psadmin grace set again.");
+            messages.put("admin-confirm-invalid-option", "§cInvalid option. Use: /psadmin confirm <overwrite|stack|cancel>");
+            messages.put("confirm-overwrite-hint", "§7Overwrite with new grace period");
+            messages.put("confirm-stack-hint", "§7Stack (add time to existing)");
+            messages.put("confirm-cancel-hint", "§7Cancel the operation");
+            messages.put("confirm-overwrite-label", "§a§lOverwrite");
+            messages.put("confirm-stack-label", "§e§lStack");
+            messages.put("confirm-cancel-label", "§c§lCancel");
+            messages.put("admin-reset", "§a%player% §7reset to defaults (§e%lives% lives§7).");
+            messages.put("admin-info-header", "§6§l══ Player Info ══");
+            messages.put("admin-info-status", "§7Status: %status%");
+            messages.put("admin-info-player", "§7Player: §f%player%");
+            messages.put("admin-info-uuid", "§7UUID: §f%uuid%");
+            messages.put("admin-info-uuid-copy-hint", "§7Click to copy UUID");
+            messages.put("admin-info-lives", "§7Lives: §e%lives% §8(%deaths% deaths)");
+            messages.put("admin-info-dead", "§4Dead");
+            messages.put("admin-info-alive", "§aAlive");
+            messages.put("admin-info-last-death", "§7Last death: %time%");
+            messages.put("admin-info-never", "§7Never");
+            messages.put("admin-info-online", "§7Online: %status%");
+            messages.put("admin-info-offline", "§cOffline");
+            messages.put("admin-info-gamemode", "§a%mode%");
+            messages.put("admin-info-grace", "§7Grace: %status%");
+            messages.put("admin-info-cooldown", "§7Revive protection: §e%time%§7 remaining.");
+            messages.put("admin-grace-remaining", "§a%time% remaining");
+            messages.put("admin-grace-disabled", "§7Disabled");
+            messages.put("admin-grace-expired", "§7Expired");
+            messages.put("admin-info-first-join", "§7First Join: §f%time%");
+            messages.put("command-error-database", "§cUnable to process your request right now. Please try again.");
+            messages.put("adminlog-empty", "§cNo admin logs found.");
+            messages.put("adminlog-copy-hint", "Click to copy log entry");
+            messages.put("adminlog-header", "--- Recent Admin Logs ---");
+            messages.put("revive-broadcast", "§e%player% revived %target%!");
+            messages.put("revive-not-dead", "§c%player% is not dead!");
+            messages.put("skull-no-dead", "§7No dead players found.");
+            messages.put("skull-already-revived", "§c%player% is no longer dead!");
+            messages.put("skull-received-head", "§aReceived %player%'s head.");
+            messages.put("skull-cannot-revive-dead", "§cYou cannot revive others while dead!");
+            messages.put("skull-data-reloaded", "§ePlayer data reloaded. Try using the skull again.");
+            messages.put("security-limbo-op-blocked", "§cSecurity Error: On the Limbo server, OP status cannot be used to execute this command.");
+            messages.put("security-limbo-op-hint", "§7Either /deop yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission §e(ssoggysouls.bypass-limbo-op-security)§7.");
+            messages.put("death-location-prefix", "§7You died at ");
+            messages.put("death-location-in", " §7in %world%");
+            messages.put("security-limbo-op-either", "§7Either ");
+            messages.put("security-limbo-op-mid", "§7 yourself on Limbo, ask an administrator to add you to the whitelist, or have them grant you the bypass permission (");
+            messages.put("security-limbo-op-end", "§7).");
+            messages.put("security-limbo-op-deop-hint", "Click to prepare /deop");
+            messages.put("security-limbo-op-perm-hint", "Click to copy permission node");
+            messages.put("copy-coords-hint", "Click to copy coordinates");
+            messages.put("update-available", "§e§lSSoggySouls update available: §av%version% §7(current: §f%current%§7)");
+            messages.put("update-download", "§7Download: §b§nhttps://modrinth.com/project/Pb03qu6T");
+            messages.put("update-download-hint", "Click to open the Modrinth page");
+            messages.put("deathlist-prefix", "[RevivalPlus] ");
+            messages.put("deathlist-died-at", " has died at ");
+            messages.put("deathlist-in-the", " in the ");
+            messages.put("deathlist-age", " (%age%)");
+            messages.put("deathlist-hint-status", "Click to check player status");
+            messages.put("spectate-started", "Started spectating %player%");
+            messages.put("ghost-leash-warning", "You may not travel that far away from your death location");
+            messages.put("head-carried-by", "%player% is currently carrying your playerhead...");
+            messages.put("head-placed-down", "Your head has been placed down.");
+            messages.put("head-lore-fallen", "§4§oA fallen player's head");
+            messages.put("head-lore-place", "§7Place on a revival structure to revive");
+            messages.put("head-lore-revive", "§7Used to revive this player");
+            messages.put("skull-item-lore-desc", "§4§oA mysterious skull imbued with revival power");
+            messages.put("skull-item-lore-use", "§7Right-click to select a dead player's head");
+            messages.put("extralife-lore-use", "§7Right-click to gain §a+1 Life");
+            messages.put("extralife-name", "§a§lExtra Life");
+            messages.put("skull-item-name", "§d§lRevive Skull");
+            messages.put("head-item-name", "§e%player%'s Head");
+            messages.put("extralife-lore-consumed", "§8§oConsumed on use");
+            messages.put("skull-menu-title", "§5§lRevive - Select Player");
+            messages.put("skull-menu-status", "§7Status: §4Dead");
+            messages.put("skull-menu-died", "§7Died: §8%time%");
+            messages.put("skull-menu-click", "§eClick to receive their head");
+            messages.put("trust-usage", "Please use /trust <action> [player]");
+            messages.put("trust-self", "You cannot target yourself");
+            messages.put("trust-already-blocked", "You already blocked %target%");
+            messages.put("trust-blocked", "You have blocked %target%");
+            messages.put("trust-none", "You have no relations with %target%");
+            messages.put("trust-revoked", "You no longer trust %target%");
+            messages.put("trust-already", "You have already entrusted %target%");
+            messages.put("trust-blocked-you", "Player has you blocked.");
+            messages.put("trust-friends", "You are now friends with %target%");
+            messages.put("trust-friends-target", "You are now friends with %player%");
+            messages.put("trust-granted", "You have now entrusted %target%");
+            messages.put("trust-list-header", "--- Trust List ---");
+            messages.put("trust-list-empty", "Your trust list is empty.");
+            messages.put("trust-list-entry", "- %player%: %relation%");
+            messages.put("trust-players-only", "This command can only be run by a player.");
+            messages.put("trust-player-not-found", "Player not found: %player%");
+            messages.put("deathlist-empty", "There are no public deaths currently.");
+            messages.put("deathlist-header", "Here is a list of all the current public deaths");
+            messages.put("deathlist-header-target", "Deaths of %player%");
+            messages.put("ghostmode-console-usage", "Please use /ghostmode <player> from console.");
+            messages.put("ghostmode-not-found", "Online player not found: %player%");
+            messages.put("ghostmode-updated", "Updated %player% gamemode to GhostMode!");
+            messages.put("config-reloaded", "Reloaded SSoggySouls config.");
+            messages.put("config-unknown-group", "Unknown config group: %group%");
+            messages.put("config-unknown-gamerule", "Unknown gamerule: %key%");
+            messages.put("config-unknown-timer", "Unknown timer: %key%");
+            messages.put("config-unknown-structure", "Unknown structure block tag: %key%");
+            messages.put("config-invalid-block", "Invalid block id.");
+            messages.put("config-edit-usage", "Use add, remove, or reset.");
+            messages.put("config-set", "Set %key% to %value%");
+            messages.put("config-value", "%key%: %value%");
+            messages.put("config-updated", "Updated %key%: %values%");
+            messages.put("config-timer-not-number", "[RevivalPlus] Timer value must be a number. Click to fix: ");
+            messages.put("config-missing-args", "Please use ");
+            messages.put("revivalconfig-prefix", "[RevivalPlus] ");
+            messages.put("revivalconfig-usage", "/revivalconfig <structure|gamerule|timer|reload>");
             messages.put("grace-remaining", "§eYou are protected for §a%time_remaining%");
+            messages.put("first-join-welcome", "§6Welcome, §e%player%§6! §7You start with §c%lives% lives§7. Type §e/pstatus §7to check your status.");
             messages.put("admin-players-only", "§cThis command can only be run by a player.");
-            messages.put("status-self", "§7You have §e%lives% §7lives remaining.");
+            messages.put("status-self", "§7You have §e%lives% §7lives remaining §8(%deaths% deaths).");
+            messages.put("status-self-cooldown", "§bRevive protection: §e%time%§b remaining.");
             messages.put("status-not-found", "§cPlayer §e%player% §cnot found.");
-            messages.put("status-other-dead", "§e%player% §cis dead.");
-            messages.put("status-other-alive", "§e%player% §7has §e%lives% §7lives.");
+            messages.put("status-other-dead", "§e%player% §cis dead §8(died %time%, %deaths% deaths total)§7. §8(/revive %player%)");
+            messages.put("status-self-dead", "§cYou are currently dead §8(%deaths% deaths total)&7. Ask an admin to §e/revive §7you.");
+            messages.put("status-self-grace", "§7You have §e%lives% §7lives §8(%deaths% deaths)&7. §bGrace period: §e%time_remaining%§b remaining.");
+            messages.put("status-other-grace", "§e%player% §7has §e%lives% §7lives §8(%deaths% deaths)&7. §bGrace period: §e%time_remaining%§b remaining.");
+            messages.put("status-other-alive", "§e%player% §7has §e%lives% §7lives §8(%deaths% deaths).");
             messages.put("revive-not-found", "§cPlayer §e%player% §cnot found.");
             messages.put("revive-already-alive", "§e%player% §cis already alive.");
             messages.put("admin-revive-success", "§aSuccessfully revived §e%player%§a.");
@@ -190,9 +377,22 @@ public class ConfigManager {
             messages.put("death-sending-to-limbo", "§cYou have died! Sending to Limbo...");
             messages.put("death-now-ghost", "§cYou have died! You are now a ghost.");
             messages.put("limbo-welcome-visitor", "§eWelcome to Limbo as a visitor!");
-            messages.put("limbo-welcome-dead", "§cWelcome to Limbo. You are dead!");
+            messages.put("limbo-welcome-dead", "§4§l═══════════════════\n§c§l    ☠ L I M B O ☠\n§4§l═══════════════════\n§7You are dead. Your teammates can\n§7revive you using the §erevival ritual§7,\n§7or an admin with §e/psadmin revive <player>§7.\n§7You will be sent back automatically.\n§4§l═══════════════════");
             messages.put("limbo-cannot-leave", "§cYou are trapped in Limbo. Only revival can free you.");
-            messages.put("revival-structure-incomplete", "§cThe revival structure is incomplete!");
+            messages.put("limbo-reminder", "§c§l☠ §cYou are dead — waiting for a revive... §7(ritual or §e/psadmin revive§7)");
+            messages.put("title-life-lost", "§c§l☠ LIFE LOST ☠ §7(§e%lives% §7left)");
+            messages.put("title-last-life", "§c§l⚠ FINAL WARNING ⚠ §7(§clast life§7)");
+            messages.put("title-final-death", "§4§l☠ YOU HAVE FALLEN ☠");
+            messages.put("death-cooldown", "§aRevive protection active! §7No life lost.");
+            messages.put("limbo-visit-going", "§7Traveling to Limbo...");
+            messages.put("limbo-visit-already-dead", "§cYou are already dead! You'll be sent to Limbo automatically.");
+            messages.put("limbo-visit-single-server", "§cThis server has no Limbo to visit (single-server mode).");
+            messages.put("limbo-leaving", "§7Returning to the main world...");
+            messages.put("limbo-spawn-set", "§aLimbo spawn set to your current location.");
+            messages.put("not-limbo-server", "§cThis command can only be used on the Limbo server.");
+            messages.put("limbo-not-in-limbo", "§cYou are not on the Limbo server.");
+            messages.put("revival-structure-incomplete", "§cThe revival structure is incomplete! §7Ore block, fence on top, soul sand corners, stair edges, flowers, then the head.");
+            messages.put("revival-structure-missing", "§cMissing: §e%parts%");
             messages.put("admin-setlives-success", "§aSet §e%player%§a's lives to §e%lives%§a.");
         }
 
@@ -202,6 +402,8 @@ public class ConfigManager {
         public int getMaxLives() { return maxLives; }
         public String getGracePeriod() { return gracePeriod; }
         public int getReviveCooldownSeconds() { return reviveCooldownSeconds; }
+        public boolean isWelcomeMessage() { return welcomeMessage; }
+        public boolean isJoinStatusMessage() { return joinStatusMessage; }
         public boolean isLimboServer() { return !isSingleServerDatabase() && isLimboServer; }
         public String getMainServerName() { return mainServerName; }
         public String getLimboServerName() { return limboServerName; }
@@ -214,6 +416,8 @@ public class ConfigManager {
         public float getLimboSpawnPitch() { return limboSpawnPitch; }
         public boolean isLimboOpSecurityCheck() { return limboOpSecurityCheck; }
         public java.util.List<String> getLimboTrustedAdmins() { return limboTrustedAdmins; }
+        public java.util.List<String> getLimboAllowedCommands() { return limboAllowedCommands; }
+        public int getLimboReminderIntervalSeconds() { return limboReminderIntervalSeconds; }
         public String getDatabaseType() { return databaseType; }
         public String getDatabaseHost() { return databaseHost; }
         public int getDatabasePort() { return databasePort; }
@@ -231,6 +435,11 @@ public class ConfigManager {
         public boolean isRitualLightningStrike() { return ritualLightningStrike; }
         public boolean isRitualTotemEffect() { return ritualTotemEffect; }
         public boolean isLeaveStructureBase() { return leaveStructureBase; }
+        public boolean isDeathSound() { return deathSound; }
+        public void setDeathSound(boolean sound) { deathSound = sound; }
+        public boolean isDeathLocationMessage() { return deathLocationMessage; }
+        public boolean isReviveSound() { return reviveSound; }
+        public void setReviveSound(boolean sound) { reviveSound = sound; }
         public boolean isLoseInventory() { return loseInventory; }
         public boolean isGhostModeParticles() { return ghostModeParticles; }
         public int getSpectatorHeadRestrictRadius() { return spectatorHeadRestrictRadius; }
@@ -304,6 +513,8 @@ public class ConfigManager {
         public void setLimboSpawnPitch(float pitch) { limboSpawnPitch = pitch; }
         public void setLimboOpSecurityCheck(boolean check) { limboOpSecurityCheck = check; }
         public void setLimboTrustedAdmins(java.util.Collection<String> admins) { limboTrustedAdmins = normalizeStringList(admins); }
+        public void setLimboAllowedCommands(java.util.Collection<String> commands) { limboAllowedCommands = normalizeStringList(commands); }
+        public void setLimboReminderIntervalSeconds(int seconds) { limboReminderIntervalSeconds = Math.max(0, seconds); }
         public void setDatabaseType(String type) { databaseType = type; }
         public void setDatabaseHost(String host) { databaseHost = host; }
         public void setDatabasePort(int port) { databasePort = port; }
@@ -339,6 +550,8 @@ public class ConfigManager {
         public void setStairBlockTag(java.util.Collection<String> blocks) { stairBlockTag = normalizeBlockList(blocks); }
         public void setDebug(boolean d) { debug = d; }
         public void setCheckForUpdates(boolean check) { checkForUpdates = check; }
+        public void setWelcomeMessage(boolean welcome) { welcomeMessage = welcome; }
+        public void setJoinStatusMessage(boolean joinStatus) { joinStatusMessage = joinStatus; }
 
         private static java.util.List<String> normalizeBlockList(java.util.Collection<String> blocks) {
             java.util.List<String> normalized = new java.util.ArrayList<>();

@@ -11,7 +11,6 @@ import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -72,23 +71,25 @@ public class RevivalStructureListener implements Listener {
         }
 
         // db checkkkkk
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "ritual revive check", () -> {
             boolean isDead = db.isPlayerDead(ownerUuid);
 
             if (!isDead) {
                 String name = skullOwner.getName() != null ? skullOwner.getName() : "Player";
-                sendError(placer, name + " is not dead!");
+                sendError(placer, MessageUtil.get("revive-not-dead", "player", name));
                 Bukkit.getScheduler().runTask(plugin, () -> playErrorEffect(placed));
                 return;
             }
 
             boolean success = db.revivePlayer(ownerUuid, plugin.getLivesOnRevive());
             if (!success) {
-                sendError(placer, "Failed to revive. Check console.");
+                sendError(placer, MessageUtil.get("command-error-database"));
                 return;
             }
+            org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, ownerUuid);
 
             String name = skullOwner.getName() != null ? skullOwner.getName() : "Player";
+            // (name is also interpolated into player-facing messages below; escaped at send time)
             plugin.getLogger().log(Level.INFO,
                     "{0} revived {1} via ritual structure!",
                     new Object[]{placer.getName(), name});
@@ -105,14 +106,17 @@ public class RevivalStructureListener implements Listener {
 
         breakStructure(headBlock);
 
-        world.strikeLightningEffect(spawnLoc);
+        if (Boolean.TRUE.equals(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CONFIG_RULES
+                .getOrDefault("ritual-lightning-strike", true))) {
+            world.strikeLightningEffect(spawnLoc);
+        }
 
         summoner.sendMessage(MessageUtil.get("revive-admin-success",
                 "player", revivedName, "lives", plugin.getLivesOnRevive()));
 
         Player revived = Bukkit.getPlayer(revivedUuid);
         if (revived != null && revived.isOnline()) {
-            restoreAtStructure(revived, spawnLoc);
+            restoreAtStructure(plugin, revived, spawnLoc);
         } else {
             PENDING_REVIVALS.put(revivedUuid, spawnLoc);
             summoner.sendMessage(MessageUtil.get("revive-from-limbo",
@@ -120,70 +124,83 @@ public class RevivalStructureListener implements Listener {
         }
     }
 
-    public static void restoreAtStructure(Player revived, Location spawnLoc) {
+    public static void restoreAtStructure(SSoggySouls plugin, Player revived, Location spawnLoc) {
+        // Match the loaders and the other revive paths: ritual revives also grant the
+        // post-revive protection cooldown so the restored life isn't lost to an instant re-death.
+        plugin.getMainServerListener().grantReviveCooldown(revived.getUniqueId());
         revived.teleport(spawnLoc);
         revived.setGameMode(GameMode.SURVIVAL);
         revived.sendMessage(MessageUtil.get("revive-success"));
+        org.ssoggy.ssoggysouls.util.TitleUtil.show(revived, "title-revived");
+        org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(revived);
 
         // effects after revive since HRM does it too and i have it built in so
         revived.getActivePotionEffects().forEach(e ->
                 revived.removePotionEffect(e.getType()));
 
-        int duration = 100; // 5 seconds (for people who dont understand ticks ig)
-        revived.addPotionEffect(new PotionEffect(
-                PotionEffectType.RESISTANCE, duration, 4, false, true));
-        revived.addPotionEffect(new PotionEffect(
-                PotionEffectType.GLOWING, duration, 0, false, true));
+        // durations come from the configurable hrm timers (defaults: 100 ticks = 5s)
+        int resistanceTicks = org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CONFIG_TIMERS
+                .getOrDefault("revive-resistance-ticks", 100);
+        int glowingTicks = org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CONFIG_TIMERS
+                .getOrDefault("revive-glowing-ticks", 100);
+        if (resistanceTicks > 0) {
+            revived.addPotionEffect(new PotionEffect(
+                    PotionEffectType.RESISTANCE, resistanceTicks, 4, false, true));
+        }
+        if (glowingTicks > 0) {
+            revived.addPotionEffect(new PotionEffect(
+                    PotionEffectType.GLOWING, glowingTicks, 0, false, true));
+        }
 
         // attempt to do totem of undying animation (will prob only work if you are revived within the spectator time window but hey its worth a shot and its cool for that window anyway)
-        revived.playEffect(EntityEffect.TOTEM_RESURRECT);
+        if (Boolean.TRUE.equals(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CONFIG_RULES
+                .getOrDefault("ritual-totem-effect", true))) {
+            revived.playEffect(EntityEffect.TOTEM_RESURRECT);
+        }
     }
 
-    private boolean isRitualStructure(Block headBlock) {
+    // package-private for tests
+    boolean isRitualStructure(Block headBlock) {
         int hx = headBlock.getX();
         int hy = headBlock.getY();
         int hz = headBlock.getZ();
         World world = headBlock.getWorld();
 
         // fence below da head
-        if (!Tag.FENCES.isTagged(world.getBlockAt(hx, hy - 1, hz).getType())) return false;
+        if (!isInTagList(world, hx, hy - 1, hz, "fence-blocktag")) return false;
 
         // ore block below the fence
-        if (!Tag.BEACON_BASE_BLOCKS.isTagged(world.getBlockAt(hx, hy - 2, hz).getType())) return false;
+        if (!isInTagList(world, hx, hy - 2, hz, "ore-blocktag")) return false;
 
         int by = hy - 2;
 
         // soul sand corners
-        if (!isSoulSand(world, hx - 1, by, hz - 1)) return false;
-        if (!isSoulSand(world, hx + 1, by, hz - 1)) return false;
-        if (!isSoulSand(world, hx - 1, by, hz + 1)) return false;
-        if (!isSoulSand(world, hx + 1, by, hz + 1)) return false;
+        if (!isInTagList(world, hx - 1, by, hz - 1, "soul-sand-blocktag")) return false;
+        if (!isInTagList(world, hx + 1, by, hz - 1, "soul-sand-blocktag")) return false;
+        if (!isInTagList(world, hx - 1, by, hz + 1, "soul-sand-blocktag")) return false;
+        if (!isInTagList(world, hx + 1, by, hz + 1, "soul-sand-blocktag")) return false;
 
         // stair edges
-        if (!isStair(world, hx, by, hz - 1)) return false;
-        if (!isStair(world, hx - 1, by, hz)) return false;
-        if (!isStair(world, hx + 1, by, hz)) return false;
-        if (!isStair(world, hx, by, hz + 1)) return false;
+        if (!isInTagList(world, hx, by, hz - 1, "stair-blocktag")) return false;
+        if (!isInTagList(world, hx - 1, by, hz, "stair-blocktag")) return false;
+        if (!isInTagList(world, hx + 1, by, hz, "stair-blocktag")) return false;
+        if (!isInTagList(world, hx, by, hz + 1, "stair-blocktag")) return false;
 
-        // wither roses on the corners on the soul sand
+        // flowers on the corners above the soul sand
         int my = hy - 1;
-        if (!isWitherRose(world, hx - 1, my, hz - 1)) return false;
-        if (!isWitherRose(world, hx + 1, my, hz - 1)) return false;
-        if (!isWitherRose(world, hx - 1, my, hz + 1)) return false;
-        return isWitherRose(world, hx + 1, my, hz + 1);
+        if (!isInTagList(world, hx - 1, my, hz - 1, "flower-blocktag")) return false;
+        if (!isInTagList(world, hx + 1, my, hz - 1, "flower-blocktag")) return false;
+        if (!isInTagList(world, hx - 1, my, hz + 1, "flower-blocktag")) return false;
+        return isInTagList(world, hx + 1, my, hz + 1, "flower-blocktag");
     }
 
-    private static boolean isSoulSand(World world, int x, int y, int z) {
+    // The structure materials come from the configurable hrm.* blocktag lists
+    // (config.yml or /revivalconfig structure), shared with the loader builds.
+    private static boolean isInTagList(World world, int x, int y, int z, String tagKey) {
         Material type = world.getBlockAt(x, y, z).getType();
-        return type == Material.SOUL_SAND || type == Material.SOUL_SOIL;
-    }
-
-    private static boolean isStair(World world, int x, int y, int z) {
-        return Tag.STAIRS.isTagged(world.getBlockAt(x, y, z).getType());
-    }
-
-    private static boolean isWitherRose(World world, int x, int y, int z) {
-        return world.getBlockAt(x, y, z).getType() == Material.WITHER_ROSE;
+        return org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.BLOCK_TAGS
+                .getOrDefault(tagKey, java.util.Set.of())
+                .contains(type);
     }
 
     private void breakStructure(Block headBlock) {
@@ -231,16 +248,56 @@ public class RevivalStructureListener implements Listener {
         Block ore = world.getBlockAt(hx, hy - 2, hz);
 
         // Partial match: fence and ore are present, but the rest of the structure is incomplete.
-        if (Tag.FENCES.isTagged(fence.getType())
-                && Tag.BEACON_BASE_BLOCKS.isTagged(ore.getType())) {
-            placer.sendRichMessage("<red>The revival structure is incomplete!</red>");
+        if (isInTagList(world, hx, hy - 1, hz, "fence-blocktag")
+                && isInTagList(world, hx, hy - 2, hz, "ore-blocktag")) {
+            placer.sendMessage(MessageUtil.get("revival-structure-incomplete"));
+            java.util.List<String> missing = missingStructureParts(headBlock);
+            if (!missing.isEmpty()) {
+                placer.sendMessage(MessageUtil.get("revival-structure-missing",
+                        "parts", String.join("&7, &e", missing)));
+            }
             playErrorEffect(headBlock);
         }
     }
 
-    private static void sendError(Player player, String message) {
+    /** Human-readable names of the ritual parts that are missing at the given head block. */
+    java.util.List<String> missingStructureParts(Block headBlock) {
+        int hx = headBlock.getX();
+        int hy = headBlock.getY();
+        int hz = headBlock.getZ();
+        World world = headBlock.getWorld();
+        java.util.List<String> missing = new java.util.ArrayList<>();
+
+        if (!isInTagList(world, hx, hy - 1, hz, "fence-blocktag")) missing.add("fence under the head");
+        if (!isInTagList(world, hx, hy - 2, hz, "ore-blocktag")) missing.add("ore block under the fence");
+
+        int by = hy - 2;
+        if (!isInTagList(world, hx - 1, by, hz - 1, "soul-sand-blocktag")
+                || !isInTagList(world, hx + 1, by, hz - 1, "soul-sand-blocktag")
+                || !isInTagList(world, hx - 1, by, hz + 1, "soul-sand-blocktag")
+                || !isInTagList(world, hx + 1, by, hz + 1, "soul-sand-blocktag")) {
+            missing.add("soul sand corners");
+        }
+        if (!isInTagList(world, hx, by, hz - 1, "stair-blocktag")
+                || !isInTagList(world, hx - 1, by, hz, "stair-blocktag")
+                || !isInTagList(world, hx + 1, by, hz, "stair-blocktag")
+                || !isInTagList(world, hx, by, hz + 1, "stair-blocktag")) {
+            missing.add("stair edges");
+        }
+
+        int my = hy - 1;
+        if (!isInTagList(world, hx - 1, my, hz - 1, "flower-blocktag")
+                || !isInTagList(world, hx + 1, my, hz - 1, "flower-blocktag")
+                || !isInTagList(world, hx - 1, my, hz + 1, "flower-blocktag")
+                || !isInTagList(world, hx + 1, my, hz + 1, "flower-blocktag")) {
+            missing.add("flowers on the corners");
+        }
+        return missing;
+    }
+
+    private static void sendError(Player player, String colorizedMessage) {
         Bukkit.getScheduler().runTask(SSoggySouls.getInstance(), () ->
-                player.sendRichMessage("<red>" + message + "</red>"));
+                player.sendMessage(colorizedMessage));
     }
 
     private static void playErrorEffect(Block block) {

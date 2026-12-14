@@ -33,6 +33,7 @@ import java.util.UUID;
 
 public class PlayerItemEvents implements Listener {
     private static final String KEY_DEATHPOS = "deathpos";
+    private static final String KEY_DEATHTIME = "deathtime";
     private static final String KEY_DEATHHOLDER = "deathholder";
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -44,15 +45,24 @@ public class PlayerItemEvents implements Listener {
                 if (skullOwner == null) return;
 
                 UUID skullUuid = skullOwner.getUniqueId();
-                if (skullOwner.getPlayer() instanceof Player destroyed && GAMEMODESENUM.getPlayerGameMode(destroyed) == GAMEMODESENUM.GHOSTMODE) {
+                // Check ghost status by UUID — the owner may be offline, in which case
+                // getPlayer() is null and the old check silently skipped the transfer.
+                if (GAMEMODESENUM.isGhost(skullUuid)) {
                     UUID playerUuid = player.getUniqueId();
 
                     RPStatic.DEAD_LOCATIONS.remove(skullUuid);
                     RPStatic.DEAD_HOLDERS.put(skullUuid, playerUuid);
-                    RPStatic.DEAD_STORAGE.removeValue(skullUuid.toString(), KEY_DEATHPOS);
-                    if (RPStatic.DEAD_STORAGE.setValueIfChanged(skullUuid.toString(), KEY_DEATHHOLDER, playerUuid.toString())) {
+                    // YAML file write: keep it off the main thread (pickup event)
+                    String table = skullUuid.toString();
+                    String holderId = playerUuid.toString();
+                    org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(RPStatic.CLIENT, () -> {
+                        RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHPOS);
+                        RPStatic.DEAD_STORAGE.removeValue(table, KEY_DEATHTIME);
+                        RPStatic.DEAD_STORAGE.setValue(table, KEY_DEATHHOLDER, holderId);
+                        // Always flush: the deathpos/deathtime removals must persist even
+                        // when the holder value was already the same.
                         RPStatic.DEAD_STORAGE.saveConfig();
-                    }
+                    });
                 }
             }
         }

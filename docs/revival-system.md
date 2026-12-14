@@ -62,7 +62,7 @@ The complete structure has three layers:
 
 - **4 Stair blocks** at the edges (any stairs work: oak, stone, etc.)
 
-- **1 Ore block** in the center (Gold/Diamond/Emerald/Iron/etc. - any ore works!)
+- **1 beacon-base block** in the center (Gold/Iron/Diamond/Emerald/Netherite block, or a Beacon)
 
 #### Layer 2: Middle
 
@@ -103,7 +103,7 @@ The complete structure has three layers:
 1. Dig a 3x3 pit or find a flat area
 1. Place Soul Sand in all 4 corners (positions 1, 3, 7, 9 if you number them)
 1. Place any Stair blocks in the 4 edge positions (2, 4, 6, 8)
-1. Place any Ore block in the center (5)
+1. Place a beacon-base block in the center (5)
 
 Visual (from top, numbers 1-9):
 
@@ -129,7 +129,7 @@ Soul Sand    Stair       Soul Sand
 
 1. Look up at the Soul Sand blocks in the 4 corners
 1. Place Wither Roses on top of each Soul Sand corner
-1. Look up at the ore block in the center
+1. Look up at the center block in the base
 1. Place a Fence on top of it
 
 **Step 3: Place the Player Head**
@@ -199,7 +199,7 @@ A special crafted item that provides an easy way to get dead player heads and re
 
 ### Crafting Recipe
 
-**Shapeless recipe:**
+**Shaped recipe:**
 
 |                  |                |                  |
 | ---------------- | -------------- | ---------------- |
@@ -691,7 +691,7 @@ ______________________________________________________________________
 
 - 🔒 Build in a secure location (protected from mobs)
 
-- 🎨 Customize ore block color for aesthetic (any ore works)
+- 🎨 Every structure part is configurable via the `hrm.*-blocktag` lists in `config.yml` (or `/revivalconfig structure`) — swap soul sand, roses, the center block, fences, and stairs for anything you like
 
 ### Revive Skull Strategies
 
@@ -727,6 +727,8 @@ ______________________________________________________________________
 
 - [ ] `detect-hrm-revive: true` in config
 
+**Tip:** If the base (fence + ore) is present but the ritual doesn't trigger, SSoggySouls now tells you exactly which parts are missing (soul sand corners, stair edges, flowers on the corners) via the `revival-structure-missing` message.
+
 **Solution:** Try using `/revive <player>` command instead to verify database is working.
 
 ### Revive Skull Not Opening Menu
@@ -735,7 +737,7 @@ ______________________________________________________________________
 
 - [ ] `hrm.revive-skull-recipe: true` in config
 
-- [ ] You have the right item (Nether Star with "Revive Skull" name)
+- [ ] You have the right item (a Player Head named "Revive Skull")
 
 - [ ] Dead players exist in database
 

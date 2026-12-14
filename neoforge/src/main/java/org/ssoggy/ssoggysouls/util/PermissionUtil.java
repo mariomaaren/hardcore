@@ -11,6 +11,9 @@ import net.minecraft.ChatFormatting;
 public final class PermissionUtil extends PermissionHelper {
     private PermissionUtil() {}
 
+    private static final net.minecraft.server.permissions.Permission BYPASS_LIMBO_OP_SECURITY =
+            net.minecraft.server.permissions.Permission.Atom.create("ssoggysouls.bypass-limbo-op-security");
+
     public static boolean isBlockedByLimboOpSecurity(CommandSourceStack source) {
         ConfigManager.ModConfig config = ConfigManager.getConfig();
         if (!config.isLimboOpSecurityCheck()) return false;
@@ -25,26 +28,32 @@ public final class PermissionUtil extends PermissionHelper {
             return false;
         }
 
+        // Vanilla permission atom so permission plugins on Forge/NeoForge can grant the
+        // bypass, matching Fabric (fabric-permissions-api) and Paper (Bukkit hasPermission).
+        if (source.permissions().hasPermission(BYPASS_LIMBO_OP_SECURITY)) {
+            return false;
+        }
+
         return true;
     }
 
     public static void sendSecurityBlockMessage(CommandSourceStack source) {
-        source.sendFailure(Component.literal("Security Error: On the Limbo server, OP status cannot be used to execute this command.").withStyle(ChatFormatting.RED));
+        source.sendFailure(MessageUtil.get("security-limbo-op-blocked"));
         if (source.isPlayer()) {
-            MutableComponent message = Component.literal("Either ").withStyle(ChatFormatting.GRAY);
+            MutableComponent message = Component.empty().append(MessageUtil.getNoPrefix("security-limbo-op-either"));
             message.append(Component.literal("/deop").withStyle(style -> style
                     .withColor(ChatFormatting.YELLOW)
                     .withClickEvent(new ClickEvent.SuggestCommand("/deop " + source.getPlayer().getScoreboardName()))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to prepare /deop").withStyle(ChatFormatting.GRAY)))));
-            message.append(Component.literal(" yourself on Limbo, or ask an administrator to add you to the whitelist (").withStyle(ChatFormatting.GRAY));
-            message.append(Component.literal("limboTrustedAdmins").withStyle(style -> style
+                    .withHoverEvent(new HoverEvent.ShowText(Component.empty().append(MessageUtil.getNoPrefix("security-limbo-op-deop-hint")).withStyle(ChatFormatting.GRAY)))));
+            message.append(MessageUtil.getNoPrefix("security-limbo-op-mid"));
+            message.append(Component.literal("ssoggysouls.bypass-limbo-op-security").withStyle(style -> style
                     .withColor(ChatFormatting.YELLOW)
-                    .withClickEvent(new ClickEvent.CopyToClipboard("limboTrustedAdmins"))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy config key").withStyle(ChatFormatting.GRAY)))));
-            message.append(Component.literal(").").withStyle(ChatFormatting.GRAY));
-            source.sendSystemMessage(message);
+                    .withClickEvent(new ClickEvent.CopyToClipboard("ssoggysouls.bypass-limbo-op-security"))
+                    .withHoverEvent(new HoverEvent.ShowText(Component.empty().append(MessageUtil.getNoPrefix("security-limbo-op-perm-hint")).withStyle(ChatFormatting.GRAY)))));
+            message.append(MessageUtil.getNoPrefix("security-limbo-op-end"));
+            source.sendFailure(message);
         } else {
-            source.sendFailure(Component.literal("Either /deop yourself on Limbo, or ask an administrator to add you to the whitelist (limboTrustedAdmins).").withStyle(ChatFormatting.GRAY));
+            source.sendFailure(MessageUtil.get("security-limbo-op-hint"));
         }
     }
 }

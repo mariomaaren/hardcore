@@ -14,7 +14,7 @@ dependencies {
     compileOnly 'com.mysql:mysql-connector-j:26.10.0'
 
     // SQLite JDBC
-    compileOnly 'org.xerial:sqlite-jdbc:3.54.1.0'
+    compileOnly 'org.xerial:sqlite-jdbc:3.55.0.0'
 
     // SLF4J API (provided by the server environments)
     compileOnly 'org.slf4j:slf4j-api:2.0.20'
@@ -22,13 +22,13 @@ dependencies {
     // Testing - needs these for real
     testImplementation 'com.zaxxer:HikariCP:7.1.0'
     testImplementation 'com.mysql:mysql-connector-j:26.10.0'
-    testImplementation 'org.xerial:sqlite-jdbc:3.54.1.0'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.4'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
-    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.4'
+    testImplementation 'org.xerial:sqlite-jdbc:3.55.0.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.5'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.5'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.4'
-    testImplementation 'org.mockito:mockito-core:5.24.0'
-    testImplementation 'org.mockito:mockito-junit-jupiter:5.24.0'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.25.0'
 }
 
 test {

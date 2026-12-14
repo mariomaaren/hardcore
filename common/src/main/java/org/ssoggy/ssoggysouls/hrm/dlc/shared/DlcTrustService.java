@@ -25,11 +25,11 @@ public final class DlcTrustService {
         }
 
         if (targetUuid == null || targetName == null || targetName.isBlank()) {
-            return new TrustResult(DlcCommandResult.fail("Please use /trust <action> [player]"), null);
+            return new TrustResult(DlcCommandResult.fail(DlcMessages.get("trust-usage")), null);
         }
 
         if (playerUuid.equals(targetUuid)) {
-            return new TrustResult(DlcCommandResult.fail("You cannot target yourself"), null);
+            return new TrustResult(DlcCommandResult.fail(DlcMessages.get("trust-self")), null);
         }
 
         DlcSocial social = new DlcSocial(playerUuid);
@@ -53,7 +53,7 @@ public final class DlcTrustService {
                                            DlcRelation currentRelation,
                                            DlcRelation theirRelation) {
         if (currentRelation == DlcRelation.BLOCKED) {
-            return new TrustResult(DlcCommandResult.info("You already blocked " + targetName), null);
+            return new TrustResult(DlcCommandResult.info(DlcMessages.get("trust-already-blocked", "target", targetName)), null);
         }
 
         boolean changed = social.setRelationTo(targetUuid, DlcRelation.BLOCKED);
@@ -66,7 +66,7 @@ public final class DlcTrustService {
                 targetSocial.saveChanges();
             }
         }
-        return new TrustResult(DlcCommandResult.success("You have blocked " + targetName), null);
+        return new TrustResult(DlcCommandResult.success(DlcMessages.get("trust-blocked", "target", targetName)), null);
     }
 
     private static TrustResult handleRevoke(DlcSocial social,
@@ -77,7 +77,7 @@ public final class DlcTrustService {
                                             DlcRelation currentRelation,
                                             DlcRelation theirRelation) {
         if (currentRelation == DlcRelation.UNTRUSTED) {
-            return new TrustResult(DlcCommandResult.info("You have no relations with " + targetName), null);
+            return new TrustResult(DlcCommandResult.info(DlcMessages.get("trust-none", "target", targetName)), null);
         }
 
         boolean changed = social.setRelationTo(targetUuid, null);
@@ -90,7 +90,7 @@ public final class DlcTrustService {
         if (changed) {
             social.saveChanges();
         }
-        return new TrustResult(DlcCommandResult.success("You no longer trust " + targetName), null);
+        return new TrustResult(DlcCommandResult.success(DlcMessages.get("trust-revoked", "target", targetName)), null);
     }
 
     @SuppressWarnings("java:S107")
@@ -103,10 +103,10 @@ public final class DlcTrustService {
                                            DlcRelation currentRelation,
                                            DlcRelation theirRelation) {
         if (currentRelation.isTrustworthy()) {
-            return new TrustResult(DlcCommandResult.info("You have already entrusted " + targetName), null);
+            return new TrustResult(DlcCommandResult.info(DlcMessages.get("trust-already", "target", targetName)), null);
         }
         if (theirRelation == DlcRelation.BLOCKED) {
-            return new TrustResult(DlcCommandResult.fail("Player has you blocked."), null);
+            return new TrustResult(DlcCommandResult.fail(DlcMessages.get("trust-blocked-you")), null);
         }
         if (theirRelation == DlcRelation.TRUSTED) {
             boolean changed = social.setRelationTo(targetUuid, DlcRelation.FRIENDS);
@@ -115,8 +115,8 @@ public final class DlcTrustService {
                 social.saveChanges();
             }
             return new TrustResult(
-                    DlcCommandResult.success("You are now friends with " + targetName),
-                    "You are now friends with " + playerName
+                    DlcCommandResult.success(DlcMessages.get("trust-friends", "target", targetName)),
+                    DlcMessages.get("trust-friends-target", "player", playerName)
             );
         }
 
@@ -124,19 +124,19 @@ public final class DlcTrustService {
         if (changed) {
             social.saveChanges();
         }
-        return new TrustResult(DlcCommandResult.success("You have now entrusted " + targetName), null);
+        return new TrustResult(DlcCommandResult.success(DlcMessages.get("trust-granted", "target", targetName)), null);
     }
 
     private static DlcCommandResult showTrustList(UUID playerUuid) {
-        StringBuilder builder = new StringBuilder("--- Trust List ---");
+        StringBuilder builder = new StringBuilder(DlcMessages.get("trust-list-header"));
         Map<UUID, DlcRelation> relations = new DlcSocial(playerUuid).getRelationsToAll((uuid, relation) -> relation != DlcRelation.UNTRUSTED);
         if (relations.isEmpty()) {
-            return DlcCommandResult.info("Your trust list is empty.");
+            return DlcCommandResult.info(DlcMessages.get("trust-list-empty"));
         }
 
         relations.forEach((uuid, relation) -> {
             String username = DlcNames.getOrDefault(uuid, uuid.toString());
-            builder.append('\n').append("- ").append(username).append(": ").append(relation);
+            builder.append('\n').append(DlcMessages.get("trust-list-entry", "player", username, "relation", relation));
         });
         return DlcCommandResult.raw(builder.toString());
     }

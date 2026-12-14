@@ -3,7 +3,7 @@
   "id": "ssoggysouls",
   "version": "${version}",
   "name": "SSoggySouls",
-  "description": "A hardcore lives system mod. When you die enough times, you enter spectator mode or get exiled to a Limbo server until your teammates revive you.",
+  "description": "A hardcore lives system mod. When you die enough times, you become a ghost or get exiled to a Limbo server until your teammates revive you.",
   "authors": [
     "SSoggyTacoMan"
   ],

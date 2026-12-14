@@ -23,18 +23,26 @@ public class LeaveLimboCommand implements CommandExecutor {
     @Override
     @SuppressWarnings("java:S3516")
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (sender != null && !org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(sender, "ssoggysouls.visit")) {
+            return true;
+        }
         if (sender instanceof Player player) {
-            handleLeave(player);
+            handleLeave(sender, player);
         } else {
             sender.sendMessage(MessageUtil.get("command-only-players"));
         }
         return true;
     }
 
-    private void handleLeave(Player player) {
+    private void handleLeave(CommandSender sender, Player player) {
+        // Not on Limbo: nothing to leave (matches the loaders)
+        if (!plugin.isLimboServer()) {
+            player.sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+            return;
+        }
         // Run asynchronously to check player death status from database
         // during the initial join delay
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             try {
                 boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
                 Bukkit.getScheduler().runTask(plugin, () -> processLeaveRequest(player, isDead));

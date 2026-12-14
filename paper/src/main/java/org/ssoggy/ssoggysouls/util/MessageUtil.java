@@ -19,6 +19,7 @@ public final class MessageUtil extends MessageHelper {
 
         ConfigurationSection section = config.getConfigurationSection("messages");
         if (section != null) {
+            messages.clear();
             for (String key : section.getKeys(false)) {
                 if (key.equals("prefix")) continue;
                 messages.put(key, config.getString("messages." + key, ""));

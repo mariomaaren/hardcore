@@ -97,7 +97,8 @@ public class SQLiteManager extends AbstractDatabaseManager {
                 + "first_join BIGINT NOT NULL, "
                 + "last_death " + BIGINT_NOT_NULL_DEFAULT_0 + ", "
                 + "last_seen " + BIGINT_NOT_NULL_DEFAULT_0 + ", "
-                + "grace_until " + BIGINT_NOT_NULL_DEFAULT_0
+                + "grace_until " + BIGINT_NOT_NULL_DEFAULT_0 + ", "
+                + "deaths " + INT_NOT_NULL_DEFAULT_0
                 + ");";
     }
 
@@ -110,15 +111,16 @@ public class SQLiteManager extends AbstractDatabaseManager {
     @Override
     public void savePlayer(PlayerData data) {
         String sql = "INSERT INTO " + tableName
-                + " (uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                + " (uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until, deaths) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
                 + "ON CONFLICT (uuid) DO UPDATE SET "
                 + "username = excluded.username, "
                 + "lives = excluded.lives, "
                 + "is_dead = excluded.is_dead, "
                 + "last_death = excluded.last_death, "
                 + "last_seen = excluded.last_seen, "
-                + "grace_until = excluded.grace_until";
+                + "grace_until = excluded.grace_until, "
+                + "deaths = excluded.deaths";
 
         try (Connection conn = dataSource.getConnection();
                 PreparedStatement ps = SqlSafety.prepareStatement(conn, sql)) {
@@ -131,6 +133,7 @@ public class SQLiteManager extends AbstractDatabaseManager {
             ps.setLong(6, data.getLastDeath());
             ps.setLong(7, data.getLastSeen());
             ps.setLong(8, data.getGraceUntil());
+            ps.setInt(9, data.getDeaths());
 
             ps.executeUpdate();
 

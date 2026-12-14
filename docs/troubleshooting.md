@@ -227,7 +227,7 @@ ______________________________________________________________________
 
 ```yaml
 lives:
-  grace-period: "24h"  # NOT "0" which disables it
+  grace-period: "24h"  # "0" disables grace entirely (that is the default)
 
 ```
 
@@ -257,7 +257,7 @@ For players who joined before enabling grace period:
 
 ```text
 
-/psadmin grace <player> 24
+/psadmin grace set <player> 24h
 
 ```
 
@@ -369,7 +369,7 @@ ______________________________________________________________________
 
 #### - Update Both Servers to Same Version
 
-1. Download the latest SSoggySouls JAR (currently `SSoggySouls-4.6.25.jar`)
+1. Download the latest SSoggySouls JAR (currently `SSoggySouls-Paper-4.6.25.jar`)
 1. Stop both servers
 1. Replace the JAR on **both** servers
 
@@ -402,7 +402,9 @@ ______________________________________________________________________
 
 ## Database Connection Errors
 
-**(Note: This largely applies to `type: "mysql"`. If you are using `type: "sqlite"`, make sure your server has write permissions to the `plugins/SSoggySouls/` folder to generate the database.)**
+**(Note: This largely applies to `type: "mysql"`. If you are using `type: "sqlite"`, make sure your server has write permissions to the `plugins/SSoggySouls/` folder to generate the database.)** (On the loaders the SQLite file lives in `config/ssoggysouls/`.)
+
+> **Loaders fail fast:** on Fabric/Forge/NeoForge, a database that cannot be initialized aborts startup with `Failed to initialize SSoggySouls database (type: ...)` — the mod cannot track lives without a database, so it refuses to start. Fix the database settings in the mod config and restart. On Paper the plugin disables itself instead, logging `Failed to initialize the MySQL/SQLite database` plus a hint naming the config keys (`database.*`) or the data-folder permission cause.
 
 ### Symptoms
 
@@ -738,19 +740,17 @@ hrm:
 
 ```
 
-#### - Use Correct Recipe (Shapeless)
+#### - Use Correct Recipe (Shaped)
 
-Place anywhere in crafting grid:
+Arrange in this exact pattern in the 3x3 grid:
 
-- 4 Obsidian
+- Row 1: Obsidian, Ghast Tear, Obsidian
 
-- 2 Ghast Tear
+- Row 2: Totem of Undying, Any Skull/Head, Totem of Undying
 
-- 2 Totem of Undying
+- Row 3: Obsidian, Ghast Tear, Obsidian
 
-- 1 Any Skull/Head
-
-**Note:** Order doesn't matter (shapeless recipe).
+**Note:** It is a shaped recipe - the arrangement matters.
 
 #### - Restart Server
 

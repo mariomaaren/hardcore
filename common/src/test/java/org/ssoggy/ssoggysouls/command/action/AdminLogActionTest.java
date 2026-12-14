@@ -51,6 +51,32 @@ class AdminLogActionTest {
     }
 
     @Test
+    void testExecute_FallsBackToRotatedBackup() throws IOException {
+        File file = new File(tempDir, "admin.log");
+        Files.write(file.toPath(), List.of("new-1", "new-2"));
+        File backup = new File(tempDir, "admin.log.1");
+        Files.write(backup.toPath(), List.of("old-1", "old-2", "old-3"));
+
+        AdminLogAction.AdminLogResult result = AdminLogAction.execute(file, 4);
+
+        assertEquals(AdminLogAction.ResultType.SUCCESS, result.type);
+        assertEquals(List.of("old-2", "old-3", "new-1", "new-2"), List.copyOf(result.lines));
+    }
+
+    @Test
+    void testExecute_BackupOnlyPartiallyUsed() throws IOException {
+        File file = new File(tempDir, "admin.log");
+        Files.write(file.toPath(), List.of("new-1"));
+        File backup = new File(tempDir, "admin.log.1");
+        Files.write(backup.toPath(), List.of("old-1", "old-2", "old-3"));
+
+        AdminLogAction.AdminLogResult result = AdminLogAction.execute(file, 3);
+
+        assertEquals(AdminLogAction.ResultType.SUCCESS, result.type);
+        assertEquals(List.of("old-2", "old-3", "new-1"), List.copyOf(result.lines));
+    }
+
+    @Test
     void testExecute_ReadError() throws IOException {
         File file = new File(tempDir, "error.log");
         file.createNewFile();

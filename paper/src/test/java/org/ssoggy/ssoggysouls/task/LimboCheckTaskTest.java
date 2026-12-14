@@ -103,4 +103,67 @@ class LimboCheckTaskTest {
         task.run();
         verify(mockPlayer, times(1)).setGameMode(GameMode.SURVIVAL);
     }
+
+    @Test
+    void testActionBarReminderIsThrottled() {
+        LimboCheckTask task = new LimboCheckTask(plugin);
+        UUID uuid = UUID.randomUUID();
+
+        Player mockPlayer = mock(Player.class);
+        when(mockPlayer.getUniqueId()).thenReturn(uuid);
+        when(mockPlayer.isOnline()).thenReturn(true);
+        when(mockPlayer.getGameMode()).thenReturn(GameMode.ADVENTURE);
+        mockedBukkit.when(() -> Bukkit.getPlayer(uuid)).thenReturn(mockPlayer);
+
+        task.addPlayer(uuid);
+        when(db.arePlayersDead(any())).thenReturn(Map.of(uuid, true));
+
+        task.run();
+        task.run(); // second run within the throttle window: no extra action bar
+
+        verify(mockPlayer, times(1)).sendActionBar(any(net.kyori.adventure.text.Component.class));
+    }
+
+    @Test
+    void testReminderDisabledWhenIntervalIsZero() {
+        org.bukkit.configuration.file.YamlConfiguration cfg = new org.bukkit.configuration.file.YamlConfiguration();
+        cfg.set("limbo.reminder-interval-seconds", 0);
+        when(plugin.getConfig()).thenReturn(cfg);
+
+        LimboCheckTask task = new LimboCheckTask(plugin);
+        UUID uuid = UUID.randomUUID();
+
+        Player mockPlayer = mock(Player.class);
+        when(mockPlayer.getUniqueId()).thenReturn(uuid);
+        when(mockPlayer.isOnline()).thenReturn(true);
+        when(mockPlayer.getGameMode()).thenReturn(GameMode.ADVENTURE);
+        mockedBukkit.when(() -> Bukkit.getPlayer(uuid)).thenReturn(mockPlayer);
+
+        task.addPlayer(uuid);
+        when(db.arePlayersDead(any())).thenReturn(Map.of(uuid, true));
+
+        task.run();
+        task.run();
+
+        verify(mockPlayer, never()).sendActionBar(any(net.kyori.adventure.text.Component.class));
+    }
+
+    @Test
+    void testNoReminderForReleasedPlayer() {
+        LimboCheckTask task = new LimboCheckTask(plugin);
+        UUID uuid = UUID.randomUUID();
+
+        Player mockPlayer = mock(Player.class);
+        when(mockPlayer.getUniqueId()).thenReturn(uuid);
+        when(mockPlayer.isOnline()).thenReturn(true);
+        when(mockPlayer.getGameMode()).thenReturn(GameMode.SURVIVAL); // already revived
+        mockedBukkit.when(() -> Bukkit.getPlayer(uuid)).thenReturn(mockPlayer);
+
+        task.addPlayer(uuid);
+        when(db.arePlayersDead(any())).thenReturn(Map.of(uuid, false));
+
+        task.run();
+
+        verify(mockPlayer, never()).sendActionBar(any(net.kyori.adventure.text.Component.class));
+    }
 }

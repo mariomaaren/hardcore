@@ -18,9 +18,11 @@ public class HeadEffectsTask extends BukkitRunnable {
     private static final int INFINITE_DURATION = PotionEffect.INFINITE_DURATION;
     private static final int HEALTH_BOOST_AMPLIFIER = 4;
 
-    // Cache potion effects to avoid creating new instances every time
+    // Cache potion effects to avoid creating new instances every time.
+    // Nausea is infinite like the others — a 200-tick effect would silently vanish
+    // 10s after equipping while the task still considered the player buffed.
     private static final PotionEffect NAUSEA_EFFECT = new PotionEffect(
-            PotionEffectType.NAUSEA, 200, 0, false, false);
+            PotionEffectType.NAUSEA, INFINITE_DURATION, 0, false, false);
     private static final PotionEffect SLOWNESS_EFFECT = new PotionEffect(
             PotionEffectType.SLOWNESS, INFINITE_DURATION, 0, false, false);
     private static final PotionEffect HEALTH_BOOST_EFFECT = new PotionEffect(
@@ -70,9 +72,12 @@ public class HeadEffectsTask extends BukkitRunnable {
     }
 
     private static boolean hasMatchingEffects(Player player) {
-        return isOurs(player.getPotionEffect(PotionEffectType.SLOWNESS), 0)
-                || isOurs(player.getPotionEffect(PotionEffectType.HEALTH_BOOST), HEALTH_BOOST_AMPLIFIER)
-                || isOurs(player.getPotionEffect(PotionEffectType.RESISTANCE), 0);
+        // All four must be present: with ||, a milked/removed effect would still count as
+        // "has effects" and the missing ones would never be re-applied.
+        return isOurs(player.getPotionEffect(PotionEffectType.NAUSEA), 0)
+                && isOurs(player.getPotionEffect(PotionEffectType.SLOWNESS), 0)
+                && isOurs(player.getPotionEffect(PotionEffectType.HEALTH_BOOST), HEALTH_BOOST_AMPLIFIER)
+                && isOurs(player.getPotionEffect(PotionEffectType.RESISTANCE), 0);
     }
 
     private boolean hasHeadEffects(Player player) {
@@ -107,6 +112,9 @@ public class HeadEffectsTask extends BukkitRunnable {
 
     private void removeEffects(Player player) {
         // Only reached when we own the effects (marker or legacy signature)
+        if (isOurs(player.getPotionEffect(PotionEffectType.NAUSEA), 0)) {
+            player.removePotionEffect(PotionEffectType.NAUSEA);
+        }
         if (isOurs(player.getPotionEffect(PotionEffectType.SLOWNESS), 0)) {
             player.removePotionEffect(PotionEffectType.SLOWNESS);
         }

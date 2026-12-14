@@ -15,6 +15,7 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.ssoggy.ssoggysouls.SSoggySouls;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
+import org.ssoggy.ssoggysouls.util.CommandUtil;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
 
@@ -43,6 +44,7 @@ class LeaveLimboCommandTest {
     @Mock
     private Logger logger;
 
+    private MockedStatic<CommandUtil> commandUtilMock;
     private MockedStatic<Bukkit> bukkitMock;
     private MockedStatic<ServerTransferUtil> serverTransferUtilMock;
 
@@ -54,8 +56,11 @@ class LeaveLimboCommandTest {
         mocks = MockitoAnnotations.openMocks(this);
         when(plugin.getDatabaseManager()).thenReturn(db);
         when(plugin.getLogger()).thenReturn(logger);
+        when(plugin.isLimboServer()).thenReturn(true);
         cmd = new LeaveLimboCommand(plugin);
 
+        commandUtilMock = Mockito.mockStatic(CommandUtil.class);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(any(), any())).thenReturn(true);
         bukkitMock = Mockito.mockStatic(Bukkit.class);
         bukkitMock.when(Bukkit::getScheduler).thenReturn(scheduler);
 
@@ -79,7 +84,8 @@ class LeaveLimboCommandTest {
     @AfterEach
     void tearDown() throws Exception {
         if (bukkitMock != null) {
-            bukkitMock.close();
+            commandUtilMock.close();
+        bukkitMock.close();
         }
         if (serverTransferUtilMock != null) {
             serverTransferUtilMock.close();
@@ -87,6 +93,16 @@ class LeaveLimboCommandTest {
         if (mocks != null) {
             mocks.close();
         }
+    }
+
+    @Test
+    void testNotOnLimboServer() {
+        when(plugin.isLimboServer()).thenReturn(false);
+        Player player = mock(Player.class);
+        boolean result = cmd.onCommand(player, command, "leavelimbo", new String[0]);
+        assertTrue(result);
+        verify(player).sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+        serverTransferUtilMock.verify(() -> ServerTransferUtil.sendToMain(any()), never());
     }
 
     @Test

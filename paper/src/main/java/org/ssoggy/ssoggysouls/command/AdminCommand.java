@@ -11,13 +11,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
 
 
 
@@ -29,7 +27,6 @@ import org.ssoggy.ssoggysouls.util.CommandUtil;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.PermissionUtil;
 import org.ssoggy.ssoggysouls.util.PlayerRevivalUtil;
-import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
 import org.ssoggy.ssoggysouls.util.TabCompleteUtil;
 import org.ssoggy.ssoggysouls.util.TimeUtil;
 import org.ssoggy.ssoggysouls.util.AdminLogger;
@@ -42,12 +39,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     private static final String SUB_LIVES = "lives";
     private static final String SUB_GRACE = "grace";
     private static final String SUB_REVIVE = "revive";
-    private static final String ERR_NUMBER = "&cInvalid number: ";
 
     private static final String SUB_CONFIRM = "confirm";
 
     private static final List<String> SUB_COMMANDS = Arrays.asList(
-            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM);
+            SUB_LIVES, SUB_GRACE, "kill", SUB_REVIVE, "reset", "info", "reload", SUB_CONFIRM, "debug", "version", "help");
     private static final List<String> LIVES_ACTIONS = Arrays.asList("set", "give", "take");
     private static final List<String> GRACE_ACTIONS = Arrays.asList("set", "remove");
     private static final List<String> CONFIRM_ACTIONS = Arrays.asList("overwrite", "stack", "cancel");
@@ -108,7 +104,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         // Security check: Prevent Limbo-only OP from using this command
         if (PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)) {
-            PermissionUtil.sendSecurityBlockMessage(sender);
+            PermissionUtil.sendSecurityBlockMessage(sender, plugin);
             return true;
         }
 
@@ -129,27 +125,30 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case "reset"    -> handleReset(sender, args);
             case "info"     -> handleInfo(sender, args);
             case "reload"   -> handleReload(sender);
+            case "debug"    -> handleDebug(sender, args);
+            case "version"  -> handleVersion(sender);
+            case "help"     -> sendHelp(sender);
             case SUB_CONFIRM  -> handleGraceConfirm(sender, args);
-            default -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin <subcommand> [args]", "/psadmin ");
+            default -> CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin"), "/psadmin ");
         }
     }
 
     private void handleLives(CommandSender sender, String[] args) {
         if (args.length < 4) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin lives <set|give|take> <player> <amount>", "/psadmin lives ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-lives"), "/psadmin lives ");
             return;
         }
 
         String action = args[1].toLowerCase();
         if (!LIVES_ACTIONS.contains(action)) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin lives <set|give|take> <player> <amount>", "/psadmin lives ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-lives"), "/psadmin lives ");
             return;
         }
         String targetName = args[2];
         int amount = parseIntOrError(sender, args[3], "/psadmin lives " + action + " " + targetName + " ");
         if (amount < 0) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeLivesChange(sender, targetName, action, amount));
     }
 
@@ -168,17 +167,17 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         databaseManager.setLives(playerData.getUuid(), newLives);
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
 
         AdminLogger.log(plugin, sender.getName(), action + " lives for " + playerData.getUsername() + ": now " + newLives);
 
-        sender.sendMessage(MessageUtil.get("admin-lives-updated",
+        send(sender, MessageUtil.get("admin-lives-updated",
                 KEY_PLAYER, playerData.getUsername(),
                 KEY_ACTION, action,
                 KEY_LIVES, newLives));
 
         if (newLives <= 0) {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&c" + playerData.getUsername() + " is now dead (0 lives)."));
+            send(sender, MessageUtil.get("admin-now-dead", KEY_PLAYER, playerData.getUsername()));
             if (!playerData.isDead()) {
                 Player target = Bukkit.getPlayer(playerData.getUuid());
                 if (target != null && target.isOnline()) {
@@ -201,14 +200,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleGrace(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin grace <set|remove> <player> [time]", "/psadmin grace ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-grace"), "/psadmin grace ");
             return;
         }
 
         String action = args[1].toLowerCase();
         String targetName = args[2];
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeGraceChange(sender, args, targetName, action));
     }
 
@@ -227,8 +226,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // For the "grace remove" command, we only want to remove explicit grace periods
             // (grace_until > 0), not affect legacy grace calculations.
             if (playerData.getGraceUntil() <= 0 || playerData.getGraceUntil() <= now) {
-                sender.sendMessage(MessageUtil.colorize(
-                        "&e" + playerData.getUsername() + " &7does not have an active grace period."));
+                send(sender, MessageUtil.get("admin-grace-none", KEY_PLAYER, playerData.getUsername()));
                 return;
             }
             // Set to 0L (not -1L) to explicitly mark grace as removed while preserving
@@ -236,7 +234,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // grace calculation from being re-triggered after explicit removal.
             databaseManager.setGraceUntil(playerData.getUuid(), 0L);
             AdminLogger.log(plugin, sender.getName(), "removed grace period for " + playerData.getUsername());
-            sender.sendMessage(MessageUtil.get("admin-grace-removed",
+            send(sender, MessageUtil.get("admin-grace-removed",
                     KEY_PLAYER, playerData.getUsername()));
         } else {
             applyGraceSet(sender, args, playerData);
@@ -245,7 +243,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void applyGraceSet(CommandSender sender, String[] args, PlayerData data) {
         if (args.length < 4) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin grace set <player> <time> (e.g., 1h30m, 2h, 90m)", "/psadmin grace set " + data.getUsername() + " ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-grace-set"), "/psadmin grace set " + data.getUsername() + " ");
             return;
         }
         String timeStr = args[3];
@@ -253,7 +251,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         
         if (millis < 0) {
             CommandUtil.sendInteractiveUsage(sender,
-                    "&cInvalid time format: " + timeStr + ". Use formats like: 1h30m, 2h, 90m",
+                    MessageUtil.getRaw("admin-grace-invalid-time", "input", timeStr),
                     "/psadmin grace set " + data.getUsername() + " ");
             return;
         }
@@ -267,9 +265,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             pendingGraceConfirmations.put(confirmationKey,
                     new PendingGrace(data.getUuid(), data.getUsername(), millis, data.getGraceUntil(), now));
 
-            sender.sendMessage(MessageUtil.colorize(
-                    "&e" + data.getUsername() + " &7already has an active grace period (&e" + remaining + " &7remaining)."));
-            sender.sendMessage(MessageUtil.colorize("&7Choose an option:"));
+            send(sender, MessageUtil.get("admin-grace-active", KEY_PLAYER, data.getUsername(), "time_remaining", remaining));
+            send(sender, MessageUtil.get("admin-confirm-choose"));
             sendGraceConfirmOptions(sender);
             return;
         }
@@ -280,53 +277,48 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         String formattedTime = TimeUtil.formatTime(millis);
         AdminLogger.log(plugin, sender.getName(), "set grace period for " + data.getUsername() + " (" + formattedTime + ")");
-        sender.sendMessage(MessageUtil.colorize(
-                "&aGrace period set for &e" + data.getUsername() + "&a (" + formattedTime + " from now)."));
+        send(sender, MessageUtil.get("admin-grace-set-duration", KEY_PLAYER, data.getUsername(), "duration", formattedTime));
     }
 
-    private static void sendGraceConfirmOptions(CommandSender sender) {
+    private void sendGraceConfirmOptions(CommandSender sender) {
         if (sender instanceof Player player) {
             net.kyori.adventure.text.Component message = net.kyori.adventure.text.Component.text("  ")
                     .append(net.kyori.adventure.text.Component.text("[", net.kyori.adventure.text.format.NamedTextColor.GREEN)
-                            .append(net.kyori.adventure.text.Component.text("Overwrite", net.kyori.adventure.text.format.NamedTextColor.GREEN, net.kyori.adventure.text.format.TextDecoration.BOLD))
+                            .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-overwrite-label")))
                             .append(net.kyori.adventure.text.Component.text("]", net.kyori.adventure.text.format.NamedTextColor.GREEN))
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/psadmin confirm overwrite"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Overwrite with new grace period", net.kyori.adventure.text.format.NamedTextColor.GRAY))))
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-overwrite-hint")))))
                     .append(net.kyori.adventure.text.Component.text(" "))
                     .append(net.kyori.adventure.text.Component.text("[", net.kyori.adventure.text.format.NamedTextColor.YELLOW)
-                            .append(net.kyori.adventure.text.Component.text("Stack", net.kyori.adventure.text.format.NamedTextColor.YELLOW, net.kyori.adventure.text.format.TextDecoration.BOLD))
+                            .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-stack-label")))
                             .append(net.kyori.adventure.text.Component.text("]", net.kyori.adventure.text.format.NamedTextColor.YELLOW))
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/psadmin confirm stack"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Stack (add time to existing)", net.kyori.adventure.text.format.NamedTextColor.GRAY))))
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-stack-hint")))))
                     .append(net.kyori.adventure.text.Component.text(" "))
                     .append(net.kyori.adventure.text.Component.text("[", net.kyori.adventure.text.format.NamedTextColor.RED)
-                            .append(net.kyori.adventure.text.Component.text("Cancel", net.kyori.adventure.text.format.NamedTextColor.RED, net.kyori.adventure.text.format.TextDecoration.BOLD))
+                            .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-cancel-label")))
                             .append(net.kyori.adventure.text.Component.text("]", net.kyori.adventure.text.format.NamedTextColor.RED))
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/psadmin confirm cancel"))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Cancel the operation", net.kyori.adventure.text.format.NamedTextColor.GRAY))));
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("confirm-cancel-hint")))));
 
-            player.sendMessage(message);
+            Bukkit.getScheduler().runTask(plugin, () -> player.sendMessage(message));
         } else {
             // Console fallback: plain text instructions
-            sender.sendMessage(MessageUtil.colorize(
-                    "  &a/psadmin confirm overwrite &7- Overwrite with new grace period"));
-            sender.sendMessage(MessageUtil.colorize(
-                    "  &a/psadmin confirm stack &7- Stack (add time to existing)"));
-            sender.sendMessage(MessageUtil.colorize(
-                    "  &a/psadmin confirm cancel &7- Cancel the operation"));
+            send(sender, MessageUtil.get("admin-confirm-overwrite"));
+            send(sender, MessageUtil.get("admin-confirm-stack"));
+            send(sender, MessageUtil.get("admin-confirm-cancel"));
         }
     }
 
     private void handleGraceConfirm(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin confirm <overwrite|stack|cancel>", "/psadmin confirm ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-confirm"), "/psadmin confirm ");
             return;
         }
 
         PendingGrace pending = pendingGraceConfirmations.remove(getConfirmationKey(sender));
         if (pending == null) {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&cNo pending grace confirmation found. Use /psadmin grace set first."));
+            sender.sendMessage(MessageUtil.get("admin-confirm-none-pending"));
             return;
         }
 
@@ -334,13 +326,12 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         long confirmationAge = System.currentTimeMillis() - pending.createdAt();
         long twoMinutesMillis = 2 * 60 * 1000L;
         if (confirmationAge > twoMinutesMillis) {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&cGrace confirmation expired. Please run /psadmin grace set again."));
+            sender.sendMessage(MessageUtil.get("admin-confirm-expired"));
             return;
         }
 
         String choice = args[1].toLowerCase();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeGraceConfirm(sender, pending, choice));
     }
 
@@ -355,9 +346,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 String formattedTime = TimeUtil.formatTime(pending.requestedMillis());
                 AdminLogger.log(plugin, sender.getName(), "overwrote grace period for " + pending.targetName() + " (" + formattedTime + ")");
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize(
-                        "&aGrace period overwritten for &e" + pending.targetName()
-                        + "&a (" + formattedTime + " from now).");
+                String message = MessageUtil.get("admin-grace-overwritten",
+                        KEY_PLAYER, pending.targetName(), "duration", formattedTime);
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
             case "stack" -> {
@@ -369,14 +359,13 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 String totalRemaining = TimeUtil.formatTime(graceUntil - now);
                 AdminLogger.log(plugin, sender.getName(), "stacked grace period for " + pending.targetName() + " (total: " + totalRemaining + ")");
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize(
-                        "&aGrace period stacked for &e" + pending.targetName()
-                        + "&a (total remaining: " + totalRemaining + ").");
+                String message = MessageUtil.get("admin-grace-stacked",
+                        KEY_PLAYER, pending.targetName(), "total", totalRemaining);
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
             case "cancel" -> {
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize("&7Grace period operation cancelled.");
+                String message = MessageUtil.get("admin-grace-cancelled");
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
             default -> {
@@ -391,8 +380,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 );
                 pendingGraceConfirmations.put(getConfirmationKey(sender), renewed);
                 // Build message before scheduling to reduce work on main thread
-                String message = MessageUtil.colorize(
-                        "&cInvalid option. Use: /psadmin confirm <overwrite|stack|cancel>");
+                String message = MessageUtil.get("admin-confirm-invalid-option");
                 Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
             }
         }
@@ -400,12 +388,12 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleKill(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin kill <player>", "/psadmin kill ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-kill"), "/psadmin kill ");
             return;
         }
 
         String targetName = args[1];
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeKill(sender, targetName));
     }
 
@@ -417,15 +405,15 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (playerData.isDead()) {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&c" + playerData.getUsername() + " is already dead."));
+            send(sender, MessageUtil.get("admin-already-dead", KEY_PLAYER, playerData.getUsername()));
             return;
         }
 
         databaseManager.setLives(playerData.getUuid(), 0);
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
 
         AdminLogger.log(plugin, sender.getName(), "force-killed " + playerData.getUsername());
-        sender.sendMessage(MessageUtil.get("admin-killed",
+        send(sender, MessageUtil.get("admin-killed",
                 KEY_PLAYER, playerData.getUsername()));
 
         Player target = Bukkit.getPlayer(playerData.getUuid());
@@ -436,72 +424,12 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     }
 
     private void applyDeathTransition(Player target) {
-        if (!target.isOnline()) return;
-
-        // Already on Limbo: apply the same dead state a dead player gets on join
-        if (plugin.isLimboServer() && plugin.getLimboServerListener() != null) {
-            plugin.getLimboServerListener().markDead(target);
-            return;
-        }
-
-        if (plugin.isSingleServerMode()) {
-            target.setGameMode(GameMode.SPECTATOR);
-            target.sendMessage(MessageUtil.get("death-now-spectator"));
-            return;
-        }
-
-        String deathMode = plugin.getDeathMode();
-        switch (deathMode) {
-            case SSoggySouls.MODE_SPECTATOR -> {
-                target.setGameMode(GameMode.SPECTATOR);
-                target.sendMessage(MessageUtil.get("death-now-spectator"));
-            }
-            case SSoggySouls.MODE_HYBRID -> {
-                target.setGameMode(GameMode.SPECTATOR);
-                // Use hybrid-specific warning message with timeout info (consistent with normal death flow)
-                int timeout = plugin.getHybridTimeoutSeconds();
-                String timeoutStr = formatTime(timeout);
-                target.sendMessage(MessageUtil.get("death-hybrid-warning",
-                        "timeout", timeoutStr));
-
-                // Schedule the hybrid timeout and register it for proper cancellation
-                UUID targetUuid = target.getUniqueId();
-                BukkitTask task = Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    // Remove from tracking when task executes
-                    plugin.getMainServerListener().cancelHybridTransfer(targetUuid);
-                    if (target.isOnline()) {
-                        target.sendMessage(MessageUtil.get("death-sent-to-limbo"));
-                        ServerTransferUtil.sendToLimbo(target);
-                    }
-                }, plugin.getHybridTimeoutSeconds() * 20L);
-
-                // Register task with MainServerListener so it can be cancelled if player is revived
-                plugin.getMainServerListener().registerHybridTransfer(targetUuid, task);
-            }
-            default -> {
-                target.sendMessage(MessageUtil.get("death-sent-to-limbo"));
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (target.isOnline()) {
-                        ServerTransferUtil.sendToLimbo(target);
-                    }
-                }, plugin.getSendToLimboDelayTicks());
-            }
-        }
-    }
-
-    private static String formatTime(int seconds) {
-        if (seconds >= 3600) {
-            return (seconds / 3600) + "h " + ((seconds % 3600) / 60) + "m";
-        }
-        if (seconds >= 60) {
-            return (seconds / 60) + "m " + (seconds % 60) + "s";
-        }
-        return seconds + "s";
+        org.ssoggy.ssoggysouls.util.DeathTransitionUtil.applyDeathTransition(plugin, target);
     }
 
     private void handleRevive(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin revive <player> [lives]", "/psadmin revive ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-revive"), "/psadmin revive ");
             return;
         }
 
@@ -512,7 +440,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         if (livesToRestore < 0) return;
 
         final int lives = livesToRestore;
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeRevive(sender, targetName, lives));
     }
 
@@ -524,15 +452,16 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!playerData.isDead()) {
-            sender.sendMessage(MessageUtil.get("revive-not-dead",
+            send(sender, MessageUtil.get("revive-not-dead",
                     KEY_PLAYER, playerData.getUsername()));
             return;
         }
 
         boolean success = databaseManager.revivePlayer(playerData.getUuid(), livesToRestore);
         if (success) {
+            org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
             AdminLogger.log(plugin, sender.getName(), "revived " + playerData.getUsername() + " (lives: " + livesToRestore + ")");
-            sender.sendMessage(MessageUtil.get("revive-admin-success",
+            send(sender, MessageUtil.get("revive-admin-success",
                     KEY_PLAYER, playerData.getUsername(),
                     KEY_LIVES, livesToRestore));
             restoreOnlineSpectator(playerData);
@@ -540,19 +469,18 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             // Remove any dropped player head items from all worlds
             plugin.removeDroppedHeads(playerData.getUuid());
         } else {
-            sender.sendMessage(MessageUtil.colorize(
-                    "&cFailed to revive " + playerData.getUsername()));
+            send(sender, MessageUtil.get("command-error-database"));
         }
     }
 
     private void handleReset(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin reset <player>", "/psadmin reset ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-reset"), "/psadmin reset ");
             return;
         }
 
         String targetName = args[1];
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeReset(sender, targetName));
     }
 
@@ -567,9 +495,10 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         PlayerData fresh = PlayerData.createNew(playerData.getUuid(), playerData.getUsername(),
                 defaultLives, plugin.getGracePeriodMillis());
         databaseManager.savePlayer(fresh);
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, playerData.getUuid());
 
         AdminLogger.log(plugin, sender.getName(), "reset " + playerData.getUsername() + " to defaults (" + defaultLives + " lives)");
-        sender.sendMessage(MessageUtil.get("admin-reset",
+        send(sender, MessageUtil.get("admin-reset",
                 KEY_PLAYER, playerData.getUsername(),
                 KEY_LIVES, defaultLives));
 
@@ -578,12 +507,12 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleInfo(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            CommandUtil.sendInteractiveUsage(sender, "&cUsage: /psadmin info <player>", "/psadmin info ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-info"), "/psadmin info ");
             return;
         }
 
         String targetName = args[1];
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () ->
                 executeInfo(sender, targetName));
     }
 
@@ -596,82 +525,123 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         sendInfoHeader(sender, playerData);
         sendInfoDetails(sender, playerData);
-        sender.sendMessage(MessageUtil.colorize("&6&l═══════════════"));
+        send(sender, MessageUtil.get("admin-help-footer"));
     }
 
     private void sendInfoHeader(CommandSender sender, PlayerData data) {
-        sender.sendMessage(MessageUtil.colorize("&6&l══ Player Info ══"));
-        sender.sendMessage(MessageUtil.colorize("&7Player: &f" + data.getUsername()));
+        send(sender, MessageUtil.get("admin-info-header"));
+        send(sender, MessageUtil.get("admin-info-player", KEY_PLAYER, data.getUsername()));
 
         if (sender instanceof Player player) {
             String uuidStr = data.getUuid().toString();
-            net.kyori.adventure.text.Component uuidComponent = net.kyori.adventure.text.Component.text("UUID: ", net.kyori.adventure.text.format.NamedTextColor.GRAY)
+            net.kyori.adventure.text.Component uuidComponent =
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                            .deserialize(MessageUtil.getRaw("admin-info-uuid", "uuid", "").replaceAll("%uuid%\\s*$", ""))
                 .append(net.kyori.adventure.text.Component.text(uuidStr, net.kyori.adventure.text.format.NamedTextColor.WHITE))
                 .clickEvent(net.kyori.adventure.text.event.ClickEvent.copyToClipboard(uuidStr))
-                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to copy UUID", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
-            player.sendMessage(uuidComponent);
+                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                        net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                .deserialize(MessageUtil.getRaw("admin-info-uuid-copy-hint"))));
+            Bukkit.getScheduler().runTask(plugin, () -> player.sendMessage(uuidComponent));
         } else {
-            sender.sendMessage(MessageUtil.colorize("&7UUID: &f" + data.getUuid()));
+            send(sender, MessageUtil.get("admin-info-uuid", "uuid", data.getUuid().toString()));
         }
 
-        sender.sendMessage(MessageUtil.colorize("&7Lives: &e" + data.getLives()
-                + " &7/ &e" + plugin.getMaxLives()));
-        sender.sendMessage(MessageUtil.colorize("&7Status: "
-                + (data.isDead() ? "&4Dead" : "&aAlive")));
+        send(sender, MessageUtil.get("admin-info-lives", "lives", data.getLives(), "max", plugin.getMaxLives(), "deaths", data.getDeaths()));
+        send(sender, MessageUtil.get("admin-info-status", "status", MessageUtil.getRaw(data.isDead() ? "admin-info-dead" : "admin-info-alive")));
     }
 
     private void sendInfoDetails(CommandSender sender, PlayerData data) {
         Player target = Bukkit.getPlayer(data.getUuid());
         String onlineStr;
         if (target != null && target.isOnline()) {
-            onlineStr = "&a" + target.getGameMode().name();
+            onlineStr = MessageUtil.getRaw("admin-info-gamemode", "mode", target.getGameMode().name());
         } else {
-            onlineStr = "&cOffline";
+            onlineStr = MessageUtil.getRaw("admin-info-offline");
         }
 
-        sender.sendMessage(MessageUtil.colorize("&7Online: " + onlineStr));
-        sender.sendMessage(MessageUtil.colorize("&7Grace: " + buildGraceStatus(data)));
-        sender.sendMessage(MessageUtil.colorize("&7First Join: &f"
-                + formatTimestamp(data.getFirstJoin())));
-        sender.sendMessage(MessageUtil.colorize("&7Last Death: "
-                + (data.getLastDeath() == 0 ? "&7Never"
-                        : "&c" + formatTimestamp(data.getLastDeath()))));
+        send(sender, MessageUtil.get("admin-info-online", "status", onlineStr));
+        send(sender, MessageUtil.get("admin-info-grace", "status", buildGraceStatus(data)));
+        if (!data.isDead() && plugin.getMainServerListener() != null) {
+            long cooldownLeft = plugin.getMainServerListener().getReviveCooldownRemainingSeconds(data.getUuid());
+            if (cooldownLeft > 0) {
+                send(sender, MessageUtil.get("admin-info-cooldown", "time",
+                        org.ssoggy.ssoggysouls.util.TimeUtil.formatTime(cooldownLeft * 1000L)));
+            }
+        }
+        send(sender, MessageUtil.get("admin-info-first-join", "time", formatTimestamp(data.getFirstJoin())));
+        send(sender, MessageUtil.get("admin-info-last-death", "time",
+                data.getLastDeath() == 0
+                        ? MessageUtil.getRaw("admin-info-never")
+                        : "&c" + formatTimestamp(data.getLastDeath())));
     }
 
     private String buildGraceStatus(PlayerData data) {
         if (data.getGraceUntil() > 0 && data.getGraceUntil() > System.currentTimeMillis()) {
-            return "&a" + data.getGraceTimeRemaining(plugin.getGracePeriodMillis()) + " remaining";
+            return MessageUtil.getRaw("admin-grace-remaining", "time", data.getGraceTimeRemaining(plugin.getGracePeriodMillis()));
         }
         long graceMillis = plugin.getGracePeriodMillis();
         if (graceMillis <= 0 && data.getGraceUntil() <= 0) {
-            return "&7Disabled";
+            return MessageUtil.getRaw("admin-grace-disabled");
         }
         if (data.isInGracePeriod(graceMillis)) {
-            return "&a" + data.getGraceTimeRemaining(graceMillis) + " remaining";
+            return MessageUtil.getRaw("admin-grace-remaining", "time", data.getGraceTimeRemaining(graceMillis));
         }
-        return "&7Expired";
+        return MessageUtil.getRaw("admin-grace-expired");
+    }
+
+    private void handleVersion(CommandSender sender) {
+        send(sender, MessageUtil.get("admin-version",
+                "version", plugin.getPluginMeta().getVersion(),
+                "mode", plugin.isLimboServer() ? "limbo" : "main",
+                "db", plugin.getDatabaseType(),
+                "debug", plugin.isDebugMode() ? "on" : "off"));
     }
 
     private void handleReload(CommandSender sender) {
         plugin.loadConfigValues();
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refreshAll(plugin);
         sender.sendMessage(MessageUtil.get("reload-success"));
         plugin.getLogger().log(Level.INFO, "{0} reloaded SSoggySouls config.", sender.getName());
     }
 
+    private void handleDebug(CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage(MessageUtil.get("admin-debug-status",
+                    "state", MessageUtil.getRaw(plugin.isDebugMode() ? "admin-debug-on" : "admin-debug-off")));
+            return;
+        }
+        boolean enable;
+        switch (args[1].toLowerCase()) {
+            case "on", "true", "enable" -> enable = true;
+            case "off", "false", "disable" -> enable = false;
+            default -> {
+                CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-psadmin-debug"), "/psadmin debug ");
+                return;
+            }
+        }
+        plugin.setDebugMode(enable);
+        AdminLogger.log(plugin, sender.getName(), "toggled debug mode " + (enable ? "on" : "off"));
+        sender.sendMessage(MessageUtil.get("admin-debug-toggled",
+                "state", MessageUtil.getRaw(enable ? "admin-debug-on" : "admin-debug-off")));
+    }
+
     private static void sendHelp(CommandSender sender) {
-        sender.sendMessage(MessageUtil.colorize("&6&l══ SSoggySouls Admin ══"));
-        sendInteractiveHelp(sender, "/psadmin lives set <player> <n>", "Set lives", 2);
-        sendInteractiveHelp(sender, "/psadmin lives give <player> <n>", "Add lives", 1);
-        sendInteractiveHelp(sender, "/psadmin lives take <player> <n>", "Remove lives", 1);
-        sendInteractiveHelp(sender, "/psadmin grace set <player> <time>", "Grant grace (e.g., 1h30m, 2h, 90m)", 0);
-        sendInteractiveHelp(sender, "/psadmin grace remove <player>", "Remove grace", 3);
-        sendInteractiveHelp(sender, "/psadmin confirm <overwrite|stack|cancel>", "Confirm grace operation", 0);
-        sendInteractiveHelp(sender, "/psadmin kill <player>", "Force-kill", 11);
-        sendInteractiveHelp(sender, "/psadmin revive <player> [lives]", "Revive", 1);
-        sendInteractiveHelp(sender, "/psadmin reset <player>", "Reset to defaults", 10);
-        sendInteractiveHelp(sender, "/psadmin info <player>", "Detailed info", 11);
-        sendInteractiveHelp(sender, "/psadmin reload", "Reload config", 18);
-        sender.sendMessage(MessageUtil.colorize("&6&l═══════════════════════"));
+        sender.sendMessage(MessageUtil.get("admin-help-header"));
+        sendInteractiveHelp(sender, "/psadmin lives set <player> <n>", MessageUtil.getRaw("admin-help-lives-set"), 2);
+        sendInteractiveHelp(sender, "/psadmin lives give <player> <n>", MessageUtil.getRaw("admin-help-lives-give"), 1);
+        sendInteractiveHelp(sender, "/psadmin lives take <player> <n>", MessageUtil.getRaw("admin-help-lives-take"), 1);
+        sendInteractiveHelp(sender, "/psadmin grace set <player> <time>", MessageUtil.getRaw("admin-help-grace-set"), 0);
+        sendInteractiveHelp(sender, "/psadmin grace remove <player>", MessageUtil.getRaw("admin-help-grace-remove"), 3);
+        sendInteractiveHelp(sender, "/psadmin confirm <overwrite|stack|cancel>", MessageUtil.getRaw("admin-help-confirm"), 0);
+        sendInteractiveHelp(sender, "/psadmin kill <player>", MessageUtil.getRaw("admin-help-kill"), 11);
+        sendInteractiveHelp(sender, "/psadmin revive <player> [lives]", MessageUtil.getRaw("admin-help-revive"), 1);
+        sendInteractiveHelp(sender, "/psadmin reset <player>", MessageUtil.getRaw("admin-help-reset"), 10);
+        sendInteractiveHelp(sender, "/psadmin info <player>", MessageUtil.getRaw("admin-help-info"), 11);
+        sendInteractiveHelp(sender, "/psadmin reload", MessageUtil.getRaw("admin-help-reload"), 18);
+        sendInteractiveHelp(sender, "/psadmin version", MessageUtil.getRaw("admin-help-version"), 19);
+        sendInteractiveHelp(sender, "/psadmin debug <on|off>", MessageUtil.getRaw("admin-help-debug"), 10);
+        sender.sendMessage(MessageUtil.get("admin-help-footer"));
     }
 
     private static void sendInteractiveHelp(CommandSender sender, String command, String description, int paddingSpaces) {
@@ -680,13 +650,17 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             String padding = " ".repeat(Math.max(0, paddingSpaces));
 
             net.kyori.adventure.text.Component message = net.kyori.adventure.text.Component.text(command + padding, net.kyori.adventure.text.format.NamedTextColor.YELLOW)
-                    .append(net.kyori.adventure.text.Component.text(" - " + description, net.kyori.adventure.text.format.NamedTextColor.GRAY))
+                    .append(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                            .deserialize(" - " + description))
                     .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand(suggestCmd + " "))
-                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to prepare this command", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                            net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                    .deserialize(MessageUtil.getRaw("usage-autofill-hint"))));
             player.sendMessage(message);
         } else {
             String padding = " ".repeat(Math.max(0, paddingSpaces));
-            sender.sendMessage(MessageUtil.colorize("&e" + command + padding + " &7- " + description));
+            sender.sendMessage(MessageUtil.colorize(MessageUtil.getRaw("admin-help-line",
+                    "usage", command + padding, "desc", description)));
         }
     }
 
@@ -694,13 +668,21 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException e) {
-            CommandUtil.sendInteractiveUsage(sender, ERR_NUMBER + text, suggestCmd);
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-invalid-number", "input", text), suggestCmd);
             return -1;
         }
     }
 
-    private static void notFound(CommandSender sender, String name) {
-        sender.sendMessage(MessageUtil.get("revive-player-not-found", KEY_PLAYER, name));
+    private void notFound(CommandSender sender, String name) {
+        send(sender, MessageUtil.get("revive-player-not-found", KEY_PLAYER, name));
+    }
+
+    /**
+     * The execute* methods run on async threads (for DB access); Bukkit's sendMessage is
+     * not thread-safe off the main thread, so hop back to the main thread to send.
+     */
+    private void send(CommandSender sender, String message) {
+        Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(message));
     }
 
     private void restoreOnlineSpectator(PlayerData data) {
@@ -716,6 +698,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command,
                                        String alias, String[] args) {
+        // Permission is checked in onCommand (configurable message); keep it out of
+        // tab suggestions for unauthorized senders as well.
+        if (!sender.hasPermission("ssoggysouls.admin")) {
+            return List.of();
+        }
         if (args.length == 1) {
             return filterStartsWith(SUB_COMMANDS, args[0]);
         }
@@ -735,6 +722,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             case SUB_LIVES -> filterStartsWith(LIVES_ACTIONS, partial);
             case SUB_GRACE -> filterStartsWith(GRACE_ACTIONS, partial);
             case SUB_CONFIRM -> filterStartsWith(CONFIRM_ACTIONS, partial);
+            case "debug" -> filterStartsWith(Arrays.asList("on", "off"), partial);
             default -> playerNames(partial);
         };
     }

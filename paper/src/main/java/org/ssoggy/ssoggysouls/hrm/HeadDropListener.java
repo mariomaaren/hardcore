@@ -34,10 +34,9 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 
 import org.ssoggy.ssoggysouls.SSoggySouls;
+import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 
@@ -106,10 +105,9 @@ public class HeadDropListener implements Listener {
     private void sendDeathLocationMessage(Player player, Location deathLoc, World world) {
         if (plugin.isHrmDeathLocationMsg()) {
             String coords = deathLoc.getBlockX() + " " + deathLoc.getBlockY() + " " + deathLoc.getBlockZ();
-            player.sendRichMessage("<gray><italic>You died at <click:copy_to_clipboard:'" + coords + "'>"
-                    + "<hover:show_text:'<gray>Click to copy coordinates</gray>'>"
-                    + deathLoc.getBlockX() + ", " + deathLoc.getBlockY() + ", " + deathLoc.getBlockZ()
-                    + "</hover></click> in " + world.getName() + "</italic></gray>");
+            player.sendRichMessage(MessageUtil.getRaw("death-location",
+                    "coords", coords + " (" + deathLoc.getBlockX() + ", " + deathLoc.getBlockY() + ", " + deathLoc.getBlockZ() + ")",
+                    "world", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(world.getName())));
         }
     }
 
@@ -201,10 +199,10 @@ public class HeadDropListener implements Listener {
         SkullMeta meta = (SkullMeta) head.getItemMeta();
         if (meta != null) {
             meta.setOwningPlayer(player);
-            meta.displayName(Component.text(player.getName() + "'s Head", NamedTextColor.YELLOW));
+            meta.displayName(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-item-name", "player", player.getName())));
             meta.lore(List.of(
-                    Component.text("A fallen player's head", NamedTextColor.DARK_RED).decorate(TextDecoration.ITALIC),
-                    Component.text("Place on a revival structure to revive", NamedTextColor.GRAY)));
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-fallen")),
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-place"))));
             head.setItemMeta(meta);
         }
         return head;

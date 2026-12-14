@@ -51,12 +51,53 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "ssoggysouls.deathlist")) {
+            return true;
+        }
         if (!(cmdSender instanceof Player)) {
             cmdSender.sendMessage(MessageUtil.get("command-only-players"));
             return true;
         }
         Player player = (Player) cmdSender;
 
+        // Optional target: /deathlist <player> shows only that player's death(s)
+        UUID targetFilter = null;
+        if (args.length >= 1) {
+            org.bukkit.entity.Player online = org.bukkit.Bukkit.getPlayerExact(args[0].trim());
+            if (online != null) {
+                targetFilter = online.getUniqueId();
+            } else {
+                // Cache-only lookup: never block the main thread on a Mojang request here
+                String wanted = args[0].trim();
+                for (Map.Entry<UUID, String> entry : RPUtil.getAllUsernamesFromCache(
+                        (uuid, name) -> name != null && name.equalsIgnoreCase(wanted)).entrySet()) {
+                    targetFilter = entry.getKey();
+                    break;
+                }
+            }
+            if (targetFilter == null) {
+                RPCommandOutput notFound = new RPCommandOutput();
+                notFound.success = COMMANDOUTPUTENUM.FALSE;
+                notFound.message = MessageUtil.getRaw("player-not-found", "player",
+                        net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(args[0].trim()));
+                cmdSender.sendRichMessage(notFound.toString());
+                return true;
+            }
+        }
+
+        final UUID finalTargetFilter = targetFilter;
+        final String finalTargetName = args.length >= 1 ? args[0].trim() : "";
+        final Player finalPlayer = player;
+        // Username resolution can hit the Mojang API on a cache miss — never on the main thread
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
+            RPCommandOutput result = buildDeathList(finalPlayer, finalTargetFilter, finalTargetName);
+            org.bukkit.Bukkit.getScheduler().runTask(RPStatic.CLIENT,
+                    () -> cmdSender.sendRichMessage(result.toString()));
+        });
+        return true;
+    }
+
+    private static RPCommandOutput buildDeathList(Player player, UUID targetFilter, String targetName) {
         RPCommandOutput result = new RPCommandOutput();
         FileConfiguration config = RPStatic.CLIENT.getConfig();
 
@@ -64,7 +105,9 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
         long friendsAfterMin = getObituaryDelayMinutes(config, "friends-obituary-after", DEFAULT_FRIENDS_OBITUARY_DELAY_MINUTES);
         long publicAfterMin = getObituaryDelayMinutes(config, "public-obituary-after", DEFAULT_PUBLIC_OBITUARY_DELAY_MINUTES);
 
-        String headerText = "Here is a list of all the current public deaths";
+        String headerText = targetFilter != null
+                ? MessageUtil.getRaw("deathlist-header-target", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(targetName))
+                : MessageUtil.getRaw("deathlist-header");
         StringBuilder deathListBuilder = new StringBuilder(headerText);
         for (Map.Entry<UUID, Pair<Location, Instant>> death : RPStatic.DEAD_LOCATIONS.entrySet()) {
             Pair<Location, Instant> deathDetails = death.getValue();
@@ -78,6 +121,7 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
             String worldName = world != null ? world.getName() : "Unknown";
 
             UUID uuid = death.getKey();
+            if (targetFilter != null && !uuid.equals(targetFilter)) continue;
             boolean isOwnDeath = uuid.equals(player.getUniqueId());
             SOCIALENUM relationship = new RPSocial(uuid).getRelationTo(player.getUniqueId());
 
@@ -89,33 +133,24 @@ public class ObituariesCommand implements CommandExecutor, TabCompleter {
                 String username = RPUtil.getUsernameFromCache(uuid);
                 String coords = deathLocation.getBlockX() + " " + deathLocation.getBlockY() + " " + deathLocation.getBlockZ();
                 String escapedUsername = username != null ? net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(username) : "Unknown";
-                deathListBuilder.append("\n<click:suggest_command:'/pstatus ").append(escapedUsername).append("'>")
-                        .append("<hover:show_text:'<gray>Click to check player status</gray>'>")
-                        .append("<gold><bold>").append(escapedUsername).append("</bold></gold>")
-                        .append("</hover></click>")
-                        .append("<gray> has died at </gray>")
-                        .append("<click:copy_to_clipboard:'").append(coords).append("'>")
-                        .append("<hover:show_text:'<gray>Click to copy coordinates</gray>'>")
-                        .append("<gold><bold>X").append(deathLocation.getBlockX())
-                        .append(" Y").append(deathLocation.getBlockY())
-                        .append(" Z").append(deathLocation.getBlockZ())
-                        .append("</bold></gold>")
-                        .append("</hover></click>")
-                        .append("<gray> in the </gray><gold><bold>")
-                        .append(worldName).append("</bold></gold>");
+                deathListBuilder.append(MessageUtil.getRaw("deathlist-entry",
+                        "player", escapedUsername,
+                        "coords", coords,
+                        "x", deathLocation.getBlockX(),
+                        "y", deathLocation.getBlockY(),
+                        "z", deathLocation.getBlockZ(),
+                        "world", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(worldName)));
             }
         }
 
         if (deathListBuilder.length() <= headerText.length()) {
             result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "There are no public deaths currently.";
+            result.message = MessageUtil.getRaw("deathlist-empty");
         } else {
             result.success = COMMANDOUTPUTENUM.TRUE;
             result.message = deathListBuilder.toString();
         }
-
-        cmdSender.sendRichMessage(result.toString());
-        return true;
+        return result;
     }
 
     @Override

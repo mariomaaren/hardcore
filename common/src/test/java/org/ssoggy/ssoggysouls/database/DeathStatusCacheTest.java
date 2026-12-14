@@ -72,6 +72,40 @@ class DeathStatusCacheTest {
         assertTrue(getInternalMap().isEmpty(), "Internal cache map should be empty when putting null UUID");
     }
 
+    @Test
+    void testExpiredEntryEvictedOnGet() throws Exception {
+        cache.put(testUuid1, true);
+        backdate(testUuid1, 10_000); // older than the 2s TTL
+
+        assertNull(cache.get(testUuid1), "Expired entry should read as absent");
+        assertFalse(getInternalMap().containsKey(testUuid1), "Expired entry should be evicted on access");
+    }
+
+    @Test
+    void testPurgeWhenMaxEntriesReached() throws Exception {
+        for (int i = 0; i < 10_000; i++) {
+            cache.put(UUID.randomUUID(), true);
+        }
+        // Age out every entry, then one more put must purge instead of growing past the cap
+        for (UUID uuid : getInternalMap().keySet()) {
+            backdate(uuid, 10_000);
+        }
+        cache.put(testUuid1, false);
+        assertEquals(1, getInternalMap().size(), "Purge should drop expired entries when the cap is hit");
+        assertEquals(Boolean.FALSE, cache.get(testUuid1));
+    }
+
+    private void backdate(UUID uuid, long ageMs) throws Exception {
+        Field mapField = DeathStatusCache.class.getDeclaredField("cache");
+        mapField.setAccessible(true);
+        Map<UUID, ?> internalMap = (Map<UUID, ?>) mapField.get(cache);
+        Object entry = internalMap.get(uuid);
+        assertNotNull(entry, "Entry should exist to backdate");
+        Field timestampField = entry.getClass().getDeclaredField("timestamp");
+        timestampField.setAccessible(true);
+        timestampField.setLong(entry, System.currentTimeMillis() - ageMs);
+    }
+
     @SuppressWarnings("unchecked")
     private Map<UUID, ?> getInternalMap() throws Exception {
         Field mapField = DeathStatusCache.class.getDeclaredField("cache");

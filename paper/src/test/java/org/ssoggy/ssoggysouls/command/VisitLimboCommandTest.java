@@ -15,6 +15,7 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.ssoggy.ssoggysouls.SSoggySouls;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
+import org.ssoggy.ssoggysouls.util.CommandUtil;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
 
@@ -40,6 +41,7 @@ class VisitLimboCommandTest {
     @Mock
     private BukkitScheduler scheduler;
 
+    private MockedStatic<CommandUtil> commandUtilMock;
     private MockedStatic<Bukkit> bukkitMock;
     private MockedStatic<ServerTransferUtil> serverTransferUtilMock;
 
@@ -52,6 +54,8 @@ class VisitLimboCommandTest {
         when(plugin.getDatabaseManager()).thenReturn(db);
         cmd = new VisitLimboCommand(plugin);
 
+        commandUtilMock = Mockito.mockStatic(CommandUtil.class);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(any(), any())).thenReturn(true);
         bukkitMock = Mockito.mockStatic(Bukkit.class);
         bukkitMock.when(Bukkit::getScheduler).thenReturn(scheduler);
 
@@ -75,7 +79,8 @@ class VisitLimboCommandTest {
     @AfterEach
     void tearDown() throws Exception {
         if (bukkitMock != null) {
-            bukkitMock.close();
+            commandUtilMock.close();
+        bukkitMock.close();
         }
         if (serverTransferUtilMock != null) {
             serverTransferUtilMock.close();
@@ -83,6 +88,16 @@ class VisitLimboCommandTest {
         if (mocks != null) {
             mocks.close();
         }
+    }
+
+    @Test
+    void testAlreadyOnLimboServer() {
+        when(plugin.isLimboServer()).thenReturn(true);
+        Player player = mock(Player.class);
+        boolean result = cmd.onCommand(player, command, "limbo", new String[0]);
+        assertTrue(result);
+        verify(player).sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+        serverTransferUtilMock.verify(() -> ServerTransferUtil.sendToLimbo(any()), never());
     }
 
     @Test

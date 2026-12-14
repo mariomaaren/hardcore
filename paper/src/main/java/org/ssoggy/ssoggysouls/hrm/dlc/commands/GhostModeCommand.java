@@ -24,6 +24,7 @@ import org.bukkit.command.TabCompleter;
 import org.ssoggy.ssoggysouls.hrm.dlc.enums.GAMEMODESENUM;
 import org.ssoggy.ssoggysouls.hrm.dlc.enums.COMMANDOUTPUTENUM;
 import org.ssoggy.ssoggysouls.hrm.dlc.util.RPCommandOutput;
+import org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -38,21 +39,41 @@ public class GhostModeCommand implements CommandExecutor, TabCompleter { // Lazy
 
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "revivalplus.commands")) {
+            return true;
+        }
+        // Console has no player to ghost without an explicit argument
+        if (args.length == 0 && !(cmdSender instanceof Player)) {
+            RPCommandOutput usage = new RPCommandOutput();
+            usage.success = COMMANDOUTPUTENUM.FALSE;
+            usage.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ghostmode-usage");
+            cmdSender.sendRichMessage(usage.toString());
+            return true;
+        }
+
+        String targetName = args.length == 0 ? cmdSender.getName() : args[0];
         RPCommandOutput result = new RPCommandOutput();
-        OfflinePlayer playerArg = Bukkit.getOfflinePlayer(args.length == 0 ? cmdSender.getName() : args[0]);
+        // Name resolution can hit the Mojang API — never on the main thread
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
+            OfflinePlayer playerArg = org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(targetName);
 
-        if (playerArg.getPlayer() instanceof Player onlinePlayer) {
-            result.success = COMMANDOUTPUTENUM.TRUE;
-            result.message = "Updated " + onlinePlayer.getName() + " gamemode to GhostMode!";
-            GAMEMODESENUM.setPlayerGameMode(onlinePlayer, GAMEMODESENUM.GHOSTMODE);
-        }
+            Bukkit.getScheduler().runTask(RPStatic.CLIENT, () -> {
+                if (playerArg.getPlayer() instanceof Player onlinePlayer) {
+                    result.success = COMMANDOUTPUTENUM.TRUE;
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("ghostmode-updated",
+                            "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(onlinePlayer.getName()));
+                    GAMEMODESENUM.setPlayerGameMode(onlinePlayer, GAMEMODESENUM.GHOSTMODE);
+                }
 
-        if (result.success == COMMANDOUTPUTENUM.NULL) {
-            result.success = COMMANDOUTPUTENUM.FALSE;
-            result.message = "Something went wrong, check the console for more details";
-        }
+                if (result.success == COMMANDOUTPUTENUM.NULL) {
+                    result.success = COMMANDOUTPUTENUM.FALSE;
+                    result.message = org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("player-not-found", "player",
+                            net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(targetName));
+                }
 
-        cmdSender.sendRichMessage(result.toString()); // feedback
+                cmdSender.sendRichMessage(result.toString()); // feedback
+            });
+        });
         return true;
     }
 

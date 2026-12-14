@@ -23,7 +23,9 @@ public class UpdateChecker {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
 
-    private final String currentVersion;
+    private static String currentVersion;
+    // Set when a newer release exists; read by the in-game join notification
+    private static volatile String pendingUpdateVersion;
 
     public UpdateChecker() {
         this.currentVersion = ModList.get().getModContainerById(SSoggySoulsMod.MODID)
@@ -67,7 +69,7 @@ public class UpdateChecker {
                             latestVersion = latestVersion.substring(1);
                         }
 
-                        if (isNewerVersion(latestVersion, currentVersion)) {
+                        if (VersionUtil.isNewerVersion(latestVersion, currentVersion)) {
                             showUpdateNotification(latestVersion);
                         } else {
                             SSoggySoulsMod.LOGGER.info("You are running the latest version!");
@@ -78,40 +80,33 @@ public class UpdateChecker {
                 });
     }
 
-    private boolean isNewerVersion(String latest, String current) {
-        String[] latestParts = latest.split("\\.");
-        String[] currentParts = current.split("\\.");
 
-        int maxLength = Math.max(latestParts.length, currentParts.length);
-
-        for (int i = 0; i < maxLength; i++) {
-            int latestPart = i < latestParts.length ? parseVersionPart(latestParts[i]) : 0;
-            int currentPart = i < currentParts.length ? parseVersionPart(currentParts[i]) : 0;
-
-            if (latestPart > currentPart) {
-                return true;
-            } else if (latestPart < currentPart) {
-                return false;
-            }
-        }
-
-        return false;
+    /**  the newer version found on the last check, or null if up to date */
+    public static String getPendingUpdateVersion() {
+        return pendingUpdateVersion;
     }
 
-    private int parseVersionPart(String part) {
-        try {
-            return Integer.parseInt(part.replaceAll("\\D", ""));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+    /**
+     * In-game update notice for OPs (the console banner is easy to miss on a busy server).
+     */
+    public static void notifyPlayerIfUpdateAvailable(net.minecraft.server.level.ServerPlayer player) {
+        String latest = pendingUpdateVersion;
+        if (latest == null || !player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) return;
+        player.sendSystemMessage(MessageUtil.get("update-available", "version", latest, "current", currentVersion));
+        player.sendSystemMessage(MessageUtil.getNoPrefix("update-download")
+                .copy()
+                .withStyle(style -> style
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.OpenUrl(java.net.URI.create("https://modrinth.com/project/Pb03qu6T")))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.getNoPrefix("update-download-hint")))));
     }
 
     private void showUpdateNotification(String latestVersion) {
+        pendingUpdateVersion = latestVersion;
         if (SSoggySoulsMod.LOGGER.isInfoEnabled()) {
             SSoggySoulsMod.LOGGER.info("");
             SSoggySoulsMod.LOGGER.info(BORDER_TOP);
             SSoggySoulsMod.LOGGER.info(BORDER_EMPTY);
-            SSoggySoulsMod.LOGGER.info("║              ⚡ UPDATE AVAILABLE ⚡                           ║");
+            SSoggySoulsMod.LOGGER.info("║                    ~ UPDATE AVAILABLE ~                     ║");
             SSoggySoulsMod.LOGGER.info(BORDER_EMPTY);
             SSoggySoulsMod.LOGGER.info("║   Current version: {}║", String.format("%-41s", currentVersion));
             SSoggySoulsMod.LOGGER.info("║   Latest version:  {}║", String.format("%-41s", latestVersion));

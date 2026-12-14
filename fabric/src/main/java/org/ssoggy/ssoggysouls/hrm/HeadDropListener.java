@@ -73,8 +73,10 @@ public class HeadDropListener {
             ItemStack head = new ItemStack(Items.PLAYER_HEAD);
             head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
             head.set(DataComponents.CUSTOM_NAME,
-                    Component.literal(player.getScoreboardName() + "'s Head")
-                    .withStyle(net.minecraft.ChatFormatting.YELLOW));
+                    org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-item-name", "player", player.getScoreboardName()));
+            head.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                    org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-fallen"),
+                    org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-lore-place"))));
 
             // Persist provenance so revival cleanup can distinguish death drops after a restart.
             CompoundTag tag = new CompoundTag();

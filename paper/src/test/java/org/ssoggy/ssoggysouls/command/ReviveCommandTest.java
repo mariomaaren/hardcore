@@ -63,6 +63,9 @@ class ReviveCommandTest {
 
     @BeforeEach
     void setUp() {
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
         mocks = MockitoAnnotations.openMocks(this);
         when(plugin.getDatabaseManager()).thenReturn(db);
         when(plugin.getLivesOnRevive()).thenReturn(1);
@@ -83,6 +86,13 @@ class ReviveCommandTest {
             runnable.run();
             return null;
         }).when(scheduler).runTaskAsynchronously(eq(plugin), any(Runnable.class));
+
+        // Run main-thread tasks immediately too (post-revive effects are scheduled there)
+        doAnswer(invocation -> {
+            Runnable runnable = invocation.getArgument(1);
+            runnable.run();
+            return null;
+        }).when(scheduler).runTask(eq(plugin), any(Runnable.class));
     }
 
     @AfterEach
@@ -98,7 +108,7 @@ class ReviveCommandTest {
 
     @Test
     void testNoPermission() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(false);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(false);
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[]{"player"});
         assertTrue(result);
@@ -107,28 +117,28 @@ class ReviveCommandTest {
 
     @Test
     void testBlockedByLimboSecurity() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(true);
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[]{"player"});
         assertTrue(result);
-        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(sender));
+        permissionUtilMock.verify(() -> PermissionUtil.sendSecurityBlockMessage(eq(sender), eq(plugin)));
         verify(scheduler, never()).runTaskAsynchronously(any(), any(Runnable.class));
     }
 
     @Test
     void testInvalidArgs() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         boolean result = cmd.onCommand(sender, command, "revive", new String[0]);
-        assertFalse(result);
-        commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, "&cUsage: /revive <player>", "/revive "));
+        assertTrue(result);
+        commandUtilMock.verify(() -> CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("usage-revive"), "/revive "));
     }
 
     @Test
     void testPlayerNotFound() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
         when(db.getPlayerByName("Missing")).thenReturn(null);
 
@@ -139,7 +149,7 @@ class ReviveCommandTest {
 
     @Test
     void testPlayerNotDead() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         PlayerData data = mock(PlayerData.class);
@@ -154,7 +164,7 @@ class ReviveCommandTest {
 
     @Test
     void testReviveSuccess() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         UUID uuid = UUID.randomUUID();
@@ -176,7 +186,7 @@ class ReviveCommandTest {
 
     @Test
     void testReviveDbFailure() {
-        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"), anyString())).thenReturn(true);
+        commandUtilMock.when(() -> CommandUtil.checkPermission(eq(sender), eq("ssoggysouls.revive"))).thenReturn(true);
         permissionUtilMock.when(() -> PermissionUtil.isBlockedByLimboOpSecurity(sender, plugin)).thenReturn(false);
 
         UUID uuid = UUID.randomUUID();
@@ -190,16 +200,23 @@ class ReviveCommandTest {
         boolean result = cmd.onCommand(sender, command, "revive", new String[]{"DeadUser"});
         assertTrue(result);
 
-        verify(sender).sendMessage(MessageUtil.colorize("&cFailed to revive DeadUser. Check console for errors."));
+        verify(sender).sendMessage(MessageUtil.get("command-error-database"));
     }
 
     @Test
     void testTabComplete() {
-        tabCompleteUtilMock.when(() -> TabCompleteUtil.getOnlinePlayerNames("de"))
-                .thenReturn(List.of("DeadUser"));
+        when(sender.hasPermission("ssoggysouls.revive")).thenReturn(true);
+        // Dead (spectator) players should be suggested first, then everyone else
+        org.bukkit.entity.Player dead = mock(org.bukkit.entity.Player.class);
+        when(dead.getName()).thenReturn("DeadUser");
+        when(dead.getGameMode()).thenReturn(org.bukkit.GameMode.SPECTATOR);
+        org.bukkit.entity.Player alive = mock(org.bukkit.entity.Player.class);
+        when(alive.getName()).thenReturn("AliveUser");
+        when(alive.getGameMode()).thenReturn(org.bukkit.GameMode.SURVIVAL);
+        bukkitMock.when(Bukkit::getOnlinePlayers).thenReturn(List.of(alive, dead));
 
-        List<String> result1 = cmd.onTabComplete(sender, command, "revive", new String[]{"de"});
-        assertEquals(List.of("DeadUser"), result1);
+        List<String> result1 = cmd.onTabComplete(sender, command, "revive", new String[]{""});
+        assertEquals(List.of("DeadUser", "AliveUser"), result1);
 
         List<String> result2 = cmd.onTabComplete(sender, command, "revive", new String[]{"de", "extra"});
         assertEquals(Collections.emptyList(), result2);

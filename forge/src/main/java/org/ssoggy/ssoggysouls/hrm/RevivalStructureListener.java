@@ -88,6 +88,11 @@ public class RevivalStructureListener {
         if (!isRitualStructure(world, placedPos)) {
             if (checkIncompleteStructure(world, placedPos)) {
                 serverPlayer.sendSystemMessage(Component.literal(MessageUtil.getRawString("revival-structure-incomplete")).withStyle(net.minecraft.ChatFormatting.RED));
+                java.util.List<String> missing = missingStructureParts(world, placedPos);
+                if (!missing.isEmpty()) {
+                    serverPlayer.sendSystemMessage(MessageUtil.get("revival-structure-missing",
+                            "parts", String.join("§7, §e", missing)));
+                }
                 world.playSound(null, placedPos.getX(), placedPos.getY(), placedPos.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 2f);
             }
             return false;
@@ -114,7 +119,7 @@ public class RevivalStructureListener {
 
             if (!isDead) {
                 serverPlayer.level().getServer().execute(() -> {
-                    sendError(serverPlayer, ownerName + " is not dead!");
+                    sendError(serverPlayer, MessageUtil.get("revive-not-dead", "player", ownerName));
                     world.playSound(null, placedPos.getX(), placedPos.getY(), placedPos.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 2f);
                     refundHead(serverPlayer, refundedItem);
                 });
@@ -124,7 +129,7 @@ public class RevivalStructureListener {
             boolean success = db.revivePlayer(ownerUuid, ConfigManager.getConfig().getOnReviveLives());
             if (!success) {
                 serverPlayer.level().getServer().execute(() -> {
-                    sendError(serverPlayer, "Failed to revive. Check console.");
+                    sendError(serverPlayer, MessageUtil.get("command-error-database"));
                     refundHead(serverPlayer, refundedItem);
                 });
                 return;
@@ -160,7 +165,7 @@ public class RevivalStructureListener {
 
         world.players().forEach(p -> {
             if (!p.getUUID().equals(summoner.getUUID())) {
-                p.sendSystemMessage(Component.literal("§e" + summoner.getScoreboardName() + " revived " + revivedName + "!"));
+                p.sendSystemMessage(MessageUtil.get("revive-broadcast", "player", summoner.getScoreboardName(), "target", revivedName));
             }
         });
 
@@ -181,10 +186,13 @@ public class RevivalStructureListener {
     }
 
     public static void restoreAtStructure(ServerPlayer revived, ServerLevel world, BlockPos spawnPos) {
+        org.ssoggy.ssoggysouls.listener.ServerLifecycleListener.grantReviveCooldown(revived.getUUID());
         revived.teleportTo(world, spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, java.util.Set.of(), 0, 0, true);
         revived.setGameMode(GameType.SURVIVAL);
         ServerLifecycleListener.setGhostModeAttributes(revived, false);
         revived.sendSystemMessage(MessageUtil.get("revive-success"));
+        org.ssoggy.ssoggysouls.util.TitleUtil.show(revived, "title-revived");
+        org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(revived);
 
         revived.removeAllEffects();
         int resistanceTicks = ConfigManager.getConfig().getReviveResistanceTicks();
@@ -260,8 +268,8 @@ public class RevivalStructureListener {
         }
     }
 
-    private static void sendError(ServerPlayer player, String msg) {
-        player.sendSystemMessage(Component.literal("§c" + msg));
+    private static void sendError(ServerPlayer player, Component msg) {
+        player.sendSystemMessage(msg);
     }
 
     private static boolean isRitualStructure(Level world, BlockPos headPos) {
@@ -288,6 +296,33 @@ public class RevivalStructureListener {
         if (!isFlower(world, hx + 1, my, hz - 1)) return false;
         if (!isFlower(world, hx - 1, my, hz + 1)) return false;
         return isFlower(world, hx + 1, my, hz + 1);
+    }
+
+    /** Human-readable names of the ritual parts that are missing at the given head position. */
+    private static java.util.List<String> missingStructureParts(Level world, BlockPos headPos) {
+        int hx = headPos.getX();
+        int hy = headPos.getY();
+        int hz = headPos.getZ();
+        java.util.List<String> missing = new java.util.ArrayList<>();
+
+        if (!isFence(world, hx, hy - 1, hz)) missing.add("fence under the head");
+        if (!isOre(world, hx, hy - 2, hz)) missing.add("ore block under the fence");
+
+        int by = hy - 2;
+        if (!isSoulSand(world, hx - 1, by, hz - 1) || !isSoulSand(world, hx + 1, by, hz - 1)
+                || !isSoulSand(world, hx - 1, by, hz + 1) || !isSoulSand(world, hx + 1, by, hz + 1)) {
+            missing.add("soul sand corners");
+        }
+        if (!isStair(world, hx, by, hz - 1) || !isStair(world, hx - 1, by, hz)
+                || !isStair(world, hx + 1, by, hz) || !isStair(world, hx, by, hz + 1)) {
+            missing.add("stair edges");
+        }
+        int my = hy - 1;
+        if (!isFlower(world, hx - 1, my, hz - 1) || !isFlower(world, hx + 1, my, hz - 1)
+                || !isFlower(world, hx - 1, my, hz + 1) || !isFlower(world, hx + 1, my, hz + 1)) {
+            missing.add("flowers on the corners");
+        }
+        return missing;
     }
 
     private static boolean checkIncompleteStructure(Level world, BlockPos headPos) {

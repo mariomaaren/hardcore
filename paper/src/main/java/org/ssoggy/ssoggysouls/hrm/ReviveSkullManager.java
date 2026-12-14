@@ -2,6 +2,7 @@ package org.ssoggy.ssoggysouls.hrm;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -26,7 +27,6 @@ import org.bukkit.persistence.PersistentDataType;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 
 import org.ssoggy.ssoggysouls.SSoggySouls;
 import org.ssoggy.ssoggysouls.model.PlayerData;
@@ -35,7 +35,11 @@ import org.ssoggy.ssoggysouls.util.MessageUtil;
 // craftable revive skull thingy from HRM
 public class ReviveSkullManager implements Listener {
 
-    private static final Component MENU_TITLE = Component.text("Revive - Select Player", NamedTextColor.DARK_PURPLE, TextDecoration.BOLD);
+    // Built lazily from the message key: static init order vs config loading is not guaranteed
+    private static Component menuTitle() {
+        return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                .deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-menu-title"));
+    }
 
     private final SSoggySouls plugin;
     private final NamespacedKey reviveSkullKey;
@@ -79,12 +83,11 @@ public class ReviveSkullManager implements Listener {
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Component.text("Revive Skull", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD));
+            meta.displayName(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-item-name")));
             meta.lore(List.of(
-                    Component.text("A mysterious skull imbued with revival power", NamedTextColor.DARK_RED)
-                            .decorate(TextDecoration.ITALIC),
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-item-lore-desc")),
                     Component.empty(),
-                    Component.text("Right-click to select a dead player's head", NamedTextColor.GRAY)));
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-item-lore-use"))));
             meta.getPersistentDataContainer().set(
                     reviveSkullKey, PersistentDataType.BYTE, (byte) 1);
             item.setItemMeta(meta);
@@ -120,8 +123,7 @@ public class ReviveSkullManager implements Listener {
 
             if (deadPlayers.isEmpty()) {
                 Bukkit.getScheduler().runTask(plugin, () ->
-                        player.sendMessage(MessageUtil.colorize(
-                                "\u00a77No dead players found.")));
+                        player.sendMessage(MessageUtil.get("skull-no-dead")));
                 return;
             }
 
@@ -129,10 +131,11 @@ public class ReviveSkullManager implements Listener {
         });
     }
 
-    private void openMenu(Player player, List<PlayerData> deadPlayers) {
-        int slots = Math.min(54, ((deadPlayers.size() / 9) + 1) * 9);
-        slots = Math.max(9, slots);
-        Inventory inv = Bukkit.createInventory(null, slots, MENU_TITLE);
+    // package-private for tests
+    void openMenu(Player player, List<PlayerData> deadPlayers) {
+        // Round up to full rows so a multiple of 9 doesn't add a trailing empty row
+        int slots = Math.max(9, Math.min(54, ((deadPlayers.size() + 8) / 9) * 9));
+        Inventory inv = Bukkit.createInventory(null, slots, menuTitle());
 
         int maxItems = Math.min(deadPlayers.size(), slots);
         for (int i = 0; i < maxItems; i++) {
@@ -141,6 +144,9 @@ public class ReviveSkullManager implements Listener {
         }
 
         player.openInventory(inv);
+        // String sound key: the Sound enum needs a live registry (breaks unit tests)
+        player.playSound(player.getLocation(), "block.chest.open",
+                org.bukkit.SoundCategory.PLAYERS, 0.7f, 1.3f);
     }
 
     private ItemStack createMenuHead(PlayerData data) {
@@ -149,10 +155,18 @@ public class ReviveSkullManager implements Listener {
         if (meta != null) {
             meta.setOwningPlayer(Bukkit.getOfflinePlayer(data.getUuid()));
             meta.displayName(Component.text(data.getUsername(), NamedTextColor.RED));
-            meta.lore(List.of(
-                    Component.text("Status: ", NamedTextColor.GRAY).append(Component.text("Dead", NamedTextColor.DARK_RED)),
-                    Component.empty(),
-                    Component.text("Click to receive their head", NamedTextColor.YELLOW)));
+            List<Component> lore = new java.util.ArrayList<>(List.of(
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                            .deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-menu-status"))));
+            if (data.getLastDeath() > 0) {
+                lore.add(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                        .deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-menu-died",
+                                "time", new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(data.getLastDeath())))));
+            }
+            lore.add(Component.empty());
+            lore.add(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                    .deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("skull-menu-click")));
+            meta.lore(lore);
             head.setItemMeta(meta);
         }
         return head;
@@ -160,7 +174,7 @@ public class ReviveSkullManager implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!MENU_TITLE.equals(event.getView().title())) return;
+        if (!menuTitle().equals(event.getView().title())) return;
         event.setCancelled(true);
 
         if (event.getClickedInventory() == null) return;
@@ -174,28 +188,49 @@ public class ReviveSkullManager implements Listener {
         if (owner == null) return;
 
         Player player = (Player) event.getWhoClicked();
+        UUID ownerUuid = owner.getUniqueId();
 
+        // Re-check on the DB thread: the player may have been revived between opening
+        // the menu and clicking, in which case handing out their head makes no sense.
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            boolean stillDead = plugin.getDatabaseManager().isPlayerDead(ownerUuid);
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) return;
+                if (!stillDead) {
+                    player.sendMessage(MessageUtil.get("skull-already-revived",
+                            "player", owner.getName() != null ? owner.getName() : "That player"));
+                    player.closeInventory();
+                    return;
+                }
+                giveHead(player, owner);
+            });
+        });
+    }
+
+    private static void giveHead(Player player, OfflinePlayer owner) {
         ItemStack headItem = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta headMeta = (SkullMeta) headItem.getItemMeta();
         if (headMeta != null) {
             headMeta.setOwningPlayer(owner);
-            headMeta.displayName(Component.text(owner.getName() + "'s Head", NamedTextColor.YELLOW));
+            headMeta.displayName(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-item-name", "player", owner.getName())));
             headMeta.lore(List.of(
-                    Component.text("A fallen player's head", NamedTextColor.DARK_RED)
-                            .decorate(TextDecoration.ITALIC),
-                    Component.text("Place on a revival structure to revive", NamedTextColor.GRAY)));
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-fallen")),
+                    net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(org.ssoggy.ssoggysouls.util.MessageUtil.getRaw("head-lore-place"))));
             headItem.setItemMeta(headMeta);
         }
 
-        player.getInventory().addItem(headItem);
+        // Drop leftovers at the player's feet instead of deleting them when the inventory is full
+        player.getInventory().addItem(headItem).values()
+                .forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
         player.closeInventory();
-        player.sendMessage(MessageUtil.colorize(
-                "\u0026aReceived \u0026e" + owner.getName() + "\u0026a's head."));
+        player.sendMessage(MessageUtil.get("skull-received-head", "player", owner.getName()));
+        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ITEM_PICKUP,
+                org.bukkit.SoundCategory.PLAYERS, 0.6f, 1.4f);
     }
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
-        if (MENU_TITLE.equals(event.getView().title())) {
+        if (menuTitle().equals(event.getView().title())) {
             event.setCancelled(true);
         }
     }

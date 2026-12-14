@@ -50,15 +50,21 @@ public class RPStats {
     }
 
     public double incrementStat(STATSENUM option, double increment) {
-        try {
-            String oldVal = this.getStat(option);
-
-            double newVal = (oldVal == null || oldVal.isBlank()) ? increment : Double.parseDouble(oldVal) + increment;
-            this.overrideStat(option, newVal);
-            return newVal;
-        } catch (NumberFormatException e) {
-            return Double.NEGATIVE_INFINITY;
+        String oldVal = this.getStat(option);
+        double base;
+        if (oldVal == null || oldVal.isBlank()) {
+            base = 0;
+        } else {
+            try {
+                base = Double.parseDouble(oldVal);
+            } catch (NumberFormatException e) {
+                // Corrupt stored value: repair it to 0 instead of bricking the stat forever
+                base = 0;
+            }
         }
+        double newVal = base + increment;
+        this.overrideStat(option, newVal);
+        return newVal;
     }
 
     public double decrementStat(STATSENUM option, double increment) {

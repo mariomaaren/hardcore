@@ -21,16 +21,29 @@ public class VisitLimboCommand implements CommandExecutor {
     @Override
     @SuppressWarnings("java:S3516")
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (sender != null && !org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(sender, "ssoggysouls.visit")) {
+            return true;
+        }
         if (sender instanceof Player player) {
-            handleVisit(player);
+            handleVisit(sender, player);
         } else if (sender != null) {
             sender.sendMessage(MessageUtil.get("command-only-players"));
         }
         return true;
     }
 
-    private void handleVisit(Player player) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+    private void handleVisit(CommandSender sender, Player player) {
+        // Single-server (SQLite) setups have no Limbo server to travel to
+        if (plugin.isSingleServerMode()) {
+            player.sendMessage(MessageUtil.get("limbo-visit-single-server"));
+            return;
+        }
+        // Already on Limbo: nothing to travel to (matches the loaders)
+        if (plugin.isLimboServer()) {
+            player.sendMessage(MessageUtil.get("limbo-not-in-limbo"));
+            return;
+        }
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             boolean isDead = plugin.getDatabaseManager().isPlayerDead(player.getUniqueId());
 
             Bukkit.getScheduler().runTask(plugin, () -> {

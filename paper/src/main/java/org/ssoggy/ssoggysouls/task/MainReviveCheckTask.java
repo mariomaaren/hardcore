@@ -24,6 +24,7 @@ public class MainReviveCheckTask extends BukkitRunnable {
 
     private final SSoggySouls plugin;
     private final Set<UUID> trackedSpectators = ConcurrentHashMap.newKeySet();
+    private final java.util.Map<UUID, Long> lastReminder = new ConcurrentHashMap<>();
 
     public MainReviveCheckTask(SSoggySouls plugin) {
         this.plugin = plugin;
@@ -51,8 +52,11 @@ public class MainReviveCheckTask extends BukkitRunnable {
             plugin.debug("Main revive check: scanning " + trackedSpectators.size() + " spectator(s)...");
         }
 
+        lastReminder.keySet().retainAll(trackedSpectators);
+
         Set<UUID> snapshot = new java.util.HashSet<>(trackedSpectators);
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        sendReminders(snapshot);
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "main revive check", () -> {
             java.util.Map<UUID, Boolean> deathStatuses = plugin.getDatabaseManager().arePlayersDead(snapshot);
             List<UUID> revived = new ArrayList<>();
 
@@ -72,12 +76,44 @@ public class MainReviveCheckTask extends BukkitRunnable {
         });
     }
 
+    /**
+     * Periodically shows dead spectators on Main an action-bar reminder that they are
+     * waiting for a revive. Shares limbo.reminder-interval-seconds with the Limbo
+     * reminder; 0 disables it.
+     */
+    private void sendReminders(Set<UUID> snapshot) {
+        int intervalSeconds = plugin.getConfig() != null
+                ? plugin.getConfig().getInt("limbo.reminder-interval-seconds", 15) : 15;
+        if (intervalSeconds <= 0) return;
+        long intervalMs = intervalSeconds * 1000L;
+        long now = System.currentTimeMillis();
+        for (UUID uuid : snapshot) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p == null || !p.isOnline()) continue;
+            Long last = lastReminder.get(uuid);
+            if (last != null && now - last < intervalMs) continue;
+            lastReminder.put(uuid, now);
+            p.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                    .legacyAmpersand().deserialize(MessageUtil.getRaw("limbo-reminder")));
+        }
+    }
+
     private void restoreAll(List<UUID> uuids) {
         for (UUID uuid : uuids) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.isOnline()) {
-                player.setGameMode(GameMode.SURVIVAL);
+                // Silent restore + revive cooldown instead of a raw setGameMode, so the
+                // change isn't picked up as an external HRM revive and the player is
+                // protected from instantly losing the life they were just given.
+                if (plugin.getMainServerListener() != null) {
+                    plugin.getMainServerListener().restoreSpectatorSilently(player);
+                } else {
+                    player.setGameMode(GameMode.SURVIVAL);
+                }
                 player.sendMessage(MessageUtil.get("revive-success"));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(player);
+                org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
                 plugin.getLogger().log(Level.INFO,
                         "Restored {0} from spectator to survival (revived in DB).",
                         player.getName());

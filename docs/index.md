@@ -27,10 +27,9 @@ SSoggySouls is designed for Velocity proxy networks and provides a high-stakes h
 ## Requirements
 
 - Minecraft: 26.X (Spigot, Paper, Purpur, Fabric, Forge, or NeoForge)
-- Proxy: Velocity
-- Database: MySQL 5.7+ or MariaDB 10.2+
 - Java: 25+
-- Architecture: Main server + Limbo server
+- **Single server:** nothing else — built-in SQLite database, spectator death mode, no proxy needed
+- **Two servers:** Velocity proxy + MySQL 5.7+ / MariaDB 10.2+ shared between Main and Limbo
 
 ### Backward Compatibility
 

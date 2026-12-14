@@ -27,12 +27,14 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
 
     protected static final String COL_IS_DEAD = "is_dead";
     protected static final String SELECT_ALL =
-            "SELECT uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until FROM ";
+            "SELECT uuid, username, lives, is_dead, first_join, last_death, last_seen, grace_until, deaths FROM ";
     protected static final String UPDATE = "UPDATE ";
 
     protected static final String BIGINT_NOT_NULL_DEFAULT_0 = "BIGINT NOT NULL DEFAULT 0";
+    protected static final String INT_NOT_NULL_DEFAULT_0 = "INT NOT NULL DEFAULT 0";
     protected static final Set<String> ALLOWED_COLUMN_DEFINITIONS = Set.of(
-            BIGINT_NOT_NULL_DEFAULT_0
+            BIGINT_NOT_NULL_DEFAULT_0,
+            INT_NOT_NULL_DEFAULT_0
     );
 
     protected final PluginContext plugin;
@@ -278,13 +280,14 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
 
     @Override
     public boolean setLives(UUID uuid, int lives) {
-        String sql = UPDATE + tableName + " SET lives = ?, is_dead = ? WHERE uuid = ?";
+        String sql = UPDATE + tableName + " SET lives = ?, is_dead = ?, deaths = deaths + ? WHERE uuid = ?";
         try (Connection conn = getDataSource().getConnection();
                 PreparedStatement ps = SqlSafety.prepareStatement(conn, sql)) {
             boolean dead = lives <= 0;
             ps.setInt(1, Math.max(0, lives));
             ps.setBoolean(2, dead);
-            ps.setString(3, uuid.toString());
+            ps.setInt(3, dead ? 1 : 0); // setting lives to 0 (e.g. /psadmin kill) counts as a death
+            ps.setString(4, uuid.toString());
             int rows = ps.executeUpdate();
             if (rows > 0) {
                 deathStatusCache.put(uuid, dead);
@@ -367,6 +370,41 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
     }
 
     @Override
+    public int decrementLifeIfAlive(UUID uuid, long deathTimeMs) {
+        // Single conditional UPDATE. In SET, column references use the pre-update row
+        // values in both SQLite and MySQL, so is_dead is computed from the old lives count.
+        String sql = UPDATE + tableName
+                + " SET lives = MAX(lives - 1, 0), is_dead = (lives - 1 <= 0), last_death = ?, deaths = deaths + 1"
+                + " WHERE uuid = ? AND is_dead = FALSE";
+        try (Connection conn = getDataSource().getConnection();
+                PreparedStatement ps = SqlSafety.prepareStatement(conn, sql)) {
+            ps.setLong(1, deathTimeMs);
+            ps.setString(2, uuid.toString());
+            if (ps.executeUpdate() == 0) {
+                return -1; // no row, or already dead/revived concurrently
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, e, () -> "Failed to decrement life for " + uuid);
+            return -1;
+        }
+        String select = "SELECT lives FROM " + tableName + " WHERE uuid = ?";
+        try (Connection conn = getDataSource().getConnection();
+                PreparedStatement ps = SqlSafety.prepareStatement(conn, select)) {
+            ps.setString(1, uuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    int lives = rs.getInt(1);
+                    deathStatusCache.put(uuid, lives <= 0);
+                    return lives;
+                }
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().log(Level.WARNING, e, () -> "Failed to read lives after decrement for " + uuid);
+        }
+        return -1;
+    }
+
+    @Override
     public void invalidateDeathStatusCache(UUID uuid) {
         deathStatusCache.remove(uuid);
     }
@@ -425,7 +463,25 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
             ps.executeUpdate();
             ensureLastSeenColumn(conn);
             ensureGraceUntilColumn(conn);
+            ensureDeathsColumn(conn);
+            ensureUsernameIndex(conn, safeTableName);
             plugin.debug("Table '" + tableName + "' verified/created.");
+        }
+    }
+
+    /**
+     * Indexes the username column so name lookups (/pstatus <name>, /revive <name>, admin
+     * commands) don't full-scan the players table. Best-effort: "already exists" errors
+     * (e.g. MySQL lacks CREATE INDEX IF NOT EXISTS) are ignored.
+     */
+    private void ensureUsernameIndex(Connection conn, String safeTableName) {
+        String indexSql = "CREATE INDEX IF NOT EXISTS idx_" + safeTableName + "_username ON " + safeTableName + "(username)";
+        try (PreparedStatement ps = SqlSafety.prepareStatement(conn, indexSql)) {
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (e.getMessage() == null || !e.getMessage().toLowerCase().contains("already exists")) {
+                plugin.debug("Could not create username index (continuing without it): " + e.getMessage());
+            }
         }
     }
 
@@ -439,6 +495,10 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
 
     private void ensureGraceUntilColumn(Connection conn) {
         ensureColumn(conn, "grace_until", BIGINT_NOT_NULL_DEFAULT_0);
+    }
+
+    private void ensureDeathsColumn(Connection conn) {
+        ensureColumn(conn, "deaths", INT_NOT_NULL_DEFAULT_0);
     }
 
     protected void ensureColumn(Connection conn, String columnName, String definition) {
@@ -475,6 +535,7 @@ public abstract class AbstractDatabaseManager implements DatabaseManager {
                 rs.getLong("first_join"),
                 rs.getLong("last_death"),
                 rs.getLong("last_seen"),
-                rs.getLong("grace_until"));
+                rs.getLong("grace_until"),
+                rs.getInt("deaths"));
     }
 }

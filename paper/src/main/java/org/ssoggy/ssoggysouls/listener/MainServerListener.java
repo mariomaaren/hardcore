@@ -26,6 +26,8 @@ import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
+import org.ssoggy.ssoggysouls.util.SoundFxUtil;
+import org.ssoggy.ssoggysouls.util.TitleUtil;
 import org.ssoggy.ssoggysouls.task.MainReviveCheckTask;
 
 public class MainServerListener implements Listener {
@@ -50,7 +52,11 @@ public class MainServerListener implements Listener {
     private final Set<UUID> deathResultPending = ConcurrentHashMap.newKeySet();
     // Players who clicked respawn before their death outcome was known
     private final Set<UUID> respawnedBeforeResult = ConcurrentHashMap.newKeySet();
-    private final Map<UUID, BukkitTask> hybridPendingTransfers = new HashMap<>();
+    private final Map<UUID, BukkitTask> hybridPendingTransfers = new ConcurrentHashMap<>();
+    private final Map<UUID, BukkitTask> hybridCountdowns = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> hybridDeadlines = new ConcurrentHashMap<>();
+    private final Map<UUID, org.bukkit.boss.BossBar> hybridBossBars = new ConcurrentHashMap<>();
+    private final Map<UUID, BukkitTask> hybridBossBarTasks = new ConcurrentHashMap<>();
     private final Map<UUID, Long> reviveCooldowns = new ConcurrentHashMap<>();
 
     public MainServerListener(SSoggySouls plugin, MainReviveCheckTask mainReviveCheckTask) {
@@ -90,7 +96,7 @@ public class MainServerListener implements Listener {
         if (pendingRevival != null) {
             // Must run synchronous Bukkit API calls on main thread
             Bukkit.getScheduler().runTask(plugin, () ->
-                org.ssoggy.ssoggysouls.hrm.RevivalStructureListener.restoreAtStructure(player, pendingRevival));
+                org.ssoggy.ssoggysouls.hrm.RevivalStructureListener.restoreAtStructure(plugin, player, pendingRevival));
             // Update database data to reflect revival if necessary, though it is usually saved prior by RevivalStructureListener
             PlayerData data = db.getPlayer(player.getUniqueId());
             if (data != null && data.isDead()) {
@@ -131,7 +137,31 @@ public class MainServerListener implements Listener {
             db.setUsername(uuid, player.getName());
         }
 
+        if (plugin.isJoinStatusMessage()) {
+            final PlayerData statusData = data;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) return;
+                if (statusData.isDead()) {
+                    player.sendMessage(MessageUtil.get("status-self-dead",
+                            "time", statusData.getLastDeath() > 0
+                                    ? new java.text.SimpleDateFormat("MMM d, HH:mm").format(new java.util.Date(statusData.getLastDeath()))
+                                    : MessageUtil.getRaw("admin-info-never"),
+                            "deaths", statusData.getDeaths()));
+                } else if (statusData.isInGracePeriod(plugin.getGracePeriodMillis())) {
+                    player.sendMessage(MessageUtil.get("status-self-grace",
+                            "lives", statusData.getLives(),
+                            "time_remaining", statusData.getGraceTimeRemaining(plugin.getGracePeriodMillis()),
+                            "deaths", statusData.getDeaths()));
+                } else {
+                    player.sendMessage(MessageUtil.get("status-self",
+                            "lives", statusData.getLives(),
+                            "deaths", statusData.getDeaths()));
+                }
+            });
+        }
+
         if (data.isDead()) {
+            clearDeathFlowState(uuid);
             redirectToLimbo(player, data);
         } else {
             // A player who disconnected on the death screen (or was transferred to Limbo)
@@ -140,6 +170,8 @@ public class MainServerListener implements Listener {
             pendingSurvivalRestore.remove(uuid);
             restoreGameModeIfNeeded(player, uuid, data);
         }
+
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, uuid);
     }
 
     private void pauseGracePeriodForOffline(PlayerData data, UUID uuid, long now) {
@@ -168,6 +200,8 @@ public class MainServerListener implements Listener {
                 setGameModeSilently(player, GameMode.SURVIVAL);
                 if (wasPreviouslyDead) {
                     player.sendMessage(MessageUtil.get("revive-success"));
+                    org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-revived");
+                    org.ssoggy.ssoggysouls.util.SoundFxUtil.playRevive(player);
                 }
             }
         });
@@ -182,6 +216,15 @@ public class MainServerListener implements Listener {
             plugin.debug("Created new player record for " + player.getName());
         }
 
+        if (plugin.isWelcomeMessage()) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) {
+                    player.sendMessage(MessageUtil.get("first-join-welcome",
+                            "player", player.getName(), "lives", data.getLives()));
+                }
+            });
+        }
+
         if (data.getGraceUntil() > 0) {
             final PlayerData finalData = data;
             Bukkit.getScheduler().runTask(plugin, () -> {
@@ -192,6 +235,8 @@ public class MainServerListener implements Listener {
                 }
             });
         }
+
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
     }
 
     private void redirectToLimbo(Player player, PlayerData data) {
@@ -227,6 +272,8 @@ public class MainServerListener implements Listener {
         }
 
         player.sendMessage(MessageUtil.get(MSG_SENT_TO_LIMBO));
+        TitleUtil.show(player, "title-final-death");
+        SoundFxUtil.playFinalDeath(player);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
                 ServerTransferUtil.sendToLimbo(player);
@@ -236,6 +283,8 @@ public class MainServerListener implements Listener {
 
     private void applySpectatorMode(Player player) {
         player.sendMessage(MessageUtil.get(MSG_NOW_SPECTATOR));
+        TitleUtil.show(player, "title-final-death");
+        SoundFxUtil.playFinalDeath(player);
         setGameModeSilently(player, GameMode.SPECTATOR);
         mainReviveCheckTask.addSpectator(player.getUniqueId());
     }
@@ -254,6 +303,43 @@ public class MainServerListener implements Listener {
         } finally {
             expectedGamemodeChanges.remove(uuid);
         }
+    }
+
+    /**
+     * Restores a spectator to survival after their revival was detected in the DB
+     * (e.g. by MainReviveCheckTask). Silent so it is not mistaken for an external
+     * HRM revive, and grants the revive cooldown so the restored life isn't lost
+     * to an immediate second death.
+     */
+    public void restoreSpectatorSilently(Player player) {
+        UUID uuid = player.getUniqueId();
+        clearDeathFlowState(uuid);
+        setGameModeSilently(player, GameMode.SURVIVAL);
+        grantReviveCooldown(uuid);
+        hybridWindowUsed.remove(uuid);
+        cancelHybridTransfer(uuid);
+    }
+
+    /**
+     * Clears every per-player death-flow marker. A stale pendingLimbo entry would make the
+     * next real death free (skipped at onPlayerDeath) and then misfire the respawn handler;
+     * stale cooldown/hybrid markers would leak across sessions.
+     */
+    private void clearDeathFlowState(UUID uuid) {
+        pendingLimbo.remove(uuid);
+        pendingSurvivalRestore.remove(uuid);
+        deathResultPending.remove(uuid);
+        respawnedBeforeResult.remove(uuid);
+        reviveCooldowns.remove(uuid);
+    }
+
+    /**
+     * Adds a player to the revive-check tracking set, for players who were put into
+     * spectator outside the normal death flow (e.g. /psadmin kill or lives set to 0),
+     * so a later DB-side revive still restores them.
+     */
+    public void trackSpectatorForReviveCheck(UUID uuid) {
+        mainReviveCheckTask.addSpectator(uuid);
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -298,13 +384,18 @@ public class MainServerListener implements Listener {
         UUID uuid = player.getUniqueId();
         mainReviveCheckTask.removeSpectator(uuid);
 
+        // Quitting at the death screen must not leave stale markers behind: a pendingLimbo
+        // entry would otherwise be consumed by the next respawn and re-exile a revived player.
+        clearDeathFlowState(uuid);
+        hybridWindowUsed.remove(uuid);
+
         // Cancel any pending hybrid transfer since player is offline
         cancelHybridTransfer(uuid);
 
         long now = System.currentTimeMillis();
         // Run async to avoid blocking the main thread with DB writes
         // Trade-off: may lose very recent quit timestamps on crash, but prevents lag
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () ->
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "setLastSeen", () ->
             db.setLastSeen(uuid, now)
         );
     }
@@ -337,9 +428,20 @@ public class MainServerListener implements Listener {
             return;
         }
 
-        int remainingLives = data.decrementLife();
-        db.savePlayer(data);
-        
+        // Atomic guarded decrement: if the player was revived concurrently (e.g. from the
+        // Limbo server), the revive wins and this death must not clobber it with a full-row save.
+        long deathTime = System.currentTimeMillis();
+        int remainingLives = db.decrementLifeIfAlive(uuid, deathTime);
+        if (remainingLives < 0) {
+            plugin.debug(player.getName() + " death ignored (already dead or revived concurrently)");
+            applyDeathOutcome(player, uuid, false);
+            restoreIfAccidentalSpectator(player, uuid);
+            return;
+        }
+        data.setLives(remainingLives);
+        data.setDead(remainingLives <= 0);
+        data.setLastDeath(deathTime);
+
         if (plugin.isDebugMode()) {
             plugin.debug(player.getName() + " died. Lives remaining: " + remainingLives
                     + ", isDead: " + data.isDead());
@@ -404,12 +506,15 @@ public class MainServerListener implements Listener {
     }
 
     private void notifyLifeLost(Player player, int remainingLives) {
+        org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, player.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             if (remainingLives == 1) {
                 player.sendMessage(MessageUtil.get("death-last-life"));
+                TitleUtil.show(player, "title-last-life");
             } else {
                 player.sendMessage(MessageUtil.get("death-life-lost", "lives", remainingLives));
+                TitleUtil.show(player, "title-life-lost", "lives", remainingLives);
             }
         });
     }
@@ -423,6 +528,9 @@ public class MainServerListener implements Listener {
                 return;
             }
 
+            org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+
+            org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
             switch (deathMode) {
                 case SSoggySouls.MODE_SPECTATOR ->
                     player.sendMessage(MessageUtil.get(MSG_NOW_SPECTATOR));
@@ -432,6 +540,7 @@ public class MainServerListener implements Listener {
                 default ->
                     player.sendMessage(MessageUtil.get(MSG_SENT_TO_LIMBO));
             }
+            org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, uuid);
         });
     }
 
@@ -460,11 +569,52 @@ public class MainServerListener implements Listener {
             hybridPendingTransfers.remove(uuid);
             if (player.isOnline()) {
                 player.sendMessage(MessageUtil.get(MSG_SENT_TO_LIMBO));
+                org.ssoggy.ssoggysouls.util.TitleUtil.show(player, "title-final-death");
+                org.ssoggy.ssoggysouls.util.SoundFxUtil.playFinalDeath(player);
                 ServerTransferUtil.sendToLimbo(player);
             }
+            // Window is over either way: stop the countdown + boss bar
+            cancelHybridTransfer(uuid);
         }, delayTicks);
         // Replaces (and cancels) any previous timer instead of leaking a duplicate
         registerHybridTransfer(uuid, task);
+
+        // Action-bar countdown while the window is open (cancelled with the transfer)
+        long deadline = System.currentTimeMillis() + timeoutSeconds * 1000L;
+        hybridDeadlines.put(uuid, deadline);
+        BukkitTask countdown = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p == null || !p.isOnline()) return;
+            long remainingMs = deadline - System.currentTimeMillis();
+            if (remainingMs <= 0) return; // the transfer task fires on its own
+            p.sendActionBar(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                    .deserialize(MessageUtil.getRaw("hybrid-countdown", "time", formatTime((int) ((remainingMs + 999) / 1000)))));
+        }, 100L, 100L);
+        BukkitTask previousCountdown = hybridCountdowns.put(uuid, countdown);
+        if (previousCountdown != null) previousCountdown.cancel();
+
+        // Boss bar countdown (updated every second) while the window is open
+        if (plugin.isHybridBossBarEnabled()) {
+            org.bukkit.boss.BossBar bar = Bukkit.createBossBar(
+                    MessageUtil.colorize(MessageUtil.getRaw("hybrid-bossbar-title", "time", formatTime(timeoutSeconds))),
+                    plugin.getHybridBossBarColor(), org.bukkit.boss.BarStyle.SOLID);
+            bar.setProgress(1.0);
+            bar.addPlayer(player);
+            org.bukkit.boss.BossBar previousBar = hybridBossBars.put(uuid, bar);
+            if (previousBar != null) previousBar.removeAll();
+            BukkitTask barTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+                Player p = Bukkit.getPlayer(uuid);
+                if (p == null || !p.isOnline()) return;
+                if (!bar.getPlayers().contains(p)) bar.addPlayer(p); // re-show after a relog mid-window
+                long remainingMs = deadline - System.currentTimeMillis();
+                if (remainingMs <= 0) return; // the transfer task fires on its own
+                bar.setProgress(Math.max(0.0, Math.min(1.0, remainingMs / (timeoutSeconds * 1000.0))));
+                bar.setTitle(MessageUtil.colorize(
+                        MessageUtil.getRaw("hybrid-bossbar-title", "time", formatTime((int) ((remainingMs + 999) / 1000)))));
+            }, 20L, 20L);
+            BukkitTask previousBarTask = hybridBossBarTasks.put(uuid, barTask);
+            if (previousBarTask != null) previousBarTask.cancel();
+        }
     }
 
     private static String formatTime(int seconds) {
@@ -568,24 +718,40 @@ public class MainServerListener implements Listener {
             grantReviveCooldown(uuid);
             hybridWindowUsed.remove(uuid);
 
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged(plugin, "hrm revive detect", () -> {
                 PlayerData data = db.getPlayer(uuid);
                 if (data != null && data.isDead()) {
                     plugin.getLogger().log(Level.INFO,
                             "HRM revive detected for {0}! Updating database.",
                             player.getName());
                     db.revivePlayer(uuid, plugin.getLivesOnRevive());
+                    org.ssoggy.ssoggysouls.util.TabFooterUtil.refresh(plugin, uuid);
                 }
             });
         }
     }
 
-    private void grantReviveCooldown(UUID uuid) {
+    public void grantReviveCooldown(UUID uuid) {
         int seconds = plugin.getReviveCooldownSeconds();
         if (seconds > 0) {
             reviveCooldowns.put(uuid, System.currentTimeMillis() + (seconds * 1000L));
             plugin.debug("Granted " + seconds + "s revive cooldown to " + uuid);
         }
+    }
+
+    /**
+     * Remaining post-revive protection for the player, in seconds (0 when none is active).
+     * Expired entries are cleaned up as a side effect.
+     */
+    public long getReviveCooldownRemainingSeconds(UUID uuid) {
+        Long until = reviveCooldowns.get(uuid);
+        if (until == null) return 0L;
+        long remainingMs = until - System.currentTimeMillis();
+        if (remainingMs <= 0) {
+            reviveCooldowns.remove(uuid);
+            return 0L;
+        }
+        return (remainingMs + 999L) / 1000L;
     }
 
     /**
@@ -595,6 +761,22 @@ public class MainServerListener implements Listener {
      */
     public boolean isFinalDeathRespawnPending(UUID uuid) {
         return pendingLimbo.contains(uuid);
+    }
+
+    /** Cancels every pending hybrid transfer/countdown and removes all boss bars (plugin disable / reload). */
+    public void shutdownHybridState() {
+        for (UUID uuid : new java.util.HashSet<>(hybridPendingTransfers.keySet())) {
+            cancelHybridTransfer(uuid);
+        }
+        for (org.bukkit.boss.BossBar bar : hybridBossBars.values()) {
+            bar.removeAll();
+        }
+        hybridBossBars.clear();
+        for (BukkitTask task : hybridBossBarTasks.values()) {
+            task.cancel();
+        }
+        hybridBossBarTasks.clear();
+        hybridDeadlines.clear();
     }
 
     /**
@@ -607,6 +789,19 @@ public class MainServerListener implements Listener {
         if (task != null) {
             task.cancel();
             plugin.debug("Cancelled pending hybrid transfer for " + uuid);
+        }
+        BukkitTask countdown = hybridCountdowns.remove(uuid);
+        if (countdown != null) {
+            countdown.cancel();
+        }
+        hybridDeadlines.remove(uuid);
+        org.bukkit.boss.BossBar bar = hybridBossBars.remove(uuid);
+        if (bar != null) {
+            bar.removeAll();
+        }
+        BukkitTask barTask = hybridBossBarTasks.remove(uuid);
+        if (barTask != null) {
+            barTask.cancel();
         }
     }
 

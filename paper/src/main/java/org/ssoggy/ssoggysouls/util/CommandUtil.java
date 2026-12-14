@@ -17,7 +17,7 @@ public final class CommandUtil {
      */
     public static boolean checkPermission(CommandSender sender, String permission) {
         if (!sender.hasPermission(permission)) {
-            sender.sendMessage(MessageUtil.colorize("&cYou don't have permission to use this command."));
+            sender.sendMessage(MessageUtil.get("no-permission"));
             return false;
         }
         return true;
@@ -53,7 +53,9 @@ public final class CommandUtil {
         if (sender instanceof org.bukkit.entity.Player player) {
             net.kyori.adventure.text.Component message = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(safeUsage)
                     .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand(safeSuggest))
-                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to auto-fill this command", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                            net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                    .deserialize(MessageUtil.getRaw("usage-autofill-hint"))));
             player.sendMessage(message);
         } else {
             sender.sendMessage(MessageUtil.colorize(safeUsage));

@@ -2,8 +2,11 @@ name: SSoggySouls
 version: ${project.version}
 main: org.ssoggy.ssoggysouls.SSoggySouls
 api-version: '26.1'
-author: Mario
+author: SSoggyTacoMan
 description: Hardcore lives system with cross-server Limbo exile and revival mechanics
+website: https://modrinth.com/project/Pb03qu6T
+# Load after permission plugins so ssoggysouls.* nodes are registered before any check
+softdepend: [LuckPerms, PermissionsEx, UltraPermissions]
 
 # Proxy note:
 # - Install SSoggySouls only on backend Spigot/Paper/Purpur servers (Main and Limbo).
@@ -14,73 +17,78 @@ commands:
   revive:
     description: Revive a dead player and return them from Limbo
     usage: /revive <player>
-    permission: ssoggysouls.revive
-    permission-message: "&cYou don't have permission to revive players."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   setlimbospawn:
     description: Set the Limbo spawn location to your current position
     usage: /setlimbospawn
-    permission: ssoggysouls.admin
-    permission-message: "&cYou don't have permission to use this command."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   pstatus:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Check a player's hardcore status (lives, death state)
     usage: /pstatus [player]
-    permission: ssoggysouls.status
-    permission-message: "&cYou don't have permission to use this command."
 
   psetlives:
     description: Set a player's life count
     usage: /psetlives <player> <lives>
-    permission: ssoggysouls.admin
-    permission-message: "&cYou don't have permission to use this command."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   psadmin:
     description: SSoggySouls admin commands
-    usage: /psadmin <subcommand> [args]
+    usage: /psadmin <subcommand> [args]  (lives|grace|kill|revive|reset|info|reload|debug|confirm|version|help)
     aliases: [psa]
-    permission: ssoggysouls.admin
-    permission-message: "&cYou don't have permission to use this command."
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
 
   adminlog:
     description: View the admin action log in-game
     usage: /adminlog [lines]
-    permission: ssoggysouls.adminlog
-    permission-message: "&cYou don't have permission to view the admin log."
+    # No permission node here on purpose: access is decided in AdminLogCommand based on
+    # OP, ssoggysouls.adminlog, admin-log.allow-all-players, or admin-log.trusted-viewers
+    # (a plugin.yml permission would block non-OPs before that config is ever consulted).
 
   limbo:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Visit the Limbo world as a living player
     usage: /limbo
     aliases: [visitlimbo]
-    permission: ssoggysouls.visit
-    permission-message: "&cYou don't have permission to visit Limbo."
 
   leavelimbo:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Leave Limbo and return to Main (visitors only)
     usage: /leavelimbo
     aliases: [hub]
-    permission: ssoggysouls.visit
-    permission-message: "&cYou don't have permission to use this command."
 
   revivalconfig:
-    description: Configuration command for the RevivalPlusPlugin.
-    permission: 'revivalplus.commands'
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
+    description: Configure the built-in RevivalPlus (HRM DLC) options in-game
     usage: /revivalconfig <type:STRUCTURE/GAMERULE/TIMER> <setting:blocktag/configrule> <option:structoption/boolean/number> [blockid:block]
   
   trust:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Trust other players to see your death location when you have died.
-    permission: 'ssoggysouls.trust'
     usage: /trust <action:trustoption/info> [target:player]
   
   deathlist:
-    description: Shows the avaliable public death locations on the server.
-    permission: 'ssoggysouls.deathlist'
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
+    description: Shows the available public death locations on the server.
     usage: /deathlist [target:player]
     aliases: [obituaries]
   
   ghostmode:
+    # No permission node here: the command class checks it itself so the
+    # denial message comes from the configurable messages.no-permission key.
     description: Updates player gamemode to ghostmode.
-    permission: 'revivalplus.commands'
     usage: /ghostmode [target:player]
 
 permissions:
@@ -119,3 +127,7 @@ permissions:
   ssoggysouls.bypass-limbo-op-security:
     description: Bypass the Limbo OP security check for admin commands
     default: false
+
+  revivalplus.commands:
+    description: Access to RevivalPlus (HRM DLC) admin commands (/revivalconfig, /ghostmode)
+    default: op

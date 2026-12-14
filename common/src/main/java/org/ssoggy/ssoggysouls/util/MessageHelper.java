@@ -1,7 +1,7 @@
 package org.ssoggy.ssoggysouls.util;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Platform-agnostic message utility.
@@ -14,7 +14,9 @@ import java.util.Map;
 public class MessageHelper {
 
     protected static String prefix = "\u00a78[\u00a74\u2620\u00a78] \u00a7r";
-    protected static final Map<String, String> messages = new HashMap<>();
+    // Concurrent: /psadmin reload rewrites this map on the main thread while async
+    // command tasks read from it.
+    protected static final Map<String, String> messages = new ConcurrentHashMap<>();
 
     protected MessageHelper() {}
 

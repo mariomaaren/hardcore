@@ -44,7 +44,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
 
     public void executeFail(CommandSender cmdSender, RPCommandOutput cmdOutput) {
         cmdOutput.success = COMMANDOUTPUTENUM.FALSE;
-        cmdOutput.message = "Please use <click:suggest_command:'/trust '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/trust \\<action\\> [player]</gray></hover></click>";
+        cmdOutput.message = MessageUtil.getRaw("trust-usage");
         cmdSender.sendRichMessage(cmdOutput.toString());
     }
 
@@ -57,6 +57,9 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
     @SuppressWarnings("java:S3516") // onCommand always returns true by design (Bukkit CommandExecutor convention)
     @Override
     public boolean onCommand(@NotNull CommandSender cmdSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        if (!org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(cmdSender, "ssoggysouls.trust")) {
+            return true;
+        }
 
         boolean failArgs = args.length < 2;
         RPCommandOutput output = new RPCommandOutput();
@@ -74,31 +77,44 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
 
         // "/trust info" with no target: list every relation
         if (failArgs) {
-            showTrustList(output, new RPSocial(playerUUID), null);
-            cmdSender.sendRichMessage(output.toString());
+            // Username resolution can hit the Mojang API on a cache miss — never on the main thread
+            org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
+                showTrustList(output, new RPSocial(playerUUID), null);
+                org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                        .runTask(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT,
+                                () -> cmdSender.sendRichMessage(output.toString()));
+            });
             return true;
         }
 
-        // Keep the typed casing: offline-mode UUIDs are derived from the exact name
+        // Keep the typed casing: offline-mode UUIDs are derived from the exact name.
+        // Name resolution can hit the Mojang API — resolve off the main thread.
         String targetName = args[1].trim();
-        Player onlineTarget = Bukkit.getPlayerExact(targetName);
-        OfflinePlayer targetPlayer = onlineTarget != null ? onlineTarget : cmdSender.getServer().getOfflinePlayer(targetName);
-        UUID targetPlayerUUID = targetPlayer.getUniqueId();
-        RPUtil.addUsernameToCache(playerUUID);
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, cmdSender, () -> {
+            Player onlineTarget = Bukkit.getPlayerExact(targetName);
+            OfflinePlayer targetPlayer = onlineTarget != null ? onlineTarget
+                    : org.ssoggy.ssoggysouls.hrm.dlc.util.RPUtil.resolveOfflinePlayer(targetName);
+            UUID targetPlayerUUID = targetPlayer.getUniqueId();
+            RPUtil.addUsernameToCache(playerUUID);
+            RPUtil.addUsernameToCache(targetPlayerUUID);
 
-        RPUtil.addUsernameToCache(targetPlayerUUID);
-        RPSocial social = new RPSocial(playerUUID);
-        output.success = COMMANDOUTPUTENUM.TRUE;
+            org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT.getServer().getScheduler()
+                    .runTask(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, () -> {
+                RPSocial social = new RPSocial(playerUUID);
+                output.success = COMMANDOUTPUTENUM.TRUE;
 
-        SocialContext ctx = new SocialContext(cmdSender, output, social, player, targetPlayer, playerUUID, targetPlayerUUID);
+                SocialContext ctx = new SocialContext(cmdSender, output, social, player, targetPlayer, playerUUID, targetPlayerUUID);
 
-        if (tryRelationship(ctx, args)) {
-            social.saveChanges();
-        } else {
-            showTrustList(output, social, targetPlayerUUID);
-        }
+                if (tryRelationship(ctx, args)) {
+                    // YAML file write: keep it off the main thread
+                    org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, ctx.sender(), () -> social.saveChanges());
+                } else {
+                    showTrustList(output, social, targetPlayerUUID);
+                }
 
-        cmdSender.sendRichMessage(output.toString());
+                cmdSender.sendRichMessage(output.toString());
+            });
+        });
         return true;
     }
 
@@ -145,7 +161,7 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                     break;
             }
             if (changed) {
-                ctx.social.saveChanges();
+                org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(org.ssoggy.ssoggysouls.hrm.dlc.util.RPStatic.CLIENT, ctx.sender(), () -> ctx.social.saveChanges());
             }
             return true;
         } catch (IllegalArgumentException ignore) {
@@ -157,19 +173,19 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                              SOCIALENUM currentRelation, SOCIALENUM theirRelation) {
         if (ctx.playerUUID.equals(ctx.targetPlayerUUID)) {
             ctx.output.success = COMMANDOUTPUTENUM.FALSE;
-            ctx.output.message = "You cannot target yourself";
+            ctx.output.message = MessageUtil.getRaw("trust-self");
             return false;
         }
         boolean changed = false;
         if (currentRelation == SOCIALENUM.BLOCKED) {
             ctx.output.success = COMMANDOUTPUTENUM.INFO;
-            ctx.output.message = "You already blocked " + ctx.targetPlayer.getName(); // easter egg: You tryna double-block this dude?
+            ctx.output.message = MessageUtil.getRaw("trust-already-blocked", "player", targetName(ctx.targetPlayer)); // easter egg: You tryna double-block this dude?
         } else {
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.BLOCKED);
             if (theirRelation.isTrustworthy()) {
                 changed |= targetSocial.setRelationTo(ctx.playerUUID, SOCIALENUM.UNTRUSTED);
             } // Unbind both players
-            ctx.output.message = "You have blocked " + ctx.targetPlayer.getName();
+            ctx.output.message = MessageUtil.getRaw("trust-blocked", "player", targetName(ctx.targetPlayer));
         }
         return changed;
     }
@@ -180,13 +196,13 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
         boolean changed = false;
         if (currentRelation == SOCIALENUM.UNTRUSTED) {
             output.success = COMMANDOUTPUTENUM.INFO;
-            output.message = "You have no relations with " + targetPlayer.getName();
+            output.message = MessageUtil.getRaw("trust-none", "player", targetName(targetPlayer));
         } else {
             changed |= social.setRelationTo(targetPlayerUUID, null); // Ensures that you don't get stray "Untrusted" values (saves memory)
             if (theirRelation == SOCIALENUM.FRIENDS) {
                 changed |= targetSocial.setRelationTo(playerUUID, SOCIALENUM.TRUSTED);
             }
-            output.message = "You no longer trust " + targetPlayer.getName();
+            output.message = MessageUtil.getRaw("trust-revoked", "player", targetName(targetPlayer));
         }
         return changed;
     }
@@ -195,43 +211,48 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
                              SOCIALENUM currentRelation, SOCIALENUM theirRelation) {
         if (ctx.playerUUID.equals(ctx.targetPlayerUUID)) {
             ctx.output.success = COMMANDOUTPUTENUM.FALSE;
-            ctx.output.message = "You cannot target yourself";
+            ctx.output.message = MessageUtil.getRaw("trust-self");
             return false;
         }
 
         boolean changed = false;
         if (currentRelation.isTrustworthy()) { // Already Trusted
             ctx.output.success = COMMANDOUTPUTENUM.INFO;
-            ctx.output.message = "You have already entrusted " + ctx.targetPlayer.getName();
+            ctx.output.message = MessageUtil.getRaw("trust-already", "player", targetName(ctx.targetPlayer));
         } else if (theirRelation == SOCIALENUM.BLOCKED) { // They Blocked you
             ctx.output.success = COMMANDOUTPUTENUM.FALSE;
-            ctx.output.message = "Player has you blocked.";
+            ctx.output.message = MessageUtil.getRaw("trust-blocked-you");
         } else if (theirRelation == SOCIALENUM.TRUSTED) { // Make Players Allies
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.FRIENDS);
             changed |= targetSocial.setRelationTo(ctx.playerUUID, SOCIALENUM.FRIENDS);
-            ctx.output.message = "You are now friends with " + ctx.targetPlayer.getName();
+            ctx.output.message = MessageUtil.getRaw("trust-friends", "player", targetName(ctx.targetPlayer));
 
             if (ctx.targetPlayer.getPlayer() instanceof Player targetOnline) {
                 RPCommandOutput targetMessage = new RPCommandOutput();
                 targetMessage.success = COMMANDOUTPUTENUM.TRUE;
-                targetMessage.message =  "You are now friends with " + ctx.player.getName();
+                targetMessage.message =  MessageUtil.getRaw("trust-friends", "player", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(ctx.player.getName()));
                 targetOnline.sendRichMessage(targetMessage.toString());
             }
         } else { // Trust Player
             changed |= ctx.social.setRelationTo(ctx.targetPlayerUUID, SOCIALENUM.TRUSTED);
-            ctx.output.message = "You have now entrusted " + ctx.targetPlayer.getName();
+            ctx.output.message = MessageUtil.getRaw("trust-granted", "player", targetName(ctx.targetPlayer));
         }
         return changed;
     }
 
     private void showTrustList(RPCommandOutput output, RPSocial social, UUID targetPlayerUUID) {
         output.success = COMMANDOUTPUTENUM.RAW;
-        output.message = "\n<green>--- Trust List ---</green>\n";
+        output.message = MessageUtil.getRaw("trust-list-header");
 
-        social.getRelationsToAll((k, v) -> targetPlayerUUID == null || k.equals(targetPlayerUUID)).forEach((k, v) ->
-            output.message += "- " + RPUtil.getUsernameFromCache(k) + ": " + v + "\n"
+        social.getRelationsToAll((k, v) -> targetPlayerUUID == null || k.equals(targetPlayerUUID)).forEach((k, v) -> {
+            String name = RPUtil.getUsernameFromCache(k);
+            // Escape: offline-mode names may contain MiniMessage tags
+            String safeName = name != null
+                    ? net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(name)
+                    : k.toString();
+            output.message += MessageUtil.getRaw("trust-list-entry", "player", safeName, "relation", v);
             // Future: Make them glow locally when this command is ran
-        );
+        });
     }
 
 
@@ -250,4 +271,11 @@ public class SocialCommand implements CommandExecutor, TabCompleter {
             default -> Collections.emptyList(); // Allowing unnecessary suggestions feels unfinished
         };
     }
+    private static String targetName(OfflinePlayer target) {
+        if (target == null) return "Unknown";
+        String name = target.getName();
+        // Escape: offline-mode names may contain MiniMessage tags
+        return name != null ? net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(name) : "Unknown";
+    }
+
 }

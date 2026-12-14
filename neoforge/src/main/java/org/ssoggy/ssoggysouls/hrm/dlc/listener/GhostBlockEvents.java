@@ -104,8 +104,8 @@ public class GhostBlockEvents {
                         if (ghost != null) {
                             ghost.setGameMode(GameType.SPECTATOR);
                             ghost.setCamera(player);
-                            ghost.sendSystemMessage(Component.literal("Started spectating " + player.getScoreboardName()).withStyle(net.minecraft.ChatFormatting.GRAY));
-                            ghost.sendSystemMessage(Component.literal(player.getScoreboardName() + " is currently carrying your playerhead...").withStyle(net.minecraft.ChatFormatting.YELLOW), true);
+                            ghost.sendSystemMessage(net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.get("spectate-started", "player", player.getScoreboardName())).withStyle(net.minecraft.ChatFormatting.GRAY));
+                            ghost.sendSystemMessage(net.minecraft.network.chat.Component.empty().append(org.ssoggy.ssoggysouls.util.MessageUtil.get("head-carried-by", "player", player.getScoreboardName())).withStyle(net.minecraft.ChatFormatting.YELLOW), true);
                         }
                     });
                 }
@@ -171,7 +171,7 @@ public class GhostBlockEvents {
                         ServerLifecycleListener.setGhostModeAttributes(ghost, true);
 
                         ghost.teleportTo((ServerLevel) world, targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5, java.util.Set.of(), ghost.getYRot(), ghost.getXRot(), true);
-                        ghost.sendSystemMessage(Component.literal("Your head has been placed down.").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                        ghost.sendSystemMessage(org.ssoggy.ssoggysouls.util.MessageUtil.getNoPrefix("head-placed-down").copy().withStyle(net.minecraft.ChatFormatting.GRAY), true);
                     }
                 });
             }

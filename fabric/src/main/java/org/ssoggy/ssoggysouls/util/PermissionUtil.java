@@ -38,22 +38,22 @@ public final class PermissionUtil extends PermissionHelper {
     }
 
     public static void sendSecurityBlockMessage(CommandSourceStack source) {
-        source.sendFailure(Component.literal("Security Error: On the Limbo server, OP status cannot be used to execute this command.").withStyle(ChatFormatting.RED));
+        source.sendFailure(MessageUtil.get("security-limbo-op-blocked"));
         if (source.isPlayer()) {
-            MutableComponent message = Component.literal("Either ").withStyle(ChatFormatting.GRAY);
+            MutableComponent message = Component.empty().append(MessageUtil.getNoPrefix("security-limbo-op-either"));
             message.append(Component.literal("/deop").withStyle(style -> style
                     .withColor(ChatFormatting.YELLOW)
                     .withClickEvent(new ClickEvent.SuggestCommand("/deop " + source.getPlayer().getScoreboardName()))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to prepare /deop").withStyle(ChatFormatting.GRAY)))));
-            message.append(Component.literal(" yourself on Limbo, ask an administrator to add you to the whitelist, or have them grant you the bypass permission (").withStyle(ChatFormatting.GRAY));
+                    .withHoverEvent(new HoverEvent.ShowText(Component.empty().append(MessageUtil.getNoPrefix("security-limbo-op-deop-hint")).withStyle(ChatFormatting.GRAY)))));
+            message.append(MessageUtil.getNoPrefix("security-limbo-op-mid"));
             message.append(Component.literal("ssoggysouls.bypass-limbo-op-security").withStyle(style -> style
                     .withColor(ChatFormatting.YELLOW)
                     .withClickEvent(new ClickEvent.CopyToClipboard("ssoggysouls.bypass-limbo-op-security"))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy permission node").withStyle(ChatFormatting.GRAY)))));
-            message.append(Component.literal(").").withStyle(ChatFormatting.GRAY));
+                    .withHoverEvent(new HoverEvent.ShowText(Component.empty().append(MessageUtil.getNoPrefix("security-limbo-op-perm-hint")).withStyle(ChatFormatting.GRAY)))));
+            message.append(MessageUtil.getNoPrefix("security-limbo-op-end"));
             source.sendFailure(message);
         } else {
-            source.sendFailure(Component.literal("Either /deop yourself on Limbo, ask an administrator to add you to the whitelist, or have them grant you the bypass permission (ssoggysouls.bypass-limbo-op-security).").withStyle(ChatFormatting.GRAY));
+            source.sendFailure(MessageUtil.get("security-limbo-op-hint"));
         }
     }
 }

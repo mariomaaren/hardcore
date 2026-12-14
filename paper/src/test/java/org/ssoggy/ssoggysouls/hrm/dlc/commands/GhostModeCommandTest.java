@@ -36,6 +36,7 @@ import static org.mockito.Mockito.when;
 class GhostModeCommandTest {
 
     private static File testDir;
+    private MockedStatic<org.ssoggy.ssoggysouls.util.CommandUtil> commandUtilMock;
     private MockedStatic<Bukkit> bukkitMock;
     private MockedStatic<GAMEMODESENUM> gamemodesMock;
     private MockedStatic<TabCompleteUtil> tabCompleteUtilMock;
@@ -50,6 +51,9 @@ class GhostModeCommandTest {
         when(mockPlugin.getLogger()).thenReturn(Logger.getLogger("test"));
         when(mockPlugin.getDataFolder()).thenReturn(testDir);
         RPStatic.CLIENT = mockPlugin;
+        org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages(
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                        new java.io.File("src/main/resources/config.yml")));
     }
 
     @BeforeEach
@@ -57,14 +61,19 @@ class GhostModeCommandTest {
         cmd = new GhostModeCommand();
         command = mock(Command.class);
 
+        commandUtilMock = Mockito.mockStatic(org.ssoggy.ssoggysouls.util.CommandUtil.class);
+        commandUtilMock.when(() -> org.ssoggy.ssoggysouls.util.CommandUtil.checkPermission(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any())).thenReturn(true);
         bukkitMock = Mockito.mockStatic(Bukkit.class);
+        org.bukkit.scheduler.BukkitScheduler scheduler = org.ssoggy.ssoggysouls.util.TestSchedulers.immediate();
+        bukkitMock.when(Bukkit::getScheduler).thenReturn(scheduler);
         gamemodesMock = Mockito.mockStatic(GAMEMODESENUM.class);
         tabCompleteUtilMock = Mockito.mockStatic(TabCompleteUtil.class);
     }
 
     @AfterEach
     void tearDown() {
-        if (bukkitMock != null) bukkitMock.close();
+        if (bukkitMock != null) commandUtilMock.close();
+        bukkitMock.close();
         if (gamemodesMock != null) gamemodesMock.close();
         if (tabCompleteUtilMock != null) tabCompleteUtilMock.close();
     }
@@ -116,7 +125,7 @@ class GhostModeCommandTest {
         assertTrue(result);
 
         gamemodesMock.verify(() -> GAMEMODESENUM.setPlayerGameMode(any(Player.class), any(GAMEMODESENUM.class)), never());
-        verify(sender).sendRichMessage(contains("Something went wrong"));
+        verify(sender).sendRichMessage(contains("Could not find player 'OfflineUser'"));
     }
 
     @Test

@@ -35,6 +35,15 @@ public interface DatabaseManager {
      * @return true if a life was added
      */
     boolean incrementLives(UUID uuid, int maxLives);
+    /**
+     * Atomically decrements the player's lives if they are currently alive, recording
+     * {@code deathTimeMs} as the death time. The {@code is_dead = FALSE} guard makes a
+     * concurrent revive (from another server) win over this death, instead of a
+     * full-row save clobbering the revive.
+     *
+     * @return remaining lives (>= 0), or -1 if there is no row or the player is already dead
+     */
+    int decrementLifeIfAlive(UUID uuid, long deathTimeMs);
     void invalidateDeathStatusCache(UUID uuid);
     List<PlayerData> getDeadPlayers();
     String getPluginVersion(String key);

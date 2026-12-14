@@ -12,10 +12,16 @@ public class PlayerData {
     private long lastDeath;    // epoch millis, 0 = never died (yet)
     private long lastSeen;     // epoch millis, 0 = currently online
     private long graceUntil;   // epoch millis when grace expires, 0 = no active grace
+    private int deaths;        // total times the player has died (lives lost)
+
+    public PlayerData(UUID uuid, String username, int lives, boolean isDead,
+                      long firstJoin, long lastDeath, long lastSeen, long graceUntil) {
+        this(uuid, username, lives, isDead, firstJoin, lastDeath, lastSeen, graceUntil, 0);
+    }
 
     @SuppressWarnings("java:S107") // DB entity: all fields required for row hydration
     public PlayerData(UUID uuid, String username, int lives, boolean isDead,
-                      long firstJoin, long lastDeath, long lastSeen, long graceUntil) {
+                      long firstJoin, long lastDeath, long lastSeen, long graceUntil, int deaths) {
         this.uuid = uuid;
         this.username = username;
         this.lives = lives;
@@ -24,6 +30,7 @@ public class PlayerData {
         this.lastDeath = lastDeath;
         this.lastSeen = lastSeen;
         this.graceUntil = graceUntil;
+        this.deaths = deaths;
     }
 
     public static PlayerData createNew(UUID uuid, String username, int defaultLives) {
@@ -139,6 +146,14 @@ public class PlayerData {
 
     public long getGraceUntil() {
         return graceUntil;
+    }
+
+    public int getDeaths() {
+        return deaths;
+    }
+
+    public void setDeaths(int deaths) {
+        this.deaths = deaths;
     }
 
     public void setGraceUntil(long graceUntil) {

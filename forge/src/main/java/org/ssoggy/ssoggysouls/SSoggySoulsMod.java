@@ -31,6 +31,8 @@ import org.ssoggy.ssoggysouls.util.UpdateChecker;
 
 @Mod(SSoggySoulsMod.MODID)
 public class SSoggySoulsMod implements PluginContext {
+    // Holds the periodic update-check scheduler so it is not garbage-collected
+    private static java.util.concurrent.ScheduledExecutorService updateCheckerExecutor;
 
     public static final String MODID = "ssoggysouls";
     public static final Logger LOGGER = LogUtils.getLogger();
@@ -61,13 +63,28 @@ public class SSoggySoulsMod implements PluginContext {
         try {
             databaseManager.initialize();
         } catch (DatabaseInitializationException e) {
-            LOGGER.error("Failed to initialize database. Disabling features.", e);
-            throw new IllegalStateException("Failed to initialize SSoggySouls database", e);
+            LOGGER.error("Failed to initialize the SSoggySouls database (type: " + dbType + "). The mod cannot track lives without a database - check the database settings in the config (host, port, credentials, ssl-mode) and file permissions for SQLite.", e);
+            throw new IllegalStateException("Failed to initialize SSoggySouls database (type: " + dbType + ")", e);
         }
         DlcServices.init(this);
 
         // Set Database instances
         CommandRegistration.setDatabase(databaseManager);
+
+        // Warn early when proxy server names are blank (transfers would silently fail)
+
+        if (!ConfigManager.getConfig().isSingleServerDatabase()) {
+
+            String mainName = ConfigManager.getConfig().getMainServerName();
+
+            String limboName = ConfigManager.getConfig().getLimboServerName();
+
+            if (mainName == null || mainName.isBlank()) LOGGER.warn("mainServerName is blank - proxy transfers to the Main server will fail. Set it to the server name from your proxy config.");
+
+            if (limboName == null || limboName.isBlank()) LOGGER.warn("limboServerName is blank - proxy transfers to the Limbo server will fail. Set it to the server name from your proxy config.");
+
+        }
+
 
         if (ConfigManager.getConfig().isLimboServer()) {
             MinecraftForge.EVENT_BUS.register(LimboServerListener.class);
@@ -98,8 +115,20 @@ public class SSoggySoulsMod implements PluginContext {
         // Initialize network channel
         ServerTransferUtil.register();
 
+        // Route DLC (RevivalPlus) shared-code messages through the configurable message map
+        org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.setProvider(
+                (key, args) -> org.ssoggy.ssoggysouls.util.MessageUtil.getRawString(key, args));
+
         if (ConfigManager.getConfig().isCheckForUpdates()) {
-            new UpdateChecker().checkForUpdates();
+            // Startup check + re-check every 6h so long-running servers learn about new
+            // releases without a restart. Daemon thread dies with the JVM.
+            updateCheckerExecutor = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "SSoggySouls-UpdateChecker");
+                t.setDaemon(true);
+                return t;
+            });
+            updateCheckerExecutor.scheduleAtFixedRate(() -> new UpdateChecker().checkForUpdates(),
+                    0L, 6L, java.util.concurrent.TimeUnit.HOURS);
         }
     }
 

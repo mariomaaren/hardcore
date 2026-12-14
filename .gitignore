@@ -64,3 +64,8 @@ hs_err_pid*
 # Local Gradle
 .gradle-local/
 yamper/
+
+# Runtime server logs (accidentally committed once; test runs rewrite them)
+logs/
+*/logs/
+.sunfire/

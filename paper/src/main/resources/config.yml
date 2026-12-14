@@ -4,7 +4,7 @@
 # This plugin implements a hardcore lives system with Limbo exile and revival mechanics.
 # Read all sections carefully to configure correctly for your network.
 #
-# Please read the wiki for more information: https://SSoggyTacoMan.github.io/SSoggySouls-for-Hardcore/
+# Please read the wiki for more information: https://ssoggysouls.ssoggy.me/
 #
 # ═══════════════════════════════════════════════════════════════════════════════
 #  QUICK SETUP GUIDE
@@ -44,6 +44,7 @@
 # Plugin Features & Updates
 # ───────────────────────────────────────────────────────────────────────────────
 # Check for plugin updates on startup (GitHub: SSoggyTacoMan/SSoggySouls-for-Hardcore)
+# Shows a console banner and notifies OPs/admins in-game on join with a Modrinth link
 check-for-updates: true
 
 # Display hardcore-style hearts on the client (cosmetic only, no gameplay change)
@@ -93,7 +94,21 @@ database:
   password: "CHANGE_ME_SECURE_PASSWORD"
 
   # Connection pool size (simultaneous DB connections, 5 is fine for most servers)
+  # [CONFIG] Ignored when type is "sqlite" (SQLite uses max-pool-size below instead)
   pool-size: 5
+
+  # SSL mode for the MySQL JDBC connection (ignored when type is "sqlite")
+  # Common values:
+  #   "VERIFY_IDENTITY" = full TLS verification (default; needs a trusted certificate)
+  #   "VERIFY_CA"       = verify the server certificate but not the hostname
+  #   "REQUIRED"        = encrypt, but don't verify the certificate
+  #   "DISABLED"        = no TLS (only for local/trusted networks!)
+  # Self-signed certificates on self-hosted MySQL usually need "REQUIRED" or "DISABLED".
+  ssl-mode: "VERIFY_IDENTITY"
+
+  # Max simultaneous SQLite connections (only used when type is "sqlite")
+  # SQLite writes are serialized, so 1 is fine for almost everyone
+  max-pool-size: 1
 
   # Table name where player data is stored (don't change unless you know what you're doing)
   table-name: "hardcore_players"
@@ -214,6 +229,8 @@ lives:
   #   "24h"    = 24 hours
   #   "2h30m"  = 2 hours 30 minutes
   #   "90m"    = 90 minutes
+  #   "30s"    = 30 seconds
+  #   "24"     = 24 hours (a bare number is treated as hours)
   #   "0"      = Disabled (no grace period)
   #
   # Recommended: "24h" (give new players 1 full day to learn the server)
@@ -234,6 +251,7 @@ lives:
   # Cooldown after revive to prevent accidental death damage
   # Time in seconds during which death events are ignored
   # Recommended: 30 (gives 30 seconds of protection after revival)
+  # Shown to the player in /pstatus and to admins in /psadmin info while active
   # [CONFIG] SINGLE SERVER: Configure as desired
   # [CONFIG] DUAL SERVER: Keep the same on both servers
   revive-cooldown-seconds: 30
@@ -252,6 +270,20 @@ limbo:
   # [CONFIG] SINGLE SERVER: Configure as desired
   # [CONFIG] DUAL SERVER: Configure as desired on both servers
   check-interval-seconds: 3
+
+  # Extra commands dead players may still run while trapped in Limbo, on top of
+  # the built-in list (/msg /tell /r /reply /help /list /pstatus /psadmin /psa
+  # /revive /psetlives). Entries may be written with or without the leading slash.
+  # Example: ["/spawn", "/home", "/deathlist"]
+  # [CONFIG] SINGLE SERVER: Skip this setting (ignored)
+  # [CONFIG] DUAL SERVER: Configure on Limbo server (ignored on Main)
+  allowed-commands: []
+
+  # How often (in seconds) dead players see the action-bar "waiting for a revive"
+  # reminder (in Limbo, and as spectators/ghosts on Main). Set to 0 to disable it.
+  # [CONFIG] SINGLE SERVER: Skip this setting (ignored)
+  # [CONFIG] DUAL SERVER: Configure on Limbo server (ignored on Main)
+  reminder-interval-seconds: 15
 
   # Spawn location for dead players in Limbo
   # [CONFIG] SINGLE SERVER: Skip this setting (ignored)
@@ -321,6 +353,37 @@ main:
   # [CONFIG] SINGLE SERVER: Ignored with SQLite
   # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo) (only matters if death-mode is "hybrid")
   hybrid-timeout-seconds: 300
+
+  # For "hybrid" mode: also show a boss bar countdown during the revive window
+  # (in addition to the periodic action-bar message)
+  # [CONFIG] SINGLE SERVER: Ignored with SQLite
+  # [CONFIG] DUAL SERVER: Configure on Main server (only matters if death-mode is "hybrid")
+  hybrid-bossbar: true
+
+  # Boss bar color for the hybrid revive-window countdown (Paper boss bar).
+  # One of: BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW
+  # [CONFIG] SINGLE SERVER: Ignored with SQLite
+  # [CONFIG] DUAL SERVER: Configure on Main server (only matters if death-mode is "hybrid" and hybrid-bossbar is on)
+  hybrid-bossbar-color: RED
+
+  # Show each player their own lives count in the tab-list footer (Paper only;
+  # the loaders have no per-player tab footer). Footer text is customizable
+  # via the tab-footer-alive / tab-footer-dead messages.
+  # [CONFIG] SINGLE SERVER: Configure as desired
+  # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo)
+  tab-lives-footer: true
+
+  # Send a welcome message the first time a player joins
+  # Tells them their starting lives and the /pstatus command
+  # [CONFIG] SINGLE SERVER: Configure as desired
+  # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo)
+  welcome-message: true
+
+  # Also show returning players their status (lives / grace / dead) on every join
+  # (first-join players already get the welcome message)
+  # [CONFIG] SINGLE SERVER: Configure as desired
+  # [CONFIG] DUAL SERVER: Configure on Main server (ignored on Limbo)
+  join-status-message: false
 
 # ───────────────────────────────────────────────────────────────────────────────
 # Hardcore Revive Mode (HRM) Settings
@@ -393,9 +456,9 @@ hrm:
   head-wearing-effects: true
 
   # Enable crafting recipe for Revive Skull
-  # Revive Skull = craftable item to select dead player heads for revival
-  # Recipe: G E G / E N E / G E G
-  #   G = Gold Block, E = Emerald, N = Nether Star
+  # Revive Skull = craftable item to open the dead-player menu
+  # Recipe (shaped): O G O / T S T / O G O
+  #   O = Obsidian, G = Ghast Tear, T = Totem of Undying, S = any skull/head
   # [CONFIG] SINGLE SERVER: Configure as desired
   # [CONFIG] DUAL SERVER: Keep the same on both servers
   revive-skull-recipe: true
@@ -411,6 +474,8 @@ hrm:
   lose-inventory: false
 
   # Can ghosts (dead players) open menus and inventories?
+  # (Enforced on the Fabric/Forge/NeoForge builds; on Paper ghosts are in spectator
+  # mode, which already blocks container interaction.)
   restrict-menu-access: true
 
   # Do creative mode players drop heads when killed?
@@ -419,10 +484,8 @@ hrm:
   # Does the base of the revival structure remain after a successful ritual?
   keep-structure-base: true
 
-  # Do players get Slowness, Health Boost V and Resistance when wearing a player head?
-  head-effects: true
-
   # Do dropped player heads burn in lava? (If false, they are placed as blocks instead)
+  # (On Paper this maps to hrm.head-place-as-block / hrm.head-fireproof above.)
   head-burns-in-lava: false
 
   # Does lightning strike the structure when a player is revived?
@@ -433,6 +496,12 @@ hrm:
 
   # Do dead players (ghosts) emit Dragon Breath particles so others can see them?
   ghost-mode-particles: false
+
+  # Play a dramatic sound to the player when they lose their final life
+  death-sound: true
+
+  # Play a sound to the player when they are revived
+  revive-sound: true
 
   # -- TIMERS --
   # Minutes until a death is visible to 'trusted' players in /deathlist
@@ -455,14 +524,26 @@ hrm:
 
   # -- STRUCTURE BLOCK TAGS --
   # The blocks required for different parts of the revival structure.
+  # Defaults describe the classic HRM ritual (see README): soul sand corners,
+  # wither roses on them, a beacon-base block in the middle, a fence on top of
+  # that, and stairs on the edges. Edit these lists (or use /revivalconfig
+  # structure <tag> add/remove <block>) to customize the structure.
+  # Corner blocks (below the flowers):
   soul-sand-blocktag:
-    - "CRYING_OBSIDIAN"
-    - "OBSIDIAN"
+    - "SOUL_SAND"
+    - "SOUL_SOIL"
+  # "Flower" blocks placed on the corners, next to the fence:
   flower-blocktag:
-    - "SOUL_TORCH"
-    - "REDSTONE_TORCH"
+    - "WITHER_ROSE"
+  # Center block of the bottom layer (below the fence):
   ore-blocktag:
-    - "ENCHANTING_TABLE"
+    - "BEACON"
+    - "GOLD_BLOCK"
+    - "IRON_BLOCK"
+    - "DIAMOND_BLOCK"
+    - "EMERALD_BLOCK"
+    - "NETHERITE_BLOCK"
+  # Block the player head is placed on:
   fence-blocktag:
     - "OAK_FENCE"
     - "SPRUCE_FENCE"
@@ -476,8 +557,36 @@ hrm:
     - "CRIMSON_FENCE"
     - "WARPED_FENCE"
     - "NETHER_BRICK_FENCE"
+  # Edge blocks of the bottom layer:
   stair-blocktag:
-    - "MAGMA_BLOCK"
+    - "OAK_STAIRS"
+    - "SPRUCE_STAIRS"
+    - "BIRCH_STAIRS"
+    - "JUNGLE_STAIRS"
+    - "ACACIA_STAIRS"
+    - "DARK_OAK_STAIRS"
+    - "MANGROVE_STAIRS"
+    - "CHERRY_STAIRS"
+    - "BAMBOO_STAIRS"
+    - "CRIMSON_STAIRS"
+    - "WARPED_STAIRS"
+    - "STONE_STAIRS"
+    - "COBBLESTONE_STAIRS"
+    - "BRICK_STAIRS"
+    - "NETHER_BRICK_STAIRS"
+    - "QUARTZ_STAIRS"
+    - "SANDSTONE_STAIRS"
+    - "RED_SANDSTONE_STAIRS"
+    - "PRISMARINE_STAIRS"
+    - "PURPUR_STAIRS"
+    - "BLACKSTONE_STAIRS"
+    - "POLISHED_BLACKSTONE_STAIRS"
+    - "COBBLED_DEEPSLATE_STAIRS"
+    - "POLISHED_DEEPSLATE_STAIRS"
+    - "RED_NETHER_BRICK_STAIRS"
+    - "END_STONE_BRICK_STAIRS"
+    - "CUT_COPPER_STAIRS"
+    - "WAXED_CUT_COPPER_STAIRS"
 
 
 # ───────────────────────────────────────────────────────────────────────────────
@@ -520,6 +629,9 @@ extra-life:
 # Chat Message Configuration
 # All messages support Bukkit color codes: &0-&f for colors, &l for bold, etc.
 # Use \n for line breaks
+# Messages rendered as rich text (menus, death list, usage hints) also support
+# MiniMessage tags, e.g. <click:copy_to_clipboard:'X1 Y2 Z3'>, <hover:show_text:'...'>,
+# <gold>, <bold>. Placeholders like %player% / %lives% / %time% are substituted per message.
 # [CONFIG] SINGLE SERVER: Configure as desired
 # [CONFIG] DUAL SERVER: Keep messages the same on both servers for consistency
 # You CAN customize them per server if you want different greetings though, but it's not needed.
@@ -539,13 +651,36 @@ messages:
   death-sent-to-limbo: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. Entering Limbo..."
 
   # Sent in SPECTATOR mode when all lives lost - player stays as spectator
-  death-now-spectator: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. You are now a spectator.\n&7Wait for teammates to revive you."
+  death-now-spectator: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. You are now a spectator.\n&7Wait for teammates to revive you: &erevival ritual&7, &eRevive Skull&7 item, or &e/revive <name>&7."
 
   # Sent in HYBRID mode - player has limited time before Limbo
-  death-hybrid-warning: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. Spectating for &e%timeout%&c.\n&7Your team must revive you before Limbo!"
+  death-hybrid-warning: "&4&l☠ YOU HAVE FALLEN ☠\n&cAll lives lost. Spectating for &e%timeout%&c.\n&7Revive before Limbo: &erevival ritual&7, &eRevive Skull&7 item, or &e/revive <name>&7."
+
+  # Action-bar countdown shown every 5s while the hybrid revive window is open
+  hybrid-countdown: "&c&l☠ &cRevive window: &e%time% &cleft — then Limbo"
+
+  # Boss bar title while the hybrid revive window is open (main.hybrid-bossbar: true)
+  hybrid-bossbar-title: "&c&l☠ Revive window — &e%time% &cleft"
+
+  # Tab-list footer with your own lives (main.tab-lives-footer: true) — Paper only
+  tab-footer-alive: "&8☠ &7Lives: &e%lives%&8/&e%max% &8(&7%deaths% deaths&8)"
+  tab-footer-dead: "&4&l☠ &4Dead &8— &7waiting for a revive &8(&7%deaths% deaths&8)"
 
   # Sent when player dies during grace period (protected from death)
   death-grace-period: "&aGrace period active! &7No life lost. &e%time_remaining% &7remaining."
+
+  # Sent the first time a player joins (main.welcome-message)
+  first-join-welcome: "&6Welcome, &e%player%&6! &7You start with &c%lives% lives&7. Type &e/pstatus &7to check your status."
+
+  # --- Death Titles (big center-screen text) ---
+  # Shown when a life is lost (not the last one)
+  title-life-lost: "&c&l☠ LIFE LOST ☠ &7(&e%lives% &7left)"
+
+  # Shown when the last life is lost
+  title-last-life: "&c&l⚠ FINAL WARNING ⚠ &7(&clast life&7)"
+
+  # Shown when all lives are gone (spectator/limbo transition)
+  title-final-death: "&4&l☠ YOU HAVE FALLEN ☠"
 
   # Cooldown message (revive protection active)
   death-cooldown: "&aRevive protection active! &7No life lost."
@@ -556,6 +691,9 @@ messages:
 
   # Message sent to dead player trying to leave Limbo
   limbo-cannot-leave: "&cYou are trapped in Limbo. Only revival can free you."
+
+  # Action-bar reminder shown periodically while trapped in Limbo (every 15s)
+  limbo-reminder: "&c&l☠ &cYou are dead — waiting for a revive... &7(ritual or &e/psadmin revive&7)"
 
   # Welcome message for alive visitors to Limbo
   limbo-visitor-welcome: "&7Welcome to &4Limbo&7! Use &e/leavelimbo &7or &e/hub &7to return to Main."
@@ -569,6 +707,11 @@ messages:
   # Message when trying to visit Limbo but already dead
   limbo-visit-already-dead: "&cYou are already dead! You'll be sent to Limbo automatically."
 
+  # Message when trying to visit Limbo on a single-server (SQLite) setup
+  limbo-visit-single-server: "&cThis server has no Limbo to visit (single-server mode)."
+  # Message when /limbo or /leavelimbo is used on the wrong server
+  limbo-not-in-limbo: "&cYou are not on the Limbo server."
+
   # Message shown when a command can only be used by players
   command-only-players: "&cOnly players can use this command."
 
@@ -578,6 +721,13 @@ messages:
   # --- Revival Messages ---
   # Sent to revived player (returned to Main)
   revive-success: "&a&l✦ REVIVED! &aReturning to the world of the living..."
+
+  # Center-screen title shown when the player is revived
+  title-revived: "&a&l✦ REVIVED ✦"
+
+  # Sent when a player head is placed on an incomplete revival structure
+  revival-structure-incomplete: "&cThe revival structure is incomplete! &7Ore block, fence on top, soul sand corners, stair edges, flowers, then the head."
+  revival-structure-missing: "&cMissing: &e%parts%"
 
   # Sent to admins when they use /psadmin revive <player>
   revive-admin-success: "&a%player% &7has been revived. &aLives: %lives%"
@@ -590,26 +740,200 @@ messages:
 
   # Sent when player not found in database
   revive-player-not-found: "&cPlayer '%player%' not found in the database."
+  player-not-found: "<red>Could not find player '%player%'."
 
   # --- Status Messages ---
-  # Status command output for alive player
-  status-alive: "&a%player% &7- Lives: &e%lives% &7- Status: &aAlive"
+  # /pstatus with no argument (your own status) — matches the loader wording
+  status-self: "&aYou &7have &e%lives% &7lives remaining &8(%deaths% deaths)."
+  status-self-cooldown: "&bRevive protection: &e%time% &bremaining."
+  status-self-dead: "&cYou are currently dead &8(died %time%, %deaths% deaths total)&7. Ask an admin to &e/revive &7you."
+  status-self-grace: "&7You have &e%lives% &7lives &8(%deaths% deaths)&7. &bGrace period: &e%time_remaining% &bremaining."
 
-  # Status command output for dead player
-  status-dead: "&c%player% &7- Lives: &c0 &7- Status: &4Dead (Limbo)"
-
-  # Status command output for player with grace period
-  status-grace: "&a%player% &7- Lives: &e%lives% &7- &bGrace period: %time_remaining%"
+  # /pstatus <player> (another player's status)
+  status-other-alive: "&e%player% &7has &e%lives% &7lives &8(%deaths% deaths)."
+  status-other-dead: "&e%player% &cis dead &8(died %time%, %deaths% deaths total)&7. &8(/revive %player%)"
+  status-other-grace: "&e%player% &7has &e%lives% &7lives &8(%deaths% deaths)&7. &bGrace period: &e%time_remaining% &bremaining."
 
   # --- Admin Command Messages ---
   limbo-spawn-set: "&aLimbo spawn set to your current location."
+  not-limbo-server: "&cThis command can only be used on the Limbo server."
   lives-set: "&aSet &e%player%&a's lives to &e%lives%&a."
   admin-lives-updated: "&a%action% lives for &e%player%&a. Now: &e%lives%"
-  admin-grace-set: "&aGrace period set for &e%player%&a (%hours%h from now)."
+  admin-grace-set-duration: "&aGrace period set for &e%player%&a (%duration% from now)."
   admin-grace-removed: "&aGrace period removed for &e%player%&a."
+  admin-grace-none: "&e%player% &7does not have an active grace period."
+  admin-grace-active: "&e%player% &7already has an active grace period (&e%time_remaining% &7remaining)."
+  admin-confirm-choose: "&7Choose an option:"
+  admin-confirm-overwrite: "  &a/psadmin confirm overwrite &7- Overwrite with new grace period"
+  admin-confirm-stack: "  &a/psadmin confirm stack &7- Stack (add time to existing)"
+  admin-confirm-cancel: "  &a/psadmin confirm cancel &7- Cancel the operation"
+  admin-confirm-none-pending: "&cNo pending grace confirmation found. Use /psadmin grace set first."
+  admin-confirm-expired: "&cGrace confirmation expired. Please run /psadmin grace set again."
+  admin-confirm-invalid-option: "&cInvalid option. Use: /psadmin confirm <overwrite|stack|cancel>"
+  admin-grace-invalid-time: "&cInvalid time format: %input%. Use formats like: 1h30m, 2h, 90m (a bare number means hours)"
+  admin-grace-overwritten: "&aGrace period overwritten for &e%player%&a (%duration% from now)."
+  admin-grace-stacked: "&aGrace period stacked for &e%player%&a (total remaining: %total%)."
   admin-killed: "&c%player% &7has been force-killed."
+  admin-now-dead: "&c%player% is now dead (0 lives)."
+  admin-already-dead: "&c%player% is already dead."
   admin-reset: "&a%player% &7reset to defaults (&e%lives% lives&7)."
+  update-available: "&e&lSSoggySouls update available: &av%version% &7(current: &f%current%&7)"
+  update-download: "&7Download: &b&nhttps://modrinth.com/project/Pb03qu6T"
+  update-download-hint: "Click to open the Modrinth page"
   reload-success: "&aConfiguration reloaded."
+  no-permission: "&cYou don't have permission to use this command."
+  usage-autofill-hint: "Click to auto-fill this command"
+  usage-psadmin: "&cUsage: /psadmin <subcommand> [args]"
+  admin-version: "&6SSoggySouls &ev%version% &7- mode: &e%mode% &7- database: &e%db% &7- debug: &e%debug%"
+  admin-help-version: "&7Show plugin version, mode and database type"
+  usage-psadmin-confirm: "&cUsage: /psadmin confirm <overwrite|stack|cancel>"
+  usage-psadmin-debug: "&cUsage: /psadmin debug <on|off>"
+  usage-psadmin-grace: "&cUsage: /psadmin grace <set|remove> <player> [time]"
+  usage-psadmin-grace-set: "&cUsage: /psadmin grace set <player> <time> (e.g., 1h30m, 2h, 90m; a bare number means hours)"
+  usage-psadmin-info: "&cUsage: /psadmin info <player>"
+  usage-psadmin-kill: "&cUsage: /psadmin kill <player>"
+  usage-psadmin-lives: "&cUsage: /psadmin lives <set|give|take> <player> <amount>"
+  usage-psadmin-reset: "&cUsage: /psadmin reset <player>"
+  usage-psadmin-revive: "&cUsage: /psadmin revive <player> [lives]"
+  usage-psetlives: "&cUsage: /psetlives <player> <lives>"
+  usage-pstatus: "&cUsage: /pstatus <player>"
+  usage-revive: "&cUsage: /revive <player>"
+  error-invalid-number: "&cInvalid number: %input%"
+  error-lives-negative: "&cLives cannot be negative."
+  error-lives-max: "&cMaximum lives: %max%"
+  error-lines-range: "&cPlease specify a number between 1 and 100."
+  security-limbo-op-blocked: "&cSecurity Error: On the Limbo server, OP status cannot be used to execute this command."
+  security-limbo-op-hint: "&7Either /deop yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission &e(ssoggysouls.bypass-limbo-op-security)&7."
+  security-limbo-op-either: "&7Either "
+  security-limbo-op-mid: "&7 yourself on Limbo, ask an administrator to add you to the trusted admins list, or have them grant you the bypass permission &e("
+  security-limbo-op-end: "&e)&7."
+  security-limbo-op-deop-hint: "Click to prepare /deop"
+  security-limbo-op-perm-hint: "Click to copy permission node"
+  skull-no-dead: "&7No dead players found."
+  skull-already-revived: "&c%player% has already been revived."
+  skull-menu-title: "&5&lRevive - Select Player"
+  skull-menu-status: "&7Status: &4Dead"
+  skull-menu-died: "&7Died: &8%time%"
+  skull-menu-click: "&eClick to receive their head"
+  skull-received-head: "&aReceived &e%player%&a's head."
+  # /deathlist output (MiniMessage; %player% %coords% %x% %y% %z% %world% are substituted)
+  deathlist-header: "Here is a list of all currently visible deaths (public, trusted, or your own)"
+  deathlist-header-target: "Deaths of %player%"
+  deathlist-empty: "There are no public deaths currently."
+  # Ghost-mode feedback (MiniMessage templates)
+  ghost-death-message: "<red>--- <bold>You have died!</bold> ---</red>\\n<gray>Reclaim your loot at</gray> <click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'><gold><bold>X%x% Y%y% Z%z%</bold></gold></hover></click> <gray>inside</gray> %namespace%:<gold><bold>%world%</bold></gold>"
+  spectate-started: "Started spectating %player%"
+  ghost-leash-warning: "<gray>You may not travel that far away from your death location</gray>"
+  head-carried-by: "%player% is currently carrying your playerhead..."
+  head-placed-down: "Your head has been placed down."
+  deathlist-entry: "\\n<click:suggest_command:'/pstatus %player%'><hover:show_text:'<gray>Click to check player status</gray>'><gold><bold>%player%</bold></gold></hover></click><gray> has died at </gray><click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'><gold><bold>X%x% Y%y% Z%z%</bold></gold></hover></click><gray> in the </gray><gold><bold>%world%</bold></gold>"
+  death-location: "<gray><italic>You died at <click:copy_to_clipboard:'%coords%'><hover:show_text:'<gray>Click to copy coordinates</gray>'>%coords%</hover></click> in %world%</italic></gray>"
+  adminlog-no-permission: "&cYou don't have permission to view the admin log."
+  adminlog-empty: "&eNo admin log file found. No admin actions have been recorded yet."
+  adminlog-empty-log: "&7(Empty)"
+  adminlog-header: "&6&l══ Admin Action Log ══"
+  adminlog-footer: "&6&l══════════════════════"
+  adminlog-copy-hint: "&7Click to copy log entry"
+
+  # --- DLC (RevivalPlus) command output ---
+  # NOTE: keys in this block use MiniMessage tags (<red>, <click:...>, ...), not & codes,
+  # because /trust, /deathlist, /ghostmode and /revivalconfig render through MiniMessage.
+  usage-autofill-hint-mm: "<gray>Click to auto-fill this command</gray>"
+  trust-usage: "Please use <click:suggest_command:'/trust '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/trust \\<action\\> [player]</gray></hover></click>"
+  trust-self: "You cannot target yourself"
+  trust-already-blocked: "You already blocked %player%"
+  trust-blocked: "You have blocked %player%"
+  trust-none: "You have no relations with %player%"
+  trust-revoked: "You no longer trust %player%"
+  trust-already: "You have already entrusted %player%"
+  trust-blocked-you: "Player has you blocked."
+  trust-friends: "You are now friends with %player%"
+  trust-granted: "You have now entrusted %player%"
+  trust-list-header: "\n<green>--- Trust List ---</green>\n"
+  trust-list-entry: "- %player%: %relation%\n"
+  ghostmode-usage: "Usage: /ghostmode <player>"
+  ghostmode-updated: "Updated %player% gamemode to GhostMode!"
+  config-reloading: "reloading..."
+  config-reload-details: "Supposed to do some crazy reload logic but it's not implemented yet."
+  config-invalid-timer: "Invalid timer: %key%"
+  config-timer-negative: "Timer value must be a non-negative number."
+  config-timer-not-number: "Timer value must be a number. Click to fix: <click:suggest_command:'/%label% timer %key% '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/%label% timer %key% </gray></hover></click>"
+  config-set-failed: "Failed to update configuration."
+  config-set: "Set %key% to %value%"
+  config-invalid-gamerule: "Invalid gamerule: %key%"
+  config-invalid-structure: "Invalid structure: %key%"
+  config-edit-usage: "Use add, remove, or reset."
+  config-invalid-block: "Invalid BlockMaterial entered"
+  config-added: "Added %block% to %key%"
+  config-added-all: "Added everything to %key%"
+  config-removed: "Removed %block% from %key%"
+  config-removed-all: "Removed everything from %key%"
+  config-reset: "Reset values in %key%"
+  config-usage: "Please use <click:suggest_command:'/revivalconfig '><hover:show_text:'<gray>Click to auto-fill this command</gray>'><gray>/revivalconfig \\<structure|gamerule|timer|reload\\></gray></hover></click>"
+  config-error: "Something went wrong, check the console for more details"
+  config-incomplete: "Command is incomplete."
+  config-contents: "Contents inside of <aqua>%key%</aqua>: %list%"
+  config-value: "<aqua>%key%</aqua>: %value%"
+  ritual-incomplete: "Something is missing..."
+  ritual-player-absent: "It appears that this player is absent to this world"
+  ritual-self: "Oh! That's you!"
+  ritual-still-alive: "It appears that this player is still alive"
+  confirm-overwrite-hint: "&7Overwrite with new grace period"
+  confirm-stack-hint: "&7Stack (add time to existing)"
+  confirm-cancel-hint: "&7Cancel the operation"
+  confirm-overwrite-label: "&a&lOverwrite"
+  confirm-stack-label: "&e&lStack"
+  confirm-cancel-label: "&c&lCancel"
+  head-lore-fallen: "&4&oA fallen player's head"
+  head-lore-place: "&7Place on a revival structure to revive"
+  head-lore-revive: "&7Used to revive this player"
+  skull-item-name: "&d&lRevive Skull"
+  head-item-name: "&e%player%'s Head"
+  skull-item-lore-desc: "&4&oA mysterious skull imbued with revival power"
+  skull-item-lore-use: "&7Right-click to select a dead player's head"
+  extralife-name: "&a&lExtra Life"
+  extralife-lore-use: "&7Right-click to gain &a+1 Life"
+  extralife-lore-consumed: "&8&oConsumed on use"
+  admin-help-header: "&6&l══ SSoggySouls Admin ══"
+  admin-help-footer: "&6&l═══════════════════════"
+  admin-help-line: "&e%usage% &7- %desc%"
+  admin-help-lives-set: "Set lives"
+  admin-help-lives-give: "Add lives"
+  admin-help-lives-take: "Remove lives"
+  admin-help-grace-set: "Grant grace  (e.g., 1h30m, 2h, 90m; a bare number means hours)"
+  admin-help-grace-remove: "Remove grace"
+  admin-help-confirm: "Confirm grace operation"
+  admin-help-kill: "Force-kill"
+  admin-help-revive: "Revive"
+  admin-help-reset: "Reset to defaults"
+  admin-help-info: "Detailed info"
+  admin-help-reload: "Reload config"
+  admin-help-debug: "Toggle debug logging"
+  admin-log-read-error: "&cFailed to read admin logs. Check console."
+  admin-grace-cancelled: "&7Grace period operation cancelled."
+  admin-info-header: "&6&l══ Player Info ══"
+  admin-info-player: "&7Player: &f%player%"
+  admin-info-uuid: "&7UUID: &f%uuid%"
+  admin-info-uuid-copy-hint: "&7Click to copy UUID"
+  admin-info-lives: "&7Lives: &e%lives% &7/ &e%max% &8(%deaths% deaths)"
+  admin-info-status: "&7Status: %status%"
+  admin-info-dead: "&4Dead"
+  admin-info-alive: "&aAlive"
+  admin-info-online: "&7Online: %status%"
+  admin-info-offline: "&cOffline"
+  admin-info-gamemode: "&a%mode%"
+  admin-info-grace: "&7Grace: %status%"
+  admin-info-cooldown: "&7Revive protection: &e%time% &7remaining."
+  admin-grace-remaining: "&a%time% remaining"
+  admin-grace-disabled: "&7Disabled"
+  admin-grace-expired: "&7Expired"
+  admin-info-first-join: "&7First Join: &f%time%"
+  admin-info-last-death: "&7Last Death: %time%"
+  admin-info-never: "&7Never"
+  admin-debug-status: "&eDebug mode is currently %state% &7— use &e/psadmin debug <on|off>&7 to toggle."
+  admin-debug-on: "&aON"
+  admin-debug-off: "&cOFF"
+  admin-debug-toggled: "&eDebug mode %state%&7."
 
   # --- Extra Life Messages ---
   extra-life-used: "&a&l✦ +1 LIFE! &aYou now have &e%lives% &alives."

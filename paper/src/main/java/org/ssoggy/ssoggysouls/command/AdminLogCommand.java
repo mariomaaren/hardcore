@@ -24,7 +24,7 @@ public class AdminLogCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!isAllowed(sender)) {
-            sender.sendMessage(MessageUtil.colorize("&cYou don't have permission to view the admin log."));
+            sender.sendMessage(MessageUtil.get("adminlog-no-permission"));
             return true;
         }
 
@@ -33,7 +33,7 @@ public class AdminLogCommand implements CommandExecutor {
 
         File logFile = new File(plugin.getDataFolder(), org.ssoggy.ssoggysouls.util.AdminLogger.LOG_FILE_NAME);
         if (!logFile.exists()) {
-            sender.sendMessage(MessageUtil.colorize("&eNo admin log file found. No admin actions have been recorded yet."));
+            sender.sendMessage(MessageUtil.get("adminlog-empty"));
             return true;
         }
 
@@ -51,7 +51,9 @@ public class AdminLogCommand implements CommandExecutor {
             return plugin.getAdminLogTrustedViewers().contains(uuid)
                     || plugin.getAdminLogTrustedViewers().contains(nameLower);
         }
-        return true; // Console always allowed
+        // Console (and anything with real permissions) is allowed; command blocks and
+        // other non-player senders only via the checks above.
+        return sender.getName().equalsIgnoreCase("CONSOLE");
     }
 
     /**
@@ -62,27 +64,27 @@ public class AdminLogCommand implements CommandExecutor {
         try {
             int count = Integer.parseInt(args[0]);
             if (count <= 0 || count > 100) {
-                CommandUtil.sendInteractiveUsage(sender, "&cPlease specify a number between 1 and 100.", "/" + label + " ");
+                CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-lines-range"), "/" + label + " ");
                 return -1;
             }
             return count;
         } catch (NumberFormatException e) {
-            CommandUtil.sendInteractiveUsage(sender, "&cInvalid number: " + args[0], "/" + label + " ");
+            CommandUtil.sendInteractiveUsage(sender, MessageUtil.getRaw("error-invalid-number", "input", args[0]), "/" + label + " ");
             return -1;
         }
     }
 
     private void readAndDisplayLogAsync(CommandSender sender, File logFile, int linesToRead) {
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+        org.ssoggy.ssoggysouls.util.DbTasks.runDbAsync(plugin, sender, () -> {
             org.ssoggy.ssoggysouls.command.action.AdminLogAction.AdminLogResult result =
                 org.ssoggy.ssoggysouls.command.action.AdminLogAction.execute(logFile, linesToRead);
 
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 switch (result.type) {
-                    case FILE_NOT_FOUND -> sender.sendMessage(MessageUtil.colorize("&eNo admin log file found. No admin actions have been recorded yet."));
+                    case FILE_NOT_FOUND -> sender.sendMessage(MessageUtil.get("adminlog-empty"));
                     case READ_ERROR -> {
                         plugin.getLogger().log(Level.SEVERE, "Failed to read admin log");
-                        sender.sendMessage(MessageUtil.colorize("&cFailed to read admin logs. Check console."));
+                        sender.sendMessage(MessageUtil.get("admin-log-read-error"));
                     }
                     case SUCCESS -> displayLogEntries(sender, result.lines);
                 }
@@ -91,23 +93,23 @@ public class AdminLogCommand implements CommandExecutor {
     }
 
     private void displayLogEntries(CommandSender sender, Deque<String> lastLines) {
-        sender.sendMessage(MessageUtil.colorize("&6&l══ Admin Action Log ══"));
+        sender.sendMessage(MessageUtil.get("adminlog-header"));
         if (lastLines.isEmpty()) {
-            sender.sendMessage(MessageUtil.colorize("&7(Empty)"));
+            sender.sendMessage(MessageUtil.get("adminlog-empty-log"));
         } else {
             for (String line : lastLines) {
                 String rawFormatted = formatLogLine(line);
                 if (sender instanceof org.bukkit.entity.Player player) {
                     net.kyori.adventure.text.Component interactiveLine = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(rawFormatted)
                             .clickEvent(net.kyori.adventure.text.event.ClickEvent.copyToClipboard(line))
-                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.Component.text("Click to copy log entry", net.kyori.adventure.text.format.NamedTextColor.GRAY)));
+                            .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(MessageUtil.getRaw("adminlog-copy-hint"))));
                     player.sendMessage(interactiveLine);
                 } else {
                     sender.sendMessage(MessageUtil.colorize(rawFormatted));
                 }
             }
         }
-        sender.sendMessage(MessageUtil.colorize("&6&l══════════════════════"));
+        sender.sendMessage(MessageUtil.get("adminlog-footer"));
     }
 
     private static String formatLogLine(String line) {

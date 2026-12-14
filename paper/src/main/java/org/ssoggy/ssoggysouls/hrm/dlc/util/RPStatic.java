@@ -58,8 +58,11 @@ public class RPStatic {
         RPStatic.PLUGIN_HMODE = plugin.getServer().isHardcore();
 
         RPStatic.DEAD_STORAGE = new RPStorage(plugin, "deaths.yml");
-        RPStatic.DEAD_HOLDERS = new HashMap<>();
-        RPStatic.DEAD_LOCATIONS = new HashMap<>();
+        // Concurrent: revive/social commands touch these from async tasks while
+        // block events touch them on the main thread
+        RPStatic.DEAD_HOLDERS = new java.util.concurrent.ConcurrentHashMap<>();
+        RPStatic.DEAD_LOCATIONS = new java.util.concurrent.ConcurrentHashMap<>();
+        loadPersistedDeaths();
 
         RPStatic.BLOCK_TAGS = new HashMap<>();
         RPStatic.CONFIG_RULES = new HashMap<>();
@@ -69,5 +72,49 @@ public class RPStatic {
         RPStatic.SOCIAL_STORAGE = new RPStorage(plugin, "social.yml");
 
         RPStatic.USERNAME_CACHE = new RPStorage(plugin, "usernamecache.yml");
+    }
+
+    /**
+     * Restores persisted death state (deaths.yml) into the in-memory maps so /deathlist
+     * and the ghost leash work right after a restart, not only after each ghost moves.
+     */
+    private static void loadPersistedDeaths() {
+        try {
+            for (String table : DEAD_STORAGE.getTables()) {
+                java.util.UUID uuid;
+                try {
+                    uuid = java.util.UUID.fromString(table);
+                } catch (IllegalArgumentException ignored) {
+                    continue;
+                }
+
+                String holder = DEAD_STORAGE.getValue(table, "deathholder");
+                if (holder != null) {
+                    try {
+                        DEAD_HOLDERS.put(uuid, java.util.UUID.fromString(holder));
+                    } catch (IllegalArgumentException ignored) {
+                        // corrupt holder entry
+                    }
+                }
+
+                String pos = DEAD_STORAGE.getValue(table, "deathpos");
+                String time = DEAD_STORAGE.getValue(table, "deathtime");
+                if (pos == null || time == null) continue;
+                String[] split = pos.split("\\$");
+                if (split.length < 3) continue;
+                try {
+                    org.bukkit.World world = split.length >= 4 ? org.bukkit.Bukkit.getWorld(split[3]) : null;
+                    org.bukkit.Location loc = new org.bukkit.Location(world,
+                            Double.parseDouble(split[0]) + 0.5,
+                            Double.parseDouble(split[1]) + 0.5,
+                            Double.parseDouble(split[2]) + 0.5);
+                    DEAD_LOCATIONS.put(uuid, Pair.of(loc, java.time.Instant.parse(time)));
+                } catch (Exception ignored) {
+                    // corrupt position/time entry
+                }
+            }
+        } catch (Exception e) {
+            LOGGER.log(java.util.logging.Level.WARNING, "Could not load persisted death locations", e);
+        }
     }
 }

@@ -15,23 +15,23 @@ dependencies {
     implementation project(':common')
 
     // Paper API (provided by server at runtime)
-    compileOnly (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.2.build.129-stable' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
+    compileOnly (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.3.build.277-stable' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
     compileOnly 'org.jetbrains:annotations:26.1.0'
 
     // Database dependencies — in 'bundled' so they can be merged into
     // the fat JAR without resolving runtimeClasspath during configuration.
     bundled 'com.zaxxer:HikariCP:7.1.0'
     bundled 'com.mysql:mysql-connector-j:26.10.0'
-    bundled 'org.xerial:sqlite-jdbc:3.54.1.0'
+    bundled 'org.xerial:sqlite-jdbc:3.55.0.0'
 
     // Testing
-    testImplementation (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.2.build.129-stable' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.4'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
-    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.4'
+    testImplementation (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.3.build.277-stable' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.5'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.5'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.4'
-    testImplementation 'org.mockito:mockito-core:5.24.0'
-    testImplementation 'org.mockito:mockito-junit-jupiter:5.24.0'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.25.0'
 }
 
 test {
@@ -41,6 +41,11 @@ test {
 // Bundle everything into a fat JAR for plug-and-play
 jar {
     from(project(':common').sourceSets.main.output)
+
+    // Project GPL license (renamed: the shaded MySQL connector also ships a root LICENSE)
+    from(rootProject.file('LICENSE')) {
+        rename { "LICENSE_${project.base.archivesName.get()}" }
+    }
 
     // Use the isolated 'bundled' config — never touches runtimeClasspath.
     from {

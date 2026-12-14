@@ -14,6 +14,15 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class DlcStorage {
+    // Single daemon thread shared by all storages: file writes (incl. fsync) must not
+    // run on the server thread (death handling calls save() from there).
+    private static final java.util.concurrent.ExecutorService SAVE_EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "ssoggysouls-dlc-save");
+                t.setDaemon(true);
+                return t;
+            });
+
     private final File file;
     private final Logger logger;
     private final Properties properties = new Properties();
@@ -30,7 +39,7 @@ public class DlcStorage {
     public synchronized void load() {
         properties.clear();
         if (!file.exists()) {
-            save();
+            saveNow();
             return;
         }
 
@@ -41,7 +50,34 @@ public class DlcStorage {
         }
     }
 
-    public synchronized void save() {
+    /**
+     * Schedules a save on the shared async writer. Safe to call from the server thread;
+     * rapid successive calls coalesce naturally on the single writer thread.
+     */
+    public void save() {
+        SAVE_EXECUTOR.execute(() -> {
+            synchronized (DlcStorage.this) {
+                writeFile();
+            }
+        });
+    }
+
+    /** Synchronous save, for startup/shutdown paths. */
+    public synchronized void saveNow() {
+        writeFile();
+    }
+
+    /** Blocks until all queued saves have been written, then stops the writer thread. */
+    public static void shutdownWriter() {
+        SAVE_EXECUTOR.shutdown();
+        try {
+            SAVE_EXECUTOR.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void writeFile() {
         File parent = file.getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
             logger.warning("Could not create RevivalPlus storage folder: " + parent.getPath());

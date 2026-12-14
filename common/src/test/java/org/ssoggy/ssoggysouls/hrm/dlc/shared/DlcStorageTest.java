@@ -12,6 +12,7 @@ import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 
 class DlcStorageTest {
@@ -56,9 +57,26 @@ class DlcStorageTest {
     @Test
     void testSaveAndReload() {
         storage.setValue("testTable", "foo", "bar");
-        storage.save();
+        storage.saveNow();
 
         DlcStorage reloaded = new DlcStorage(tempFolder, "test.properties", mock(Logger.class));
         assertEquals("bar", reloaded.getValue("testTable", "foo"));
+    }
+
+    @Test
+    void testAsyncSaveEventuallyPersists() throws Exception {
+        storage.setValue("asyncTable", "k", "v");
+        storage.save(); // async: returns before the write lands
+
+        File file = new File(tempFolder, "test.properties");
+        long deadline = System.currentTimeMillis() + 5000;
+        while (System.currentTimeMillis() < deadline) {
+            DlcStorage probe = new DlcStorage(tempFolder, "test.properties", mock(Logger.class));
+            if ("v".equals(probe.getValue("asyncTable", "k"))) {
+                return; // async save landed
+            }
+            Thread.sleep(20);
+        }
+        fail("async save() did not persist within 5s");
     }
 }

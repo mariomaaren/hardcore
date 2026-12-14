@@ -210,4 +210,51 @@ class SQLiteManagerTest {
         assertTrue(ddl.contains("CREATE TABLE IF NOT EXISTS test_meta"));
         assertTrue(ddl.contains("key_ VARCHAR(50) PRIMARY KEY"));
     }
+
+    @Test
+    void testDecrementLifeIfAlive() throws Exception {
+        sqliteManager.initialize();
+        UUID uuid = UUID.randomUUID();
+        sqliteManager.savePlayer(PlayerData.createNew(uuid, "Tester", 3));
+
+        int remaining = sqliteManager.decrementLifeIfAlive(uuid, 123456L);
+        assertEquals(2, remaining);
+        PlayerData data = sqliteManager.getPlayerStrict(uuid);
+        assertEquals(2, data.getLives());
+        assertFalse(data.isDead());
+        assertEquals(123456L, data.getLastDeath());
+
+        assertEquals(1, sqliteManager.decrementLifeIfAlive(uuid, 200000L));
+        // Final life: lives hit 0 and the player becomes dead
+        assertEquals(0, sqliteManager.decrementLifeIfAlive(uuid, 300000L));
+        data = sqliteManager.getPlayerStrict(uuid);
+        assertEquals(0, data.getLives());
+        assertTrue(data.isDead());
+
+        // Already dead: guard rejects, no clobbering (e.g. of a concurrent revive)
+        assertEquals(-1, sqliteManager.decrementLifeIfAlive(uuid, 400000L));
+        assertTrue(sqliteManager.getPlayerStrict(uuid).isDead());
+
+        // Unknown player
+        assertEquals(-1, sqliteManager.decrementLifeIfAlive(UUID.randomUUID(), 1L));
+
+        sqliteManager.shutdown();
+    }
+
+    @Test
+    void testDecrementLifeIfAliveAfterRevive() throws Exception {
+        sqliteManager.initialize();
+        UUID uuid = UUID.randomUUID();
+        sqliteManager.savePlayer(PlayerData.createNew(uuid, "Tester", 1));
+
+        // Die (last life), then get revived: the revived row is alive again and a new
+        // death must decrement normally instead of being rejected.
+        assertEquals(0, sqliteManager.decrementLifeIfAlive(uuid, 100000L));
+        assertEquals(-1, sqliteManager.decrementLifeIfAlive(uuid, 200000L)); // dead: rejected
+        assertTrue(sqliteManager.revivePlayer(uuid, 2));
+        assertEquals(1, sqliteManager.decrementLifeIfAlive(uuid, 300000L));
+        assertFalse(sqliteManager.getPlayerStrict(uuid).isDead());
+
+        sqliteManager.shutdown();
+    }
 }
