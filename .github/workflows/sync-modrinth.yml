@@ -1,0 +1,50 @@
+name: Sync Modrinth Project Page
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync Modrinth Project Body
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Push MODRINTH.md to the Modrinth project page body on demand.
+      - name: Update Modrinth project body from MODRINTH.md
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.error, urllib.request
+
+          token = os.environ['MODRINTH_TOKEN']
+          body_text = open('MODRINTH.md', encoding='utf-8').read()
+          user_agent = 'SSoggySouls-ReleaseBot/1.0 (https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore)'
+          project_url = 'https://api.modrinth.com/v2/project/Pb03qu6T'
+
+          req = urllib.request.Request(project_url, headers={'User-Agent': user_agent})
+          with urllib.request.urlopen(req) as resp:
+              current = json.load(resp).get('body', '')
+          if current == body_text:
+              print('Modrinth project body already up to date')
+          else:
+              payload = json.dumps({'body': body_text}).encode()
+              req2 = urllib.request.Request(project_url,
+                                            data=payload, method='PATCH',
+                                            headers={'Authorization': token,
+                                                     'Content-Type': 'application/json',
+                                                     'User-Agent': user_agent})
+              try:
+                  with urllib.request.urlopen(req2) as resp:
+                      print(f'Modrinth project body updated from MODRINTH.md (HTTP {resp.status})')
+              except urllib.error.HTTPError as e:
+                  print(f'ERROR: Modrinth PATCH failed: HTTP {e.code}: {e.read().decode("utf-8", "replace")}')
+                  raise
+          PYEOF

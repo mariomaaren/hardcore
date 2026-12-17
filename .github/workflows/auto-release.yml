@@ -436,19 +436,23 @@ jobs:
           try:
               token = os.environ['MODRINTH_TOKEN']
               body_text = open('MODRINTH.md', encoding='utf-8').read()
-              req = urllib.request.Request('https://api.modrinth.com/v2/project/Pb03qu6T',
-                                           headers={'Authorization': token})
-              current = json.load(urllib.request.urlopen(req)).get('body', '')
+              user_agent = 'SSoggySouls-ReleaseBot/1.0 (https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore)'
+              project_url = 'https://api.modrinth.com/v2/project/Pb03qu6T'
+              # Public GET: do not attach the write token, some tokens reject unrelated reads with 401.
+              req = urllib.request.Request(project_url, headers={'User-Agent': user_agent})
+              with urllib.request.urlopen(req) as resp:
+                  current = json.load(resp).get('body', '')
               if current == body_text:
                   print('Modrinth project body already up to date')
               else:
                   payload = json.dumps({'body': body_text}).encode()
-                  req2 = urllib.request.Request('https://api.modrinth.com/v2/project/Pb03qu6T',
+                  req2 = urllib.request.Request(project_url,
                                                 data=payload, method='PATCH',
                                                 headers={'Authorization': token,
-                                                         'Content-Type': 'application/json'})
-                  urllib.request.urlopen(req2)
-                  print('Modrinth project body updated from MODRINTH.md')
+                                                         'Content-Type': 'application/json',
+                                                         'User-Agent': user_agent})
+                  with urllib.request.urlopen(req2) as resp:
+                      print(f'Modrinth project body updated from MODRINTH.md (HTTP {resp.status})')
           except Exception as e:
               print(f'WARNING: could not sync Modrinth project body (release continues): {e}')
           PYEOF
