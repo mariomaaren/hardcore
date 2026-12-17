@@ -369,7 +369,7 @@ ______________________________________________________________________
 
 #### - Update Both Servers to Same Version
 
-1. Download the latest SSoggySouls JAR (currently `SSoggySouls-Paper-4.6.25.jar`)
+1. Download the latest SSoggySouls JAR (currently `SSoggySouls-Paper-4.6.26.jar`)
 1. Stop both servers
 1. Replace the JAR on **both** servers
 
@@ -381,7 +381,7 @@ Check console logs on both servers:
 
 ```text
 
-[SSoggySouls] Version 4.6.25 enabled
+[SSoggySouls] Version 4.6.26 enabled
 
 ```
 
