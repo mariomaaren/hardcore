@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcDeaths;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcNames;
@@ -36,9 +35,11 @@ public class GhostBlockEvents {
 
     public static void register(DatabaseManager database) {
         db = database;
+        EntityItemPickupEvent.BUS.addListener(GhostBlockEvents::onItemPickup);
+        BlockEvent.BreakEvent.BUS.addListener(GhostBlockEvents::onBlockBreak);
+        PlayerInteractEvent.RightClickBlock.BUS.addListener(GhostBlockEvents::onRightClickBlock);
     }
 
-    @SubscribeEvent
     public static void onItemPickup(EntityItemPickupEvent event) {
         if (!org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().isHrmEnabled()) return;
 
@@ -65,7 +66,6 @@ public class GhostBlockEvents {
         });
     }
 
-    @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (!org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().isHrmEnabled()) return;
 
@@ -114,7 +114,6 @@ public class GhostBlockEvents {
         }
     }
 
-    @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ServerPlayer player = org.ssoggy.ssoggysouls.util.HrmUtil.getValidServerPlayer(event, db);
         if (player == null) {

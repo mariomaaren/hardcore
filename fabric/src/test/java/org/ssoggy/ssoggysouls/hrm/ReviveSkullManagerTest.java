@@ -38,7 +38,7 @@ class ReviveSkullManagerTest {
     @Test
     void testHandleSlotClick_ValidSlotWithEmptyItem() {
         SimpleContainer container = new SimpleContainer(1);
-        Slot slot = new Slot(container, 0, 0, 0);
+        Slot slot = new Slot(container, 0, 0, 0, Slot.Section.CONTAINER);
         List<Slot> slots = List.of(slot);
 
         assertDoesNotThrow(() -> ReviveSkullManager.handleSlotClick(slots, 0, 9, null, null));

@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '7.0.41'
+    id 'net.minecraftforge.gradle' version '7.0.42'
 }
 
 version = mod_version
@@ -90,7 +90,12 @@ repositories {
 // ForgeGradle uses to generate the SRG-mapped Minecraft JAR, which
 // would cause: NoSuchMethodError in CsvReaderBuilder.errorOnDifferentFieldCount()
 configurations {
-    bundled
+    // Only the direct JDBC/pool jars are bundled: HikariCP's slf4j-api and the MySQL
+    // connector's protobuf-java are provided by (or unused with) the Forge runtime, and
+    // shading slf4j into the mod jar creates a split-package module layer failure.
+    bundled {
+        transitive = false
+    }
 }
 
 // Global exclusion for the forge project to prevent any transitive fastcsv
@@ -142,8 +147,14 @@ tasks.named('jar', Jar).configure {
     }
 
     // Use the isolated 'bundled' config — never touches runtimeClasspath.
-    from {
+    // Strip dependency module descriptors and jar indexes so Forge's module layer treats
+    // this as one automatic module instead of inheriting com.zaxxer.hikari's module-info.
+    from({
         configurations.bundled.collect { it.isDirectory() ? it : zipTree(it) }
+    }) {
+        exclude 'module-info.class'
+        exclude 'META-INF/versions/**/module-info.class'
+        exclude 'META-INF/INDEX.LIST'
     }
 
     manifest {

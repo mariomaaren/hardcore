@@ -1,11 +1,11 @@
 package org.ssoggy.ssoggysouls.hrm.dlc.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import org.ssoggy.ssoggysouls.util.SuggestionUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ClickEvent;
@@ -145,16 +145,14 @@ public final class DlcCommandRegistration {
                     sendResult(context.getSource(), DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("trust-usage")));
                     return 0;
                 })
-                .then(Commands.argument(ACTION, StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(TRUST_ACTIONS, builder))
-                        .executes(context -> executeTrust(context.getSource(), db, StringArgumentType.getString(context, ACTION), null))
-                        .then(Commands.argument(PLAYER, StringArgumentType.word())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()),
-                                        builder))
+                .then(Commands.argument(ACTION, StringArgument.word())
+                        .suggests(SuggestionUtil.literals(TRUST_ACTIONS))
+                        .executes(context -> executeTrust(context.getSource(), db, StringArgument.getString(context, ACTION), null))
+                        .then(Commands.argument(PLAYER, StringArgument.word())
+                                .suggests(SuggestionUtil.serverOnly(server -> org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(server.getPlayerNames())))
                                 .executes(context -> executeTrust(context.getSource(), db,
-                                        StringArgumentType.getString(context, ACTION),
-                                        StringArgumentType.getString(context, PLAYER))))));
+                                        StringArgument.getString(context, ACTION),
+                                        StringArgument.getString(context, PLAYER))))));
     }
 
     private static int executeTrust(CommandSourceStack source, DatabaseManager db, String rawAction, String targetName) {
@@ -206,11 +204,10 @@ public final class DlcCommandRegistration {
     private static void registerDeathListCommand(CommandDispatcher<CommandSourceStack> dispatcher, String name, DatabaseManager db) {
         dispatcher.register(Commands.literal(name)
                 .executes(context -> sendDeathList(context.getSource(), db, null, null))
-                .then(Commands.argument(PLAYER, StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
+                .then(Commands.argument(PLAYER, StringArgument.word())
+                        .suggests(SuggestionUtil.serverOnly(server -> org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(server.getPlayerNames())))
                         .executes(context -> {
-                            String targetName = StringArgumentType.getString(context, PLAYER);
+                            String targetName = StringArgument.getString(context, PLAYER);
                             runDbTask(context.getSource(), () -> {
                                 ResolvedPlayer target = resolvePlayer(context.getSource(), db, targetName);
                                 context.getSource().getServer().execute(() -> {
@@ -258,7 +255,7 @@ public final class DlcCommandRegistration {
 
     private static void registerGhostModeCommand(CommandDispatcher<CommandSourceStack> dispatcher, DatabaseManager db) {
         dispatcher.register(Commands.literal("ghostmode")
-                .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).cast())
                 .executes(context -> {
                     CommandSourceStack source = context.getSource();
                     if (!source.isPlayer()) {
@@ -267,12 +264,10 @@ public final class DlcCommandRegistration {
                     }
                     return setGhostMode(source, db, source.getPlayer());
                 })
-                .then(Commands.argument(PLAYER, StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()),
-                                builder))
+                .then(Commands.argument(PLAYER, StringArgument.word())
+                        .suggests(SuggestionUtil.serverOnly(server -> org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(server.getPlayerNames())))
                         .executes(context -> {
-                            String targetName = StringArgumentType.getString(context, PLAYER);
+                            String targetName = StringArgument.getString(context, PLAYER);
                             ServerPlayer target = context.getSource().getServer().getPlayerList().getPlayerByName(targetName);
                             if (target == null) {
                                 sendResult(context.getSource(), DlcCommandResult.fail(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("ghostmode-not-found", "player", targetName)));
@@ -311,38 +306,39 @@ public final class DlcCommandRegistration {
 
     private static void registerConfigCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("revivalconfig")
-                .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).cast())
                 .executes(context -> {
                     sendResult(context.getSource(), DlcCommandResult.missingArgs(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-missing-args")));
                     return 0;
                 })
-                .then(Commands.argument(GROUP, StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(CONFIG_GROUPS, builder))
-                        .executes(context -> executeConfig(context.getSource(), StringArgumentType.getString(context, GROUP), null, null, null))
-                        .then(Commands.argument(KEY, StringArgumentType.word())
-                                .suggests((context, builder) -> suggestConfigKeys(context.getArgument(GROUP, String.class), builder))
+                .then(Commands.argument(GROUP, StringArgument.word())
+                        .suggests(SuggestionUtil.literals(CONFIG_GROUPS))
+                        .executes(context -> executeConfig(context.getSource(), StringArgument.getString(context, GROUP), null, null, null))
+                        .then(Commands.argument(KEY, StringArgument.word())
+                                .suggests(SuggestionUtil.serverOnly((server, context, builder) ->
+                                        suggestConfigKeys(StringArgument.getString(context, GROUP), builder)))
                                 .executes(context -> executeConfig(context.getSource(),
-                                        StringArgumentType.getString(context, GROUP),
-                                        StringArgumentType.getString(context, KEY),
+                                        StringArgument.getString(context, GROUP),
+                                        StringArgument.getString(context, KEY),
                                         null,
                                         null))
-                                .then(Commands.argument(EDIT, StringArgumentType.word())
-                                        .suggests((context, builder) -> suggestConfigValues(
-                                                StringArgumentType.getString(context, GROUP),
-                                                StringArgumentType.getString(context, KEY),
-                                                builder))
+                                .then(Commands.argument(EDIT, StringArgument.word())
+                                        .suggests(SuggestionUtil.serverOnly((server, context, builder) -> suggestConfigValues(
+                                                StringArgument.getString(context, GROUP),
+                                                StringArgument.getString(context, KEY),
+                                                builder)))
                                         .executes(context -> executeConfig(context.getSource(),
-                                                StringArgumentType.getString(context, GROUP),
-                                                StringArgumentType.getString(context, KEY),
-                                                StringArgumentType.getString(context, EDIT),
+                                                StringArgument.getString(context, GROUP),
+                                                StringArgument.getString(context, KEY),
+                                                StringArgument.getString(context, EDIT),
                                                 null))
-                                        .then(Commands.argument(BLOCK, StringArgumentType.greedyString())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(blockSuggestions(), builder))
+                                        .then(Commands.argument(BLOCK, StringArgument.greedyString())
+                                                .suggests(SuggestionUtil.serverOnly(server -> blockSuggestions()))
                                                 .executes(context -> executeConfig(context.getSource(),
-                                                        StringArgumentType.getString(context, GROUP),
-                                                        StringArgumentType.getString(context, KEY),
-                                                        StringArgumentType.getString(context, EDIT),
-                                                        StringArgumentType.getString(context, BLOCK))))))));
+                                                        StringArgument.getString(context, GROUP),
+                                                        StringArgument.getString(context, KEY),
+                                                        StringArgument.getString(context, EDIT),
+                                                        StringArgument.getString(context, BLOCK))))))));
     }
 
     private static int executeConfig(CommandSourceStack source, String group, String key, String editOrValue, String block) {
@@ -352,6 +348,12 @@ public final class DlcCommandRegistration {
             org.ssoggy.ssoggysouls.util.MessageUtil.loadMessages();
             sendResult(source, DlcCommandResult.info(org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-reloaded")));
             return 1;
+        }
+        if ((C_GAMERULE.equals(normalizedGroup) || C_TIMER.equals(normalizedGroup) || C_STRUCTURE.equals(normalizedGroup))
+                && key == null) {
+            sendResult(source, DlcCommandResult.missingArgs(
+                    org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcMessages.get("config-missing-args")));
+            return 0;
         }
         if (C_GAMERULE.equals(normalizedGroup)) {
             return executeGameruleConfig(source, key, editOrValue);
@@ -540,29 +542,29 @@ public final class DlcCommandRegistration {
     private static CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestConfigKeys(String group, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
         String normalized = normalizeGroup(group);
         if (C_STRUCTURE.equals(normalized)) {
-            return SharedSuggestionProvider.suggest(STRUCTURE_KEYS, builder);
+            return SuggestionUtil.suggest(STRUCTURE_KEYS, builder);
         }
         if (C_GAMERULE.equals(normalized)) {
-            return SharedSuggestionProvider.suggest(GAMERULE_KEYS, builder);
+            return SuggestionUtil.suggest(GAMERULE_KEYS, builder);
         }
         if (C_TIMER.equals(normalized)) {
-            return SharedSuggestionProvider.suggest(TIMER_KEYS, builder);
+            return SuggestionUtil.suggest(TIMER_KEYS, builder);
         }
-        return SharedSuggestionProvider.suggest(List.of(), builder);
+        return SuggestionUtil.suggest(List.of(), builder);
     }
 
     private static CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestConfigValues(String group, String key, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
         String normalized = normalizeGroup(group);
         if (C_STRUCTURE.equals(normalized)) {
-            return SharedSuggestionProvider.suggest(EDIT_ACTIONS, builder);
+            return SuggestionUtil.suggest(EDIT_ACTIONS, builder);
         }
         if (C_GAMERULE.equals(normalized)) {
-            return SharedSuggestionProvider.suggest(List.of("true", "false"), builder);
+            return SuggestionUtil.suggest(List.of("true", "false"), builder);
         }
         if (C_TIMER.equals(normalized)) {
-            return SharedSuggestionProvider.suggest(List.of(String.valueOf(getTimer(key))), builder);
+            return SuggestionUtil.suggest(List.of(String.valueOf(getTimer(key))), builder);
         }
-        return SharedSuggestionProvider.suggest(List.of(), builder);
+        return SuggestionUtil.suggest(List.of(), builder);
     }
 
     private static class BlockSuggestionsHolder {

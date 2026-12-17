@@ -12,6 +12,8 @@ A hardcore lives system plugin. When you die enough times, you get exiled to a L
 
 ## What's new in 4.6.26
 
+- **Minecraft 26.4 support** - Paper, Fabric, Forge and NeoForge builds are updated to Minecraft 26.4 (Fabric API 0.169.4+26.4, Forge 67.0.6, NeoForge 26.4.0.34-beta, Paper API 26.4). Commands now use 26.4's serializable argument types, suggestion providers and `Commands.hasPermission` predicates; Forge listeners use per-event EventBus 7 buses; the Fabric limbo command guard targets 26.4's new static `performCommand` signature; NeoForge pickup handling listens on `ItemEntityPickupEvent.Post`.
+- **Loader packaging & runtime fixes** - NeoForge jars now include the shared `common` classes, Forge no longer shades HikariCP's `module-info.class` or `slf4j-api` (fixing a module-layer crash at startup), MySQL connections set the driver class explicitly, and `/revivalconfig <group>` without a key reports the missing-args usage instead of throwing on loaders.
 - **Every message is configurable, on every platform** - admin commands, admin log, DLC commands (`/trust`, `/deathlist`, `/ghostmode`, `/revivalconfig`), ritual errors, security blocks, item lore and menu titles all use message keys on Paper, Fabric, Forge and NeoForge, enforced by a cross-platform parity test.
 - **Lives config sanity checks** - negative `lives.default`/`lives.on-revive` are clamped to 0, `lives.max-lives` below 1 is raised to 1, and `default > max` logs a warning, on all four platforms.
 - **MySQL config clamps** - `database.port` outside 1-65535 falls back to 3306 and `database.pool-size` below 1 falls back to 1 (with a logged warning), via testable `clampPort`/`clampPoolSize` helpers.
@@ -120,7 +122,7 @@ Wearing a dead player's head grants Health Boost V and Resistance (at the cost o
 
 ### Backward Compatibility
 
-- **Supported Versions:** Minecraft 26.X (including 26.1, 26.2, 26.3) across Paper/Spigot, Fabric, Forge, and NeoForge.
+- **Supported Versions:** Minecraft 26.X (including 26.1, 26.2, 26.3, 26.4) across Paper/Spigot, Fabric, Forge, and NeoForge.
 - **Older Versions:** For Minecraft 1.21.x and earlier, grab previous versions from the [Modrinth Version History](https://modrinth.com/project/Pb03qu6T/versions).
 
 > **Important:** Do NOT enable `hardcore=true` in `server.properties`. Keep it `false` - the plugin natively handles these mechanics.

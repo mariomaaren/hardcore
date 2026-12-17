@@ -11,7 +11,6 @@ import net.minecraftforge.event.CommandEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.model.PlayerData;
 import org.ssoggy.ssoggysouls.util.ConfigManager;
@@ -34,6 +33,15 @@ public class LimboServerListener {
 
     public static void setDatabase(DatabaseManager database) {
         db = database;
+    }
+
+    public static void registerEvents() {
+        net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(LimboServerListener::onServerTick);
+        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(LimboServerListener::onPlayerQuit);
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(LimboServerListener::onPlayerJoin);
+        CommandEvent.BUS.addListener((java.util.function.Predicate<CommandEvent>) LimboServerListener::onCommand);
+        LivingAttackEvent.BUS.addListener((java.util.function.Predicate<LivingAttackEvent>) LimboServerListener::onLivingAttack);
+        EntityTravelToDimensionEvent.BUS.addListener((java.util.function.Predicate<EntityTravelToDimensionEvent>) LimboServerListener::onEntityTravel);
     }
 
     // Death status cache. Command/portal/level-change handlers run on the server thread
@@ -163,12 +171,10 @@ public class LimboServerListener {
         }
     }
 
-    @SubscribeEvent
     public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent.Post event) {
         onLimboTick(event.server());
     }
 
-    @SubscribeEvent
     public static void onPlayerQuit(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         DEAD_PLAYERS.remove(event.getEntity().getUUID());
         CACHE_WRITES.remove(event.getEntity().getUUID());
@@ -200,7 +206,6 @@ public class LimboServerListener {
     }
 
 
-    @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (db == null || !(event.getEntity() instanceof ServerPlayer player)) return;
 
@@ -235,13 +240,12 @@ public class LimboServerListener {
 
     // Note: on Forge's EventBus 7, boolean-returning listeners on a CancellableEventBus
     // cancel the event by returning true — no setCanceled call exists anymore.
-    @SubscribeEvent
     public static boolean onCommand(CommandEvent event) {
         if (db == null) return false;
 
-        net.minecraft.commands.CommandSourceStack source = event.getParseResults().getContext().getSource();
+        net.minecraft.commands.CommandSourceStack source = event.getContext();
         if (source.getEntity() instanceof ServerPlayer player) {
-            String fullCommand = event.getParseResults().getReader().getString();
+            String fullCommand = event.getParseResults().commandString();
 
             if (isCachedDead(player.getUUID())) {
                 String cmdToCheck = fullCommand.startsWith("/") ? fullCommand : "/" + fullCommand;
@@ -254,13 +258,11 @@ public class LimboServerListener {
         return false;
     }
 
-    @SubscribeEvent
     public static boolean onLivingAttack(LivingAttackEvent event) {
         // Cancel at attack time (not LivingDamageEvent) so no hurt flash, knockback, i-frames or armor wear occur
         return event.getEntity() instanceof ServerPlayer player && player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE;
     }
 
-    @SubscribeEvent
     public static boolean onEntityTravel(EntityTravelToDimensionEvent event) {
         if (db == null) return false;
         if (event.getEntity() instanceof ServerPlayer player) {

@@ -1,11 +1,11 @@
 package org.ssoggy.ssoggysouls.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import org.ssoggy.ssoggysouls.util.SuggestionUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -117,11 +117,10 @@ public class CommandRegistration {
                 });
                 return 1;
             })
-            .then(Commands.argument(PLAYER, StringArgumentType.word())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
+            .then(Commands.argument(PLAYER, StringArgument.word())
+                .suggests(SuggestionUtil.serverOnly(server -> org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(server.getPlayerNames())))
                 .executes(context -> {
-                    String targetName = StringArgumentType.getString(context, PLAYER);
+                    String targetName = StringArgument.getString(context, PLAYER);
                     CommandSourceStack source = context.getSource();
 
                     runDbTask(source, () -> {
@@ -164,10 +163,10 @@ public class CommandRegistration {
      * Tab suggestions for /revive: dead players (spectators) first, then everyone else,
      * both groups sorted case-insensitively — mirrors Paper's ReviveCommand.
      */
-    private static java.util.List<String> suggestDeadFirst(CommandSourceStack source) {
+    private static java.util.List<String> suggestDeadFirst(net.minecraft.server.MinecraftServer server) {
         java.util.List<String> dead = new java.util.ArrayList<>();
         java.util.List<String> alive = new java.util.ArrayList<>();
-        for (ServerPlayer p : source.getServer().getPlayerList().getPlayers()) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             (p.isSpectator() ? dead : alive).add(p.getScoreboardName());
         }
         dead.sort(String.CASE_INSENSITIVE_ORDER);
@@ -178,7 +177,7 @@ public class CommandRegistration {
 
 private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("revive")
-            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+            .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).cast())
             .executes(context -> {
                 context.getSource().sendFailure(MessageUtil.get("usage-revive").copy()
                     .withStyle(s -> s.withColor(net.minecraft.ChatFormatting.RED)
@@ -186,11 +185,10 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
                         .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
                 return 0;
             })
-            .then(Commands.argument(PLAYER, StringArgumentType.word())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        suggestDeadFirst(context.getSource()), builder))
+            .then(Commands.argument(PLAYER, StringArgument.word())
+                .suggests(SuggestionUtil.serverOnly(server -> suggestDeadFirst(server)))
                 .executes(context -> {
-                    String targetName = StringArgumentType.getString(context, PLAYER);
+                    String targetName = StringArgument.getString(context, PLAYER);
                     CommandSourceStack source = context.getSource();
 
                     if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
@@ -256,7 +254,7 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
 
     private static void registerSetLivesCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("psetlives")
-            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+            .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).cast())
             .executes(context -> {
                 context.getSource().sendFailure(MessageUtil.get("usage-psetlives").copy()
                     .withStyle(s -> s.withColor(net.minecraft.ChatFormatting.RED)
@@ -264,21 +262,20 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
                         .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
                 return 0;
             })
-            .then(Commands.argument(PLAYER, StringArgumentType.word())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                        org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(context.getSource().getServer().getPlayerNames()), builder))
+            .then(Commands.argument(PLAYER, StringArgument.word())
+                .suggests(SuggestionUtil.serverOnly(server -> org.ssoggy.ssoggysouls.util.DbTasks.sortedNames(server.getPlayerNames())))
                 .executes(context -> {
-                    String targetName = StringArgumentType.getString(context, PLAYER);
+                    String targetName = StringArgument.getString(context, PLAYER);
                     context.getSource().sendFailure(MessageUtil.get("usage-psetlives-player", PLAYER, targetName).copy()
                         .withStyle(s -> s.withColor(net.minecraft.ChatFormatting.RED)
                             .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/psetlives " + targetName + " "))
                             .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
                     return 0;
                 })
-                .then(Commands.argument(LIVES, IntegerArgumentType.integer(0))
+                .then(Commands.argument(LIVES, IntegerArgument.integer(0))
                     .executes(context -> {
-                        String targetName = StringArgumentType.getString(context, PLAYER);
-                        int lives = IntegerArgumentType.getInteger(context, LIVES);
+                        String targetName = StringArgument.getString(context, PLAYER);
+                        int lives = IntegerArgument.getInteger(context, LIVES);
                         CommandSourceStack source = context.getSource();
 
                         if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
@@ -336,10 +333,10 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
 
     private static void registerAdminLogCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("adminlog")
-            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
+            .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)).cast())
             .executes(context -> executeAdminLog(context.getSource(), 15))
-            .then(Commands.argument("lines", IntegerArgumentType.integer(1, 100))
-                .executes(context -> executeAdminLog(context.getSource(), IntegerArgumentType.getInteger(context, "lines"))))
+            .then(Commands.argument("lines", IntegerArgument.integer(1, 100))
+                .executes(context -> executeAdminLog(context.getSource(), IntegerArgument.getInteger(context, "lines"))))
         );
     }
 
@@ -451,7 +448,7 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
 
     private static void registerSetLimboSpawnCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("setlimbospawn")
-            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
+            .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)).cast())
             .executes(context -> {
                 CommandSourceStack source = context.getSource();
                 if (!source.isPlayer()) {
@@ -483,31 +480,31 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
      */
     private static void registerAdminCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         var admin = Commands.literal("psadmin")
-            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
+            .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)).cast())
             .executes(context -> sendAdminHelp(context.getSource()));
 
         for (String livesAction : new String[]{"set", "give", "take"}) {
             admin.then(Commands.literal("lives").then(Commands.literal(livesAction)
-                .then(Commands.argument(PLAYER, StringArgumentType.word())
-                    .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                .then(Commands.argument(PLAYER, StringArgument.word())
+                    .then(Commands.argument("amount", IntegerArgument.integer(0))
                         .executes(context -> adminLives(context, livesAction))))));
         }
 
         admin.then(Commands.literal("revive")
-            .then(Commands.argument(PLAYER, StringArgumentType.word())
+            .then(Commands.argument(PLAYER, StringArgument.word())
                 .executes(context -> {
                     CommandSourceStack source = context.getSource();
                     if (PermissionUtil.isBlockedByLimboOpSecurity(source)) {
                         PermissionUtil.sendSecurityBlockMessage(source);
                         return 0;
                     }
-                    String targetName = StringArgumentType.getString(context, PLAYER);
+                    String targetName = StringArgument.getString(context, PLAYER);
                     runDbTask(source, () -> executeRevive(targetName, source));
                     return 1;
                 })));
 
         admin.then(Commands.literal("kill")
-            .then(Commands.argument(PLAYER, StringArgumentType.word())
+            .then(Commands.argument(PLAYER, StringArgument.word())
                 .executes(context -> adminKill(context))));
 
         admin.then(Commands.literal("grace")
@@ -519,33 +516,33 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
                 return 0;
             })
             .then(Commands.literal("set")
-                .then(Commands.argument(PLAYER, StringArgumentType.word())
+                .then(Commands.argument(PLAYER, StringArgument.word())
                     .executes(context -> {
-                        String targetName = StringArgumentType.getString(context, PLAYER);
+                        String targetName = StringArgument.getString(context, PLAYER);
                         context.getSource().sendFailure(MessageUtil.get("usage-psadmin-grace-set", "player", targetName).copy()
                             .withStyle(style -> style.withColor(net.minecraft.ChatFormatting.RED)
                                 .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand("/psadmin grace set " + targetName + " "))
                                 .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(MessageUtil.get("click-to-autofill").copy().withStyle(net.minecraft.ChatFormatting.GRAY)))));
                         return 0;
                     })
-                    .then(Commands.argument("time", StringArgumentType.greedyString())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(java.util.List.of("1h", "6h", "12h", "24h", "1h30m", "2h30m"), builder))
+                    .then(Commands.argument("time", StringArgument.greedyString())
+                        .suggests(SuggestionUtil.literals("1h", "6h", "12h", "24h", "1h30m", "2h30m"))
                         .executes(context -> adminGrace(context, true)))))
             .then(Commands.literal("remove")
-                .then(Commands.argument(PLAYER, StringArgumentType.word())
+                .then(Commands.argument(PLAYER, StringArgument.word())
                     .executes(context -> adminGrace(context, false)))));
 
         admin.then(Commands.literal("confirm")
-            .then(Commands.argument("option", StringArgumentType.word())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(java.util.List.of("overwrite", "stack", "cancel"), builder))
+            .then(Commands.argument("option", StringArgument.word())
+                .suggests(SuggestionUtil.literals("overwrite", "stack", "cancel"))
                 .executes(context -> adminConfirm(context))));
 
         admin.then(Commands.literal("reset")
-            .then(Commands.argument(PLAYER, StringArgumentType.word())
+            .then(Commands.argument(PLAYER, StringArgument.word())
                 .executes(context -> adminReset(context))));
 
         admin.then(Commands.literal("info")
-            .then(Commands.argument(PLAYER, StringArgumentType.word())
+            .then(Commands.argument(PLAYER, StringArgument.word())
                 .executes(context -> adminInfo(context))));
 
         admin.then(Commands.literal("reload")
@@ -575,9 +572,9 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
                 context.getSource().sendSuccess(() -> MessageUtil.get("admin-debug-status", "state", MessageUtil.getNoPrefix(cfg.isDebug() ? "admin-debug-on" : "admin-debug-off")), false);
                 return 1;
             })
-            .then(Commands.argument("state", StringArgumentType.word())
+            .then(Commands.argument("state", StringArgument.word())
                 .executes(context -> {
-                    String state = StringArgumentType.getString(context, "state").toLowerCase(java.util.Locale.ROOT);
+                    String state = StringArgument.getString(context, "state").toLowerCase(java.util.Locale.ROOT);
                     boolean enable;
                     if (state.equals("on") || state.equals("true") || state.equals("enable")) {
                         enable = true;
@@ -597,7 +594,7 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
 
         dispatcher.register(admin);
         dispatcher.register(Commands.literal("psa")
-            .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN))
+            .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_ADMIN)).cast())
             .redirect(dispatcher.getRoot().getChild("psadmin")));
     }
 
@@ -607,8 +604,8 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
             PermissionUtil.sendSecurityBlockMessage(source);
             return 0;
         }
-        String targetName = StringArgumentType.getString(context, PLAYER);
-        int amount = IntegerArgumentType.getInteger(context, "amount");
+        String targetName = StringArgument.getString(context, PLAYER);
+        int amount = IntegerArgument.getInteger(context, "amount");
         runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
@@ -642,7 +639,7 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
             PermissionUtil.sendSecurityBlockMessage(source);
             return 0;
         }
-        String targetName = StringArgumentType.getString(context, PLAYER);
+        String targetName = StringArgument.getString(context, PLAYER);
         runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
@@ -688,8 +685,8 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
             PermissionUtil.sendSecurityBlockMessage(source);
             return 0;
         }
-        String targetName = StringArgumentType.getString(context, PLAYER);
-        String timeStr = set ? StringArgumentType.getString(context, "time") : null;
+        String targetName = StringArgument.getString(context, PLAYER);
+        String timeStr = set ? StringArgument.getString(context, "time") : null;
         runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
@@ -742,7 +739,7 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
             PermissionUtil.sendSecurityBlockMessage(source);
             return 0;
         }
-        String choice = StringArgumentType.getString(context, "option").toLowerCase();
+        String choice = StringArgument.getString(context, "option").toLowerCase();
         PendingGrace pending = PENDING_GRACE_CONFIRMATIONS.remove(source.getTextName());
         if (pending == null) {
             source.sendFailure(MessageUtil.get("admin-confirm-none-pending"));
@@ -816,7 +813,7 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
             PermissionUtil.sendSecurityBlockMessage(source);
             return 0;
         }
-        String targetName = StringArgumentType.getString(context, PLAYER);
+        String targetName = StringArgument.getString(context, PLAYER);
         runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {
@@ -881,7 +878,7 @@ private static void registerReviveCommand(CommandDispatcher<CommandSourceStack> 
 
     private static int adminInfo(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
-        String targetName = StringArgumentType.getString(context, PLAYER);
+        String targetName = StringArgument.getString(context, PLAYER);
         runDbTask(source, () -> {
             PlayerData data = db.getPlayerByName(targetName);
             if (data == null) {

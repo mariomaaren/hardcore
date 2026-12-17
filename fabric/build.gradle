@@ -32,7 +32,7 @@ dependencies {
     implementation group: 'org.xerial', name: 'sqlite-jdbc', version: '3.55.0.0'
 
     // Mod Menu API (compile only, provided by Mod Menu mod at runtime)
-    compileOnly "com.terraformersmc:modmenu:21.0.0-beta.1"
+    compileOnly "com.terraformersmc:modmenu:22.0.0-rc.1"
 
     // Testing
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.5'

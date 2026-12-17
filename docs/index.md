@@ -6,7 +6,7 @@ description: Hardcore lives system plugin for Minecraft 26.X
 
 ## SSoggySouls Documentation
 
-Hardcore lives system mod/plugin for Minecraft 26.X (26.1–26.3) with Limbo exile, revival mechanics, and cross-server persistence.
+Hardcore lives system mod/plugin for Minecraft 26.X (26.1–26.4) with Limbo exile, revival mechanics, and cross-server persistence.
 
 > **Note:** Fabric, Forge, and NeoForge versions are currently in an early testing phase. Expect frequent updates and please report any bugs you find!
 
@@ -33,7 +33,7 @@ SSoggySouls is designed for Velocity proxy networks and provides a high-stakes h
 
 ### Backward Compatibility
 
-- Supported: Minecraft 26.X (including 26.1, 26.2, 26.3) across Paper/Spigot, Fabric, NeoForge, and Forge.
+- Supported: Minecraft 26.X (including 26.1, 26.2, 26.3, 26.4) across Paper/Spigot, Fabric, NeoForge, and Forge.
 - Legacy: For 1.21.x and older Minecraft versions, download previous builds from Modrinth history or GitHub Releases.
 
 > Do not enable `hardcore=true` in `server.properties`. Leave it `false` and let SSoggySouls manage hardcore behavior.

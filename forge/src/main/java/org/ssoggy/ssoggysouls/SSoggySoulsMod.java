@@ -1,7 +1,6 @@
 package org.ssoggy.ssoggysouls;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -87,10 +86,10 @@ public class SSoggySoulsMod implements PluginContext {
 
 
         if (ConfigManager.getConfig().isLimboServer()) {
-            MinecraftForge.EVENT_BUS.register(LimboServerListener.class);
+            LimboServerListener.registerEvents();
             LimboServerListener.setDatabase(databaseManager);
         } else {
-            MinecraftForge.EVENT_BUS.register(ServerLifecycleListener.class);
+            ServerLifecycleListener.registerEvents();
             ServerLifecycleListener.setDatabase(databaseManager);
 
             PlayerInteractEvent.RightClickItem.BUS.addListener(ExtraLifeManager::onItemRightClick);
@@ -105,10 +104,8 @@ public class SSoggySoulsMod implements PluginContext {
             PlayerInteractEvent.RightClickBlock.BUS.addListener(RevivalStructureListener::onBlockPlace);
             RevivalStructureListener.register(databaseManager);
 
-            MinecraftForge.EVENT_BUS.register(GhostModeEvents.class);
             GhostModeEvents.register(databaseManager);
 
-            MinecraftForge.EVENT_BUS.register(GhostBlockEvents.class);
             GhostBlockEvents.register(databaseManager);
         }
 

@@ -52,6 +52,9 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            // The shared common module is merged into the NeoForge jar below, so the
+            // dev runs need it on the mod layer too (same as Forge's merged jar).
+            sourceSet(project(':common').sourceSets.main)
         }
     }
 }
@@ -111,9 +114,11 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
-// Bundle the project GPL license in the jar (Modrinth surfaces it on the project page).
-// Renamed for consistency with the other platforms' jars.
+// Merge the shared common module and bundle the project GPL license in the jar
+// (Modrinth surfaces it on the project page). Renamed for consistency with the
+// other platforms' jars.
 tasks.named('jar', Jar).configure {
+    from(project(':common').sourceSets.main.output)
     from(rootProject.file('LICENSE')) {
         rename { "LICENSE_${project.base.archivesName.get()}" }
     }

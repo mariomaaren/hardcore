@@ -62,6 +62,7 @@ public class MySQLManager extends AbstractDatabaseManager {
 
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl(jdbcUrl);
+            config.setDriverClassName("com.mysql.cj.jdbc.Driver");
             config.setUsername(user);
             config.setPassword(pass);
             config.setMaximumPoolSize(poolSize);

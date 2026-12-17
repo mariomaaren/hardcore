@@ -15,7 +15,9 @@ dependencies {
     implementation project(':common')
 
     // Paper API (provided by server at runtime)
-    compileOnly (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.3.build.277-stable' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
+    // Paper has only published 26.4 alpha builds so far; compile against the latest
+    // 26.4 API while plugin.yml keeps api-version at 26.1 for older 26.x servers.
+    compileOnly (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.4.build.71-alpha' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
     compileOnly 'org.jetbrains:annotations:26.1.0'
 
     // Database dependencies — in 'bundled' so they can be merged into
@@ -25,7 +27,7 @@ dependencies {
     bundled 'org.xerial:sqlite-jdbc:3.55.0.0'
 
     // Testing
-    testImplementation (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.3.build.277-stable' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
+    testImplementation (Integer.parseInt(JavaVersion.current().getMajorVersion()) >= 25 ? 'io.papermc.paper:paper-api:26.4.build.71-alpha' : 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT')
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.5'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.5'
     testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.5'

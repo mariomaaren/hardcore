@@ -14,7 +14,6 @@ import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.hrm.dlc.util.GhostState;
 import org.ssoggy.ssoggysouls.hrm.dlc.shared.GhostRestrictionLogic;
@@ -40,9 +39,21 @@ public class GhostModeEvents {
 
     public static void register(DatabaseManager database) {
         db = database;
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(GhostModeEvents::onPlayerJoin);
+        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(GhostModeEvents::onPlayerQuit);
+        PlayerInteractEvent.RightClickBlock.BUS.addListener(
+                (java.util.function.Predicate<PlayerInteractEvent.RightClickBlock>) GhostModeEvents::onRightClickBlock);
+        PlayerInteractEvent.RightClickItem.BUS.addListener(
+                (java.util.function.Predicate<PlayerInteractEvent.RightClickItem>) GhostModeEvents::onRightClickItem);
+        AttackEntityEvent.BUS.addListener(
+                (java.util.function.Predicate<AttackEntityEvent>) GhostModeEvents::onAttackEntity);
+        ItemTossEvent.BUS.addListener(
+                (java.util.function.Predicate<ItemTossEvent>) GhostModeEvents::onItemToss);
+        PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(
+                (java.util.function.Predicate<PlayerInteractEvent.EntityInteractSpecific>) GhostModeEvents::onInteractEntity);
+        TickEvent.ServerTickEvent.Post.BUS.addListener(GhostModeEvents::onServerTick);
     }
 
-    @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return;
 
@@ -63,7 +74,6 @@ public class GhostModeEvents {
         });
     }
 
-    @SubscribeEvent
     public static void onPlayerQuit(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return;
 
@@ -76,31 +86,26 @@ public class GhostModeEvents {
 
     // Note: on Forge's EventBus 7, boolean-returning listeners on a CancellableEventBus
     // cancel the event by returning true — there is no setCanceled method anymore.
-    @SubscribeEvent
     public static boolean onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return false;
         return isGhost(event.getEntity());
     }
 
-    @SubscribeEvent
     public static boolean onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return false;
         return isGhost(event.getEntity());
     }
 
-    @SubscribeEvent
     public static boolean onAttackEntity(AttackEntityEvent event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return false;
         return isGhost(event.getEntity());
     }
 
-    @SubscribeEvent
     public static boolean onItemToss(ItemTossEvent event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return false;
         return isGhost(event.getPlayer());
     }
 
-    @SubscribeEvent
     public static boolean onInteractEntity(PlayerInteractEvent.EntityInteractSpecific event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return false;
 
@@ -115,7 +120,6 @@ public class GhostModeEvents {
 
     private static long tickCounter = 0;
 
-    @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent.Post event) {
         if (!ConfigManager.getConfig().isHrmEnabled()) return;
 

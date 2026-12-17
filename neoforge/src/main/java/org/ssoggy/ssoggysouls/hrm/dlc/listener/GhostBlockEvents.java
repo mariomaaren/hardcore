@@ -38,14 +38,14 @@ public class GhostBlockEvents {
     }
 
     @SubscribeEvent
-    public static void onItemPickup(ItemEntityPickupEvent event) {
+    public static void onItemPickup(ItemEntityPickupEvent.Post event) {
         if (!org.ssoggy.ssoggysouls.util.ConfigManager.getConfig().isHrmEnabled()) return;
 
         if (db == null || !(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
 
-        ItemStack stack = event.getItemEntity().getItem();
+        ItemStack stack = event.getOriginalStack();
         if (!stack.is(Items.PLAYER_HEAD)) {
             return;
         }

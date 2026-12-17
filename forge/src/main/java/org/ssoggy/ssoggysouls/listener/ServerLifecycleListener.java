@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
 import org.ssoggy.ssoggysouls.util.UpdateChecker;
 import org.ssoggy.ssoggysouls.hrm.HeadDropListener;
@@ -55,7 +54,14 @@ public class ServerLifecycleListener {
         db = database;
     }
 
-    @SubscribeEvent
+    public static void registerEvents() {
+        net.minecraftforge.event.server.ServerStoppingEvent.BUS.addListener(ServerLifecycleListener::onServerStopping);
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(ServerLifecycleListener::onPlayerJoin);
+        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(ServerLifecycleListener::onPlayerQuit);
+        LivingDeathEvent.BUS.addListener(ServerLifecycleListener::onPlayerDeath);
+        PlayerEvent.PlayerRespawnEvent.BUS.addListener(ServerLifecycleListener::onPlayerRespawn);
+    }
+
     public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
         // Flush queued DLC storage writes so nothing is lost on shutdown
         DlcServices.shutdown();
@@ -64,7 +70,6 @@ public class ServerLifecycleListener {
         }
     }
 
-    @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();
@@ -198,7 +203,6 @@ public class ServerLifecycleListener {
         }
     }
 
-    @SubscribeEvent
     public static void onPlayerQuit(PlayerEvent.PlayerLoggedOutEvent event) {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();
@@ -209,7 +213,6 @@ public class ServerLifecycleListener {
         org.ssoggy.ssoggysouls.util.DbTasks.runDbLogged("setLastSeen", () -> db.setLastSeen(uuid, now));
     }
 
-    @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();
@@ -350,7 +353,6 @@ public class ServerLifecycleListener {
         }
     }
 
-    @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (db == null || !(event.getEntity() instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer) event.getEntity();

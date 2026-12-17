@@ -237,9 +237,9 @@ public class LimboServerListener {
     public static void onCommand(CommandEvent event) {
         if (db == null) return;
 
-        net.minecraft.commands.CommandSourceStack source = event.getParseResults().getContext().getSource();
+        net.minecraft.commands.CommandSourceStack source = event.getExecutionContext();
         if (source.getEntity() instanceof ServerPlayer player) {
-            String fullCommand = event.getParseResults().getReader().getString();
+            String fullCommand = event.getParseResults().commandString();
 
             if (isCachedDead(player.getUUID())) {
                 String cmdToCheck = fullCommand.startsWith("/") ? fullCommand : "/" + fullCommand;

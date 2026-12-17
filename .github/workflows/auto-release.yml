@@ -326,7 +326,38 @@ jobs:
           OLD_VERSION: ${{ needs.prepare-release.outputs.old_version }}
           NEW_VERSION: ${{ needs.prepare-release.outputs.new_version }}
         run: |
-          find . -type f -name "*.md" -print0 | xargs -0 sed -i "s/$OLD_VERSION/$NEW_VERSION/g"
+          # Update current-version references without rewriting historical
+          # "What's new in <old>" / "### v<old>" changelog entries or compare links.
+          python3 - <<'PYEOF'
+          import os, re
+          old = os.environ['OLD_VERSION']
+          new = os.environ['NEW_VERSION']
+          hist_heading = re.compile(r"^(?:### v|## What's new in )" + re.escape(old) + r"\b")
+          skip_dirs = {'.git', '.gradle', '.gradle-local', 'build', 'node_modules', '_site', '.jekyll-cache', '.remember', '.idea'}
+          changed_files = 0
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in skip_dirs]
+              for name in files:
+                  if not name.endswith('.md'):
+                      continue
+                  path = os.path.join(root, name)
+                  with open(path, encoding='utf-8') as f:
+                      lines = f.readlines()
+                  updated = []
+                  changed = False
+                  for line in lines:
+                      if hist_heading.match(line) or '**Full Changelog:**' in line or '/compare/' in line:
+                          updated.append(line)
+                      else:
+                          new_line = line.replace(old, new)
+                          changed = changed or new_line != line
+                          updated.append(new_line)
+                  if changed:
+                      with open(path, 'w', encoding='utf-8') as f:
+                          f.writelines(updated)
+                      changed_files += 1
+          print(f'Updated version references in {changed_files} markdown file(s)')
+          PYEOF
 
       - name: Commit version bump to Repository
         id: commit_version
@@ -384,16 +415,19 @@ jobs:
       contents: read
     needs:
       - prepare-release
+      - commit-version
     if: needs.prepare-release.outputs.skip != 'true'
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Read the version-bumped README/MODRINTH.md pushed by commit-version.
+          ref: main
           persist-credentials: false
 
-      # Keep the Modrinth project description in sync with MODRINTH.md.
+      # Keep the Modrinth project page body in sync with MODRINTH.md.
       # Best-effort: a failure here must not fail the release.
-      - name: Update Modrinth project description from MODRINTH.md
+      - name: Update Modrinth project body from MODRINTH.md
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: |
@@ -401,22 +435,22 @@ jobs:
           import json, os, urllib.request
           try:
               token = os.environ['MODRINTH_TOKEN']
-              desc = open('MODRINTH.md').read()
+              body_text = open('MODRINTH.md', encoding='utf-8').read()
               req = urllib.request.Request('https://api.modrinth.com/v2/project/Pb03qu6T',
                                            headers={'Authorization': token})
-              current = json.load(urllib.request.urlopen(req))['description']
-              if current == desc:
-                  print('Modrinth description already up to date')
+              current = json.load(urllib.request.urlopen(req)).get('body', '')
+              if current == body_text:
+                  print('Modrinth project body already up to date')
               else:
-                  body = json.dumps({'description': desc}).encode()
+                  payload = json.dumps({'body': body_text}).encode()
                   req2 = urllib.request.Request('https://api.modrinth.com/v2/project/Pb03qu6T',
-                                                data=body, method='PATCH',
+                                                data=payload, method='PATCH',
                                                 headers={'Authorization': token,
                                                          'Content-Type': 'application/json'})
                   urllib.request.urlopen(req2)
-                  print('Modrinth description updated from MODRINTH.md')
+                  print('Modrinth project body updated from MODRINTH.md')
           except Exception as e:
-              print(f'WARNING: could not sync Modrinth description (release continues): {e}')
+              print(f'WARNING: could not sync Modrinth project body (release continues): {e}')
           PYEOF
 
   github-release:
@@ -526,6 +560,7 @@ jobs:
             26.1.2
             26.2
             26.3
+            26.4
           modrinth-files: SSoggySouls-Paper-${{ needs.prepare-release.outputs.new_version }}.jar
 
   publish-fabric:
@@ -585,6 +620,7 @@ jobs:
             26.1.2
             26.2
             26.3
+            26.4
           modrinth-files: SSoggySouls-Fabric-${{ needs.prepare-release.outputs.new_version }}.jar
 
   publish-forge:
@@ -642,6 +678,7 @@ jobs:
             26.1.2
             26.2
             26.3
+            26.4
           modrinth-files: SSoggySouls-Forge-${{ needs.prepare-release.outputs.new_version }}.jar
 
   publish-neoforge:
@@ -699,4 +736,5 @@ jobs:
             26.1.2
             26.2
             26.3
+            26.4
           modrinth-files: SSoggySouls-NeoForge-${{ needs.prepare-release.outputs.new_version }}.jar
