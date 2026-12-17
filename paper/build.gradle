@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'org.ssoggy'
-version = '4.6.26'
+version = '4.6.27'
 
 // Dedicated configuration for libs to bundle into the fat JAR.
 configurations {

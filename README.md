@@ -5,7 +5,7 @@
 [![Auto Bump, Build, and Release](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/actions/workflows/auto-release.yml/badge.svg)](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/actions/workflows/auto-release.yml)
 [![Continuous Integration](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/actions/workflows/ci.yml/badge.svg)](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/actions/workflows/ci.yml)
 
-**Version 4.6.26** | [Modrinth](https://modrinth.com/project/Pb03qu6T) | [GitHub](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore)
+**Version 4.6.27** | [Modrinth](https://modrinth.com/project/Pb03qu6T) | [GitHub](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore)
 
 A hardcore lives system mod/plugin for Minecraft 26.4 (Supports Spigot, Paper, Purpur, Fabric, Forge, and NeoForge). 26.1–26.3 and 1.21.X servers need an older release. When you die enough times, you get exiled to a Limbo server or stuck in spectator mode until your teammates bring you back.
 
@@ -315,14 +315,14 @@ After setup, test everything:
 
 ### Step 1: Download
 
-Download the latest release (`SSoggySouls-Paper-4.6.26.jar`) from the [Releases page](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/releases).
+Download the latest release (`SSoggySouls-Paper-4.6.27.jar`) from the [Releases page](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/releases).
 
 ### Step 2: Install Plugin
 
-Place `SSoggySouls-Paper-4.6.26.jar` in the `plugins/` folder of **both** servers:
+Place `SSoggySouls-Paper-4.6.27.jar` in the `plugins/` folder of **both** servers:
 
-- Main server: `/plugins/SSoggySouls-Paper-4.6.26.jar`
-- Limbo server: `/plugins/SSoggySouls-Paper-4.6.26.jar`
+- Main server: `/plugins/SSoggySouls-Paper-4.6.27.jar`
+- Limbo server: `/plugins/SSoggySouls-Paper-4.6.27.jar`
 
 ### Step 3: Generate Config
 
