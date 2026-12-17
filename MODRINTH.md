@@ -1,7 +1,7 @@
 # SSoggySouls
 
 <img src="https://cdn.modrinth.com/data/Pb03qu6T/images/70ce5f45786d4716bb6d47d242ee3238a2b4ec4a.jpeg" alt="SSoggySouls Banner">
-**Version 4.6.26** | Minecraft 26.X | Spigot/Paper/Purpur/Fabric/Forge/NeoForge
+**Version 4.6.26** | Minecraft 26.4 | Spigot/Paper/Purpur/Fabric/Forge/NeoForge
 
 A hardcore lives system plugin. When you die enough times, you get exiled to a Limbo server (multi-server) or enter spectator mode (single-server) until your teammates revive you.
 > **Note:** Fabric, Forge, and NeoForge versions are currently in an early testing phase. Expect frequent updates and please report any bugs you find!
@@ -115,15 +115,15 @@ Wearing a dead player's head grants Health Boost V and Resistance (at the cost o
 
 ## Requirements
 
-- **Minecraft:** 26.X (Spigot, Paper, Purpur, Fabric, Forge, or NeoForge)
+- **Minecraft:** 26.4 (Spigot, Paper, Purpur, Fabric, Forge, or NeoForge)
 - **Java:** 25+
 - **Database:** SQLite (built-in, zero setup) OR MySQL/MariaDB (required for multi-server)
 - *(Optional)* **Proxy:** Velocity with two backend servers
 
 ### Backward Compatibility
 
-- **Supported Versions:** Minecraft 26.X (including 26.1, 26.2, 26.3, 26.4) across Paper/Spigot, Fabric, Forge, and NeoForge.
-- **Older Versions:** For Minecraft 1.21.x and earlier, grab previous versions from the [Modrinth Version History](https://modrinth.com/project/Pb03qu6T/versions).
+- **Supported Version:** Minecraft 26.4 across Paper/Spigot, Fabric, Forge, and NeoForge.
+- **Older Versions:** For Minecraft 26.1–26.3 or 1.21.x and earlier, grab previous versions from the [Modrinth Version History](https://modrinth.com/project/Pb03qu6T/versions).
 
 > **Important:** Do NOT enable `hardcore=true` in `server.properties`. Keep it `false` - the plugin natively handles these mechanics.
 

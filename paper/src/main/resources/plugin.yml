@@ -1,7 +1,7 @@
 name: SSoggySouls
 version: ${project.version}
 main: org.ssoggy.ssoggysouls.SSoggySouls
-api-version: '26.1'
+api-version: '26.4'
 author: SSoggyTacoMan
 description: Hardcore lives system with cross-server Limbo exile and revival mechanics
 website: https://modrinth.com/project/Pb03qu6T

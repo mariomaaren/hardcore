@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   sync:
-    name: Sync Modrinth Project Body
+    name: Sync Modrinth Project Page
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -16,8 +16,60 @@ jobs:
         with:
           persist-credentials: false
 
-      # Push MODRINTH.md to the Modrinth project page body on demand.
-      - name: Update Modrinth project body from MODRINTH.md
+      # 4.6.26 was built against the Minecraft 26.4 APIs, but its original upload
+      # metadata still listed older 26.x versions. Keep that historical release
+      # accurate; newer releases get their metadata from auto-release.
+      - name: Correct 4.6.26 game versions
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.error, urllib.request
+
+          token = os.environ['MODRINTH_TOKEN']
+          user_agent = 'SSoggySouls-ReleaseBot/1.0 (https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore)'
+          project_url = 'https://api.modrinth.com/v2/project/Pb03qu6T'
+          game_versions = ['26.4']
+          target_version_numbers = {
+              '4.6.26+paper',
+              '4.6.26+fabric',
+              '4.6.26+forge',
+              '4.6.26+neoforge',
+          }
+
+          req = urllib.request.Request(f'{project_url}/version',
+                                       headers={'User-Agent': user_agent})
+          with urllib.request.urlopen(req) as resp:
+              versions = json.load(resp)
+
+          for version in versions:
+              if version['version_number'] not in target_version_numbers:
+                  continue
+              if version['game_versions'] == game_versions:
+                  print(f"{version['version_number']}: game versions already correct")
+                  continue
+
+              payload = json.dumps({'game_versions': game_versions}).encode()
+              req = urllib.request.Request(
+                  f"https://api.modrinth.com/v2/version/{version['id']}",
+                  data=payload,
+                  method='PATCH',
+                  headers={'Authorization': token,
+                           'Content-Type': 'application/json',
+                           'User-Agent': user_agent})
+              try:
+                  with urllib.request.urlopen(req) as resp:
+                      print(f"{version['version_number']}: set game versions to {game_versions} (HTTP {resp.status})")
+              except urllib.error.HTTPError as e:
+                  print(f"ERROR: could not update {version['version_number']}: HTTP {e.code}: {e.read().decode('utf-8', 'replace')}")
+                  raise
+          PYEOF
+
+      # Modrinth project-body edits need PROJECT_WRITE, while version metadata uses
+      # VERSION_WRITE. Keep body sync best-effort so a scoped release token can still
+      # correct release metadata without failing the whole workflow.
+      - name: Update project body from MODRINTH.md
+        continue-on-error: true
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: |
@@ -32,19 +84,23 @@ jobs:
           req = urllib.request.Request(project_url, headers={'User-Agent': user_agent})
           with urllib.request.urlopen(req) as resp:
               current = json.load(resp).get('body', '')
+
           if current == body_text:
               print('Modrinth project body already up to date')
           else:
               payload = json.dumps({'body': body_text}).encode()
-              req2 = urllib.request.Request(project_url,
-                                            data=payload, method='PATCH',
-                                            headers={'Authorization': token,
-                                                     'Content-Type': 'application/json',
-                                                     'User-Agent': user_agent})
+              req = urllib.request.Request(project_url,
+                                           data=payload,
+                                           method='PATCH',
+                                           headers={'Authorization': token,
+                                                    'Content-Type': 'application/json',
+                                                    'User-Agent': user_agent})
               try:
-                  with urllib.request.urlopen(req2) as resp:
+                  with urllib.request.urlopen(req) as resp:
                       print(f'Modrinth project body updated from MODRINTH.md (HTTP {resp.status})')
               except urllib.error.HTTPError as e:
-                  print(f'ERROR: Modrinth PATCH failed: HTTP {e.code}: {e.read().decode("utf-8", "replace")}')
-                  raise
+                  detail = e.read().decode('utf-8', 'replace')
+                  print(f'WARNING: Modrinth project-body sync failed: HTTP {e.code}: {detail}')
+                  if e.code in (401, 403):
+                      print('WARNING: MODRINTH_TOKEN needs the PROJECT_WRITE scope to update the project page.')
           PYEOF

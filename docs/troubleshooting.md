@@ -832,7 +832,7 @@ java -version
 
 #### - Verify Minecraft Version
 
-Plugin supports the Minecraft 26.x (26.1–26.4) version family. Check server version:
+Plugin supports Minecraft 26.4. Check server version:
 
 ```text
 

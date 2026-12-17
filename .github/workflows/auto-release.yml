@@ -559,11 +559,6 @@ jobs:
             spigot
             bukkit
           game-versions: |
-            26.1
-            26.1.1
-            26.1.2
-            26.2
-            26.3
             26.4
           modrinth-files: SSoggySouls-Paper-${{ needs.prepare-release.outputs.new_version }}.jar
 
@@ -619,11 +614,6 @@ jobs:
             fabric
             quilt
           game-versions: |
-            26.1
-            26.1.1
-            26.1.2
-            26.2
-            26.3
             26.4
           modrinth-files: SSoggySouls-Fabric-${{ needs.prepare-release.outputs.new_version }}.jar
 
@@ -677,11 +667,6 @@ jobs:
             utility
           loaders: forge
           game-versions: |
-            26.1
-            26.1.1
-            26.1.2
-            26.2
-            26.3
             26.4
           modrinth-files: SSoggySouls-Forge-${{ needs.prepare-release.outputs.new_version }}.jar
 
@@ -735,10 +720,5 @@ jobs:
             utility
           loaders: neoforge
           game-versions: |
-            26.1
-            26.1.1
-            26.1.2
-            26.2
-            26.3
             26.4
           modrinth-files: SSoggySouls-NeoForge-${{ needs.prepare-release.outputs.new_version }}.jar

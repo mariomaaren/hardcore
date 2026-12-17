@@ -22,7 +22,7 @@ This comprehensive guide covers everything you need to know to properly install 
 
 ### Server Requirements
 
-- **Minecraft Version:** 26.X
+- **Minecraft Version:** 26.4
 
 - **Server Software:** Spigot, Paper, Purpur, Fabric, Forge, or NeoForge
 
@@ -34,8 +34,8 @@ This comprehensive guide covers everything you need to know to properly install 
 
 ### Backward Compatibility
 
-- **Supported Minecraft Versions:** Minecraft 26.X (including 26.1, 26.2, 26.3, 26.4). Not compatible with 1.21.X (requires Java 25 and 26.X APIs).
-- **Legacy Minecraft Versions:** For 1.21.x and earlier versions, use previous builds from Modrinth version history.
+- **Supported Minecraft Version:** Minecraft 26.4. Not compatible with Minecraft 26.1–26.3 or 1.21.X (requires Java 25 and the 26.4 APIs).
+- **Older Minecraft Versions:** For 26.1–26.3 and 1.21.x and earlier versions, use previous builds from Modrinth version history.
 
 ### Server Setup
 
@@ -250,8 +250,8 @@ The Forge, NeoForge and Fabric versions are installed similarly to the Bukkit ve
 
 ### Requirements
 
-- **Forge or NeoForge:** the Forge/NeoForge loader installed on your server (26.X).
-- **Fabric:** Fabric Loader **and** Fabric API installed on your server (26.X). [Mod Menu](https://modrinth.com/mod/modmenu) is optional — it adds an in-game config screen with toggles for HRM, default lives, head drops, sounds and more.
+- **Forge or NeoForge:** the Forge/NeoForge loader installed on your server (26.4).
+- **Fabric:** Fabric Loader **and** Fabric API installed on your server (26.4). [Mod Menu](https://modrinth.com/mod/modmenu) is optional — it adds an in-game config screen with toggles for HRM, default lives, head drops, sounds and more.
 
 ### Installation Steps
 

@@ -7,7 +7,7 @@
 
 **Version 4.6.26** | [Modrinth](https://modrinth.com/project/Pb03qu6T) | [GitHub](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore)
 
-A hardcore lives system mod/plugin for Minecraft 26.X (Supports Spigot, Paper, Purpur, Fabric, Forge, and NeoForge). 1.21.X servers need an older release. When you die enough times, you get exiled to a Limbo server or stuck in spectator mode until your teammates bring you back.
+A hardcore lives system mod/plugin for Minecraft 26.4 (Supports Spigot, Paper, Purpur, Fabric, Forge, and NeoForge). 26.1–26.3 and 1.21.X servers need an older release. When you die enough times, you get exiled to a Limbo server or stuck in spectator mode until your teammates bring you back.
 
 > **Note:** Fabric, Forge, and NeoForge versions are currently in an early testing phase. Expect frequent updates and please report any bugs you find!
 >
@@ -215,7 +215,7 @@ Living players can check out Limbo using `/limbo`.
 
 ## Requirements
 
-- **Minecraft:** 26.X (Spigot, Paper, Purpur, Fabric, Forge, or NeoForge)
+- **Minecraft:** 26.4 (Spigot, Paper, Purpur, Fabric, Forge, or NeoForge)
 - **Proxy:** Velocity (BungeeCord/Waterfall might work but not tested)
 - **Database:** SQLite (built-in, for single server) OR MySQL 5.7+ / MariaDB 10.2+ (for 2-server setup)
 - **Java:** 25+
@@ -223,8 +223,8 @@ Living players can check out Limbo using `/limbo`.
 
 ### Backward Compatibility
 
-- **Supported Minecraft Versions:** Minecraft 26.X (including 26.1, 26.2, 26.3, 26.4) across all loaders (Spigot, Paper, Purpur, Fabric, Forge, and NeoForge).
-- **Legacy 1.21.x Releases:** If you are running a 1.21.X server, prior releases remain available on [Modrinth Version History](https://modrinth.com/project/Pb03qu6T/versions) and [GitHub Releases](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/releases).
+- **Supported Minecraft Version:** Minecraft 26.4 across all loaders (Spigot, Paper, Purpur, Fabric, Forge, and NeoForge).
+- **Older 26.x / 1.21.x Releases:** If you are running Minecraft 26.1–26.3 or 1.21.X, prior releases remain available on [Modrinth Version History](https://modrinth.com/project/Pb03qu6T/versions) and [GitHub Releases](https://github.com/SSoggyTacoMan/SSoggySouls-for-Hardcore/releases).
 
 > **Important:** Do NOT enable `hardcore=true` in `server.properties` on either server. Keep it `false`. The plugin handles hardcore stuff internally - if you turn on actual hardcore mode it'll break things. If you already did, either delete your world or look up how to edit the game files.
 >

@@ -25,7 +25,7 @@ ______________________________________________________________________
 
 **A:** You need:
 
-1. **Main Server** - Your survival/gameplay server (26.X Spigot, Paper, Purpur, Fabric, Forge, or NeoForge)
+1. **Main Server** - Your survival/gameplay server (26.4 Spigot, Paper, Purpur, Fabric, Forge, or NeoForge)
 
 1. **Limbo Server** - Purgatory server for dead players (same version)
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 
 ### Q: Which version of Minecraft is supported?
 
-**A:** SSoggySouls supports **Minecraft 26.X** with:
+**A:** SSoggySouls supports **Minecraft 26.4** with:
 
 - Spigot, Paper, Purpur, Fabric, Forge, or NeoForge server software
 
@@ -645,7 +645,7 @@ ______________________________________________________________________
 
 ### Q: Does this work on 1.21 or earlier versions?
 
-**A:** No. SSoggySouls requires **Minecraft 26.X**. Earlier 1.21.x releases can be found on Modrinth version history.
+**A:** No. SSoggySouls requires **Minecraft 26.4**. Earlier 1.21.x releases can be found on Modrinth version history.
 
 ______________________________________________________________________
 
