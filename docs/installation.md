@@ -199,7 +199,7 @@ Get the latest version:
 
 - [Modrinth](https://modrinth.com/project/Pb03qu6T)
 
-Download `SSoggySouls-Paper-4.6.27.jar` (or latest version).
+Download `SSoggySouls-Paper-4.6.28.jar` (or latest version).
 
 ### Installation Steps
 
@@ -210,14 +210,14 @@ Download `SSoggySouls-Paper-4.6.27.jar` (or latest version).
 **For Single Server Setups:**
 
 ```text
-Server: /plugins/SSoggySouls-Paper-4.6.27.jar
+Server: /plugins/SSoggySouls-Paper-4.6.28.jar
 ```
 
 **For 2-Server Setups (Main + Limbo):**
 
 ```text
-Main Server: /plugins/SSoggySouls-Paper-4.6.27.jar
-Limbo Server: /plugins/SSoggySouls-Paper-4.6.27.jar
+Main Server: /plugins/SSoggySouls-Paper-4.6.28.jar
+Limbo Server: /plugins/SSoggySouls-Paper-4.6.28.jar
 ```
 
 1. **Start your server(s)** to generate config files
@@ -562,7 +562,7 @@ Check console logs for:
 
 ### Mistake 6: Different Plugin Versions
 
-**Wrong:** Main server has v3.2.6, Limbo has v4.6.27
+**Wrong:** Main server has v3.2.6, Limbo has v4.6.28
 
 **Right:** Both servers must use the exact same version
 
