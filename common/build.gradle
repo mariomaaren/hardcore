@@ -19,6 +19,9 @@ dependencies {
     // SLF4J API (provided by the server environments)
     compileOnly 'org.slf4j:slf4j-api:2.0.20'
 
+    // Sentry SDK is bundled by each platform; common only compiles against it.
+    compileOnly 'io.sentry:sentry:8.69.0'
+
     // Testing - needs these for real
     testImplementation 'com.zaxxer:HikariCP:7.1.0'
     testImplementation 'com.mysql:mysql-connector-j:26.10.0'

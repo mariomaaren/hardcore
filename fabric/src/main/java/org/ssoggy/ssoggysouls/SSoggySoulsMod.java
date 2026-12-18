@@ -15,6 +15,7 @@ import org.ssoggy.ssoggysouls.listener.LimboServerListener;
 import org.ssoggy.ssoggysouls.listener.MainServerListener;
 import org.ssoggy.ssoggysouls.command.CommandRegistration;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
+import org.ssoggy.ssoggysouls.util.SentrySupport;
 import org.ssoggy.ssoggysouls.hrm.HeadDropListener;
 import org.ssoggy.ssoggysouls.hrm.RevivalStructureListener;
 import org.ssoggy.ssoggysouls.hrm.ExtraLifeManager;
@@ -43,6 +44,8 @@ public class SSoggySoulsMod implements ModInitializer, PluginContext {
 
     @Override
     public void onInitialize() {
+        SentrySupport.init(JUL_LOGGER, "ssoggysouls-fabric@" + FabricLoader.getInstance().getModContainer(MOD_ID)
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev"));
         LOGGER.info("SSoggySouls Fabric is loading...");
 
         // Phase 2: Load Configs
@@ -65,6 +68,7 @@ public class SSoggySoulsMod implements ModInitializer, PluginContext {
         }
         DlcServices.init(this);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            SentrySupport.close();
             DlcServices.shutdown();
             databaseManager.shutdown(); // close the connection pool so SQLite WAL is checkpointed
         });

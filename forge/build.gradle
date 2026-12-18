@@ -113,7 +113,9 @@ dependencies {
 
     // Database dependencies — ONLY in 'bundled', resolved during :jar,
     // never during compileClasspath resolution.
+    implementation 'io.sentry:sentry:8.69.0'
     bundled 'com.zaxxer:HikariCP:7.1.0'
+    bundled 'io.sentry:sentry:8.69.0'
     bundled 'org.xerial:sqlite-jdbc:3.55.0.0'
     bundled("com.mysql:mysql-connector-j:26.10.0")
 }

@@ -23,6 +23,7 @@ import org.ssoggy.ssoggysouls.hrm.dlc.shared.DlcServices;
 import org.ssoggy.ssoggysouls.listener.LimboServerListener;
 import org.ssoggy.ssoggysouls.listener.ServerLifecycleListener;
 import org.ssoggy.ssoggysouls.util.ConfigManager;
+import org.ssoggy.ssoggysouls.util.SentrySupport;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
 import org.ssoggy.ssoggysouls.util.SchedulerManager;
 import org.ssoggy.ssoggysouls.util.ServerTransferUtil;
@@ -44,6 +45,7 @@ public class SSoggySoulsMod implements PluginContext {
         RegisterCommandsEvent.BUS.addListener(CommandRegistration::onRegisterCommands);
         TickEvent.ServerTickEvent.Post.BUS.addListener(SchedulerManager::onServerTick);
 
+        SentrySupport.init(JUL_LOGGER, "ssoggysouls-forge");
         LOGGER.info("SSoggySouls Forge is loading...");
 
         // Load Configs

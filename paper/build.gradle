@@ -23,6 +23,8 @@ dependencies {
     // Database dependencies — in 'bundled' so they can be merged into
     // the fat JAR without resolving runtimeClasspath during configuration.
     bundled 'com.zaxxer:HikariCP:7.1.0'
+    implementation 'io.sentry:sentry:8.69.0'
+    bundled 'io.sentry:sentry:8.69.0'
     bundled 'com.mysql:mysql-connector-j:26.10.0'
     bundled 'org.xerial:sqlite-jdbc:3.55.0.0'
 

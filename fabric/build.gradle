@@ -15,6 +15,7 @@ dependencies {
     // produce an empty 308-byte JAR).
     implementation project(':common')
     include project(':common')
+    include implementation("io.sentry:sentry:8.69.0")
 
     // Minecraft + Fabric
     minecraft "com.mojang:minecraft:${project.minecraft_version}"

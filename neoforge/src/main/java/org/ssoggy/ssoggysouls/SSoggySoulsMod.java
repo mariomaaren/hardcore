@@ -10,6 +10,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 import net.neoforged.fml.loading.FMLPaths;
 import org.ssoggy.ssoggysouls.util.ConfigManager;
+import org.ssoggy.ssoggysouls.util.SentrySupport;
 
 import org.ssoggy.ssoggysouls.database.DatabaseInitializationException;
 import org.ssoggy.ssoggysouls.database.DatabaseManager;
@@ -49,6 +50,7 @@ public class SSoggySoulsMod implements PluginContext {
         NeoForge.EVENT_BUS.register(CommandRegistration.class);
         NeoForge.EVENT_BUS.register(SchedulerManager.class);
 
+        SentrySupport.init(JUL_LOGGER, "ssoggysouls-neoforge");
         LOGGER.info("SSoggySouls NeoForge is loading...");
 
         // Load Configs

@@ -40,6 +40,7 @@ import org.ssoggy.ssoggysouls.listener.MainServerListener;
 import org.ssoggy.ssoggysouls.task.LimboCheckTask;
 import org.ssoggy.ssoggysouls.task.MainReviveCheckTask;
 import org.ssoggy.ssoggysouls.util.MessageUtil;
+import org.ssoggy.ssoggysouls.util.SentrySupport;
 import org.ssoggy.ssoggysouls.util.TimeUtil;
 import org.ssoggy.ssoggysouls.util.UpdateChecker;
 
@@ -124,6 +125,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
     @Override
     public void onEnable() {
         setInstance(this);
+        SentrySupport.init(getLogger(), "ssoggysouls@" + getDescription().getVersion());
 
         setupConfigFile();
 
@@ -287,6 +289,7 @@ public final class SSoggySouls extends JavaPlugin implements Listener, PluginCon
 
     @Override
     public void onDisable() {
+        SentrySupport.close();
         getServer().getMessenger().unregisterOutgoingPluginChannel(this);
 
         if (hardcoreHearts) {
